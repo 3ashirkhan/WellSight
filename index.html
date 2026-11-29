@@ -463,6 +463,7 @@ details.ut-det>summary:hover{color:var(--acc);}
 .cr-cvr{display:grid;grid-template-columns:1fr 46px 46px 28px 26px;gap:4px;align-items:center;}
 .cr-col{width:100%;height:22px;padding:0;border:1px solid var(--bdr2);border-radius:4px;background:#fff;cursor:pointer;}
 
+#cr-toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:11;max-width:70%;background:rgba(15,23,42,.92);color:#fff;font:600 11px var(--font);padding:7px 12px;border-radius:7px;box-shadow:0 6px 18px rgba(15,23,42,.3);}
 #cr-refmenu{position:absolute;left:4px;z-index:10;min-width:62px;background:#fff;border:1px solid #d5dbe6;border-radius:6px;box-shadow:0 8px 22px rgba(15,23,42,.18);padding:3px;}
 #cr-refmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;font:600 10.5px var(--font);padding:4px 8px;border-radius:4px;cursor:pointer;color:#1f2937;}
 #cr-refmenu button:hover{background:#f1f4f9;}#cr-refmenu button.on{background:#e8f0fe;color:#1d4ed8;}
@@ -935,6 +936,8 @@ details.ut-det>summary:hover{color:var(--acc);}
       </div><canvas id="cr-cv"></canvas>
       <div id="cr-pal" style="display:none"></div>
       <div id="cr-refmenu" style="display:none"></div>
+      <input id="cr-lithfile" type="file" accept=".csv,.txt" style="display:none" onchange="crLithImport(this.files)">
+      <div id="cr-toast" style="display:none"></div>
       </div></div>
     </div>
   </div>
@@ -6467,7 +6470,7 @@ function crNewTop(name, md){
 }
 function crTopByName(name){ return CR.tops.find(t => t.name.toLowerCase() === String(name).toLowerCase()); }
 function crAddTopBtn(){ const t = crNewTop(); CR.v.active = t.id; crUI(); crDrawSoon(); }
-function crDelTop(id){ crSnap(); CR.tops = CR.tops.filter(t => t.id !== id); if (CR.v.flat === id) CR.v.flat = ''; if (CR.v.active === id) CR.v.active = ''; crUI(); crDrawSoon(); }
+function crDelTop(id){ const t0 = CR.tops.find(t => t.id === id); if (t0 && !confirm('Delete top "' + t0.name + '" from all wells?')) return; crSnap(); CR.tops = CR.tops.filter(t => t.id !== id); if (CR.v.flat === id) CR.v.flat = ''; if (CR.v.active === id) CR.v.active = ''; crUI(); crDrawSoon(); }
 function crMoveTop(id, d){ crSnap(); const i = CR.tops.findIndex(t => t.id === id), j = i + d; if (i < 0 || j < 0 || j >= CR.tops.length) return; [CR.tops[i], CR.tops[j]] = [CR.tops[j], CR.tops[i]]; crUI(); crDrawSoon(); }
 function crTopProp(id, k, v){ const t = crTop(id); if (!t) return; t[k] = v; if (k === 'name') crToolbarSel(); crDrawSoon(); }
 function crSortTops(ns){
@@ -6816,7 +6819,7 @@ function crFlatTool(){
 }
 const CR_COAL = '#111111';
 const crShaded = i => !!(CR.cv[i].fill || CR.cv[i].coal || CR.xo.some(x => x.a === i || x.b === i));
-function crClearShade(){ if (!CR.xo.length && !CR.cv.some(c => c.fill || c.coal)) return; crSnap(); CR.cv.forEach(c => { c.fill = 0; c.coal = 0; }); CR.xo = []; crToolsUI(); crDrawSoon(); }
+function crClearShade(){ if (!CR.xo.length && !CR.cv.some(c => c.fill || c.coal)) return; if (!confirm('Clear ALL curve shading?')) return; crSnap(); CR.cv.forEach(c => { c.fill = 0; c.coal = 0; }); CR.xo = []; crToolsUI(); crDrawSoon(); }
 function crClearCurve(i){   // every shading that involves this curve: left / right fill, coal, and A–B fills
   if (!crShaded(i)){ crPalSync(); crBanner('No shading on ' + CR.cv[i].mn); return; }
   crSnap(); CR.cv[i].fill = 0; CR.cv[i].coal = 0; CR.xo = CR.xo.filter(x => x.a !== i && x.b !== i); crToolsUI(); crPalSync(); crBanner('Shading cleared from ' + CR.cv[i].mn); crDrawSoon();
@@ -6827,10 +6830,10 @@ function crClearSel(){   // acts on the selected curve; with nothing (shaded) se
   crMode('shadeClr');
 }
 function crSelect(i){ CR.cur = (i != null && CR.cur === i) ? null : i; crPalSync(); crDrawSoon(); }   // click selects, clicking the same curve / name again deselects
-function crUnshade(i){ crSnap(); CR.cv[i].fill = 0; crToolsUI(); crDrawSoon(); }
-function crUncoal(i){ crSnap(); CR.cv[i].coal = 0; crToolsUI(); crDrawSoon(); }
+function crUnshade(i){ if (!confirm('Remove the shading of ' + CR.cv[i].mn + '?')) return; crSnap(); CR.cv[i].fill = 0; crToolsUI(); crDrawSoon(); }
+function crUncoal(i){ if (!confirm('Remove the coal shading of ' + CR.cv[i].mn + '?')) return; crSnap(); CR.cv[i].coal = 0; crToolsUI(); crDrawSoon(); }
 function crCoalProp(i, k, v){ crSnap(); CR.cv[i][k] = k === 'coalCut' ? (parseFloat(v) > 0 ? String(parseFloat(v)) : '') : v; crToolsUI(); crDrawSoon(); }
-function crUnxo(k){ crSnap(); CR.xo.splice(k, 1); crToolsUI(); crDrawSoon(); }
+function crUnxo(k){ if (!confirm('Remove this shading between two curves?')) return; crSnap(); CR.xo.splice(k, 1); crToolsUI(); crDrawSoon(); }
 function crXoCol(k, f, v){ CR.xo[k][f] = v; crDrawSoon(); }
 function crPal(force){
   const p = crEl('cr-pal'), box = crEl('vcorr'), open = force === undefined ? p.style.display === 'none' : !!force;
@@ -6942,7 +6945,7 @@ function crGhostTool(){
   if (CR.v.mode === 'ghost'){ CR.ghost = null; CR.gsel = null; crMode('pan'); crGhostUI(); return; }
   crMode('ghost'); crGhostUI();
 }
-function crGhostRemove(){ CR.ghost = null; CR.gsel = null; if (CR.v.mode === 'ghost') crMode('pan'); else crPalSync(); crGhostUI(); crDrawSoon(); }
+function crGhostRemove(){ if (CR.ghost && !confirm('Remove the ghost interval?')) return; CR.ghost = null; CR.gsel = null; if (CR.v.mode === 'ghost') crMode('pan'); else crPalSync(); crGhostUI(); crDrawSoon(); }
 function crGhostBegin(p, h){   // rubber band on a log track: the portion to copy
   const n = h.L.n, y = crClampY(n, p.y); CR.gsel = { n, tg: crTracksT()[h.ti].t, tx0: h.tx0, y0: y, y1: y };
 }
@@ -7134,8 +7137,8 @@ function crLithHead(g, lx0, LW, HH, FONT){
   g.fillStyle = '#334055'; g.font = '700 9px ' + FONT; g.fillText('Lithology', lx0 + LW / 2, 57); g.fillStyle = '#8a95a8'; g.font = '8px ' + FONT; g.fillText('interpretation', lx0 + LW / 2, 67);
   if (CR.v.mode === 'lith' && CR_LITHM[CR.lsel]){ const x = lx0 + LW / 2 - 15; crLithFill(g, CR.lsel, x, 72, 30, 11, x, 72); g.strokeStyle = '#5b677a'; g.strokeRect(x + .5, 72.5, 30, 11); }
 }
-function crLithHit(p){
-  if (!CR.v.lith || p.y <= CR_HEAD) return null; const nt = CR.v.logs ? crTracks().length : 0;
+function crLithHit(p, any){   // any = the whole lithology column (header and below TD too), used by the right-click menu
+  if (!CR.v.lith || (!any && p.y <= CR_HEAD)) return null; const nt = CR.v.logs ? crTracks().length : 0;
   for (const L of CR.lay){ const lx0 = L.tx0 + nt * CR.v.tw; if (p.x >= lx0 && p.x <= lx0 + CR_LW) return { L, lx0 }; }
   return null;
 }
@@ -7155,14 +7158,52 @@ function crLithEnd(){
   }
   let a = mdOf(s.y0), b = mdOf(s.y1); if (a > b){ const t = a; a = b; b = t; } if (b - a < 0.05) return; crLithSet(n, a, b, erase ? null : CR.lsel);
 }
-function crLithSet(n, a, b, id){   // paint (id) or erase (null) the MD range a–b of well n; the new interval replaces whatever it overlaps
-  crSnap(); const out = [];
+function crLithSet(n, a, b, id, noSnap){   // paint (id) or erase (null) the MD range a–b of well n; the new interval replaces whatever it overlaps
+  if (!noSnap) crSnap(); const out = [];
   (CR.lith[n] || []).forEach(iv => { if (iv.b <= a || iv.a >= b){ out.push(iv); return; } if (iv.a < a) out.push({ a: iv.a, b: a, l: iv.l }); if (iv.b > b) out.push({ a: b, b: iv.b, l: iv.l }); });
   if (id) out.push({ a, b, l: id }); out.sort((p, q) => p.a - q.a);
   const m = []; out.forEach(iv => { const l = m[m.length - 1]; if (l && l.l === iv.l && Math.abs(l.b - iv.a) < 1e-6) l.b = iv.b; else m.push({ a: iv.a, b: iv.b, l: iv.l }); });
   if (m.length) CR.lith[n] = m; else delete CR.lith[n]; crDrawSoon();
 }
-function crLithClear(){ if (!Object.keys(CR.lith).length) return; crSnap(); CR.lith = {}; crDrawSoon(); }
+// right-click on a lithology track → Import (CSV: Depth MD From, Depth MD To, Lithology Name)
+const CR_LALIAS = { salt: 'halite', clay: 'claystone', sst: 'sandstone', shl: 'shale', lst: 'limestone', dol: 'dolomite', slt: 'siltstone', silt: 'siltstone', basaltic: 'basalt', volcanic: 'basalt', conglomeratic: 'conglomerate' };
+const crLNorm = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
+function crLithFind(name){
+  const k = crLNorm(name); if (!k) return null;
+  const l = CR_LITH.find(q => crLNorm(q.name) === k || q.id === k) || CR_LITH.find(q => crLNorm(q.name).replace(/\(.*$/, '') === k) || CR_LITH.find(q => crLNorm(q.name.replace(/\s*\(.*\)/, '')) === k) || CR_LITHM[CR_LALIAS[k]];
+  return l ? l.id : null;
+}
+function crToast(t){ const e = crEl('cr-toast'); if (!e) return; e.textContent = t; e.style.display = 'block'; clearTimeout(crToast.h); crToast.h = setTimeout(() => { e.style.display = 'none'; }, 7000); }
+function crLithCtx(e, n){
+  e.preventDefault(); e.stopPropagation(); const m = crEl('cr-ctx'); CR.lithImp = n;
+  m.innerHTML = '<div class="cr-ch">' + escH(n) + ' · Lithology</div><button type="button" title="CSV columns: Depth (MD) From, Depth (MD) To, Lithology Name" onclick="crCtxClose();crEl(\'cr-lithfile\').click()">⇪&nbsp; Import lithology (CSV)…</button><button type="button" title="CSV columns: Depth (MD) From, Depth (MD) To, Lithology Name" onclick="crCtxClose();crLithExport()">⇩&nbsp; Export lithology (CSV)…</button>';
+  m.style.display = 'block'; m.style.left = Math.max(4, Math.min(e.clientX, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(4, Math.min(e.clientY, innerHeight - m.offsetHeight - 6)) + 'px';
+}
+function crLithExport(){
+  const n = CR.lithImp, arr = (CR.lith[n] || []).slice().sort((x, y) => x.a - y.a);
+  if (!n || !arr.length){ crToast('No lithology interpretation in ' + (n || 'this well') + ' to export.'); return; }
+  const q = t => /[",;\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  const rows = ['Depth (MD) From,Depth (MD) To,Lithology Name'].concat(arr.map(iv => iv.a.toFixed(2) + ',' + iv.b.toFixed(2) + ',' + q((CR_LITHM[iv.l] || {}).name || iv.l)));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\r\n') + '\r\n'], { type: 'text/csv' })); a.download = 'Lithology_' + n.replace(/[^\w.-]+/g, '_') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  crToast('Exported ' + arr.length + ' lithology interval(s) from ' + n + '.');
+}
+function crLithImport(files){
+  const n = CR.lithImp, inp = crEl('cr-lithfile'); if (!files || !files.length || !n || !crW(n)){ inp.value = ''; return; }
+  files[0].text().then(txt => {
+    const TD = crTD(n), rows = [], bad = {}; let skipped = 0;
+    txt.split(/\r?\n/).forEach(l => {
+      if (!l.trim()) return; const del = l.includes(';') ? ';' : l.includes('\t') ? '\t' : ',', c = l.split(del).map(x => x.trim().replace(/^"|"$/g, ''));
+      if (c.length < 3) return; let a = parseFloat(c[0]), b = parseFloat(c[1]); if (!isFinite(a) || !isFinite(b)) return;   // header line
+      if (a > b){ const t = a; a = b; b = t; } const id = crLithFind(c.slice(2).join(' ')); if (!id){ bad[c[2]] = 1; skipped++; return; }
+      a = Math.max(0, a); b = TD > 0 ? Math.min(TD, b) : b; if (b - a < 0.01){ skipped++; return; } rows.push([a, b, id]);
+    });
+    if (!rows.length){ crToast('No lithology intervals imported into ' + n + '. Expected columns: Depth (MD) From, Depth (MD) To, Lithology Name.' + (skipped ? ' Unknown names: ' + Object.keys(bad).slice(0, 5).join(', ') : '')); inp.value = ''; return; }
+    crSnap(); rows.forEach(r => crLithSet(n, r[0], r[1], r[2], true));
+    const un = Object.keys(bad); crToast('Imported ' + rows.length + ' lithology interval(s) into ' + n + (skipped ? ' – ' + skipped + ' row(s) skipped' + (un.length ? ' (unknown: ' + un.slice(0, 5).join(', ') + (un.length > 5 ? '…' : '') + ')' : '') : '') + '.');
+  });
+  inp.value = '';
+}
+function crLithClear(){ if (!Object.keys(CR.lith).length) return; if (!confirm('Clear ALL lithology interpretation in every well?')) return; crSnap(); CR.lith = {}; crDrawSoon(); }
 function crLithPick(id){ CR.lsel = id; if (CR.v.mode !== 'lith') crMode('lith'); else crPalSync(); crLithUI(); crDrawSoon(); }
 function crLithUI(){
   const e = crEl('cr-lith'); if (!e) return;
@@ -7377,7 +7418,7 @@ function crCurveNear(p){   // curve under a View-mode click: its name in the tra
 function crColAt(p){ return CR.lay.find(L => p.x >= L.x0 - 8 && p.x <= L.x1); }
 function crInit(){
   const cv = crEl('cr-cv'); if (!cv) return;
-  cv.addEventListener('contextmenu', e => { e.preventDefault(); const h = crHit(crPos(e)); if (h && CR.v.mode === 'pick'){ crSnap(); delete crTop(h.id).md[h.n]; crUI(); crDrawSoon(); return; } if (CR.act) crCtx(e, CR.act, true); });
+  cv.addEventListener('contextmenu', e => { e.preventDefault(); const lh = crLithHit(crPos(e), true); if (lh){ crLithCtx(e, lh.L.n); return; } const h = crHit(crPos(e)); if (h && CR.v.mode === 'pick'){ const t0 = crTop(h.id); if (!confirm('Delete the pick of top "' + (t0 ? t0.name : '') + '" in well ' + h.n + '?')) return; crSnap(); delete t0.md[h.n]; crUI(); crDrawSoon(); return; } if (CR.act) crCtx(e, CR.act, true); });
   cv.addEventListener('pointerdown', e => {
     const p = crPos(e); if (e.button === 2) return; cv.focus({ preventScroll: true }); cv.setPointerCapture(e.pointerId);
     const rm = crEl('cr-refmenu'), rmOpen = rm.style.display === 'block'; rm.style.display = 'none';
