@@ -463,6 +463,12 @@ details.ut-det>summary:hover{color:var(--acc);}
 .cr-cvr{display:grid;grid-template-columns:1fr 46px 46px 28px 26px;gap:4px;align-items:center;}
 .cr-col{width:100%;height:22px;padding:0;border:1px solid var(--bdr2);border-radius:4px;background:#fff;cursor:pointer;}
 
+#cr-cmtbox{position:fixed;z-index:5001;width:260px;background:#fff;border:1px solid #8794ab;border-radius:8px;box-shadow:0 12px 30px rgba(15,23,42,.35);padding:8px;}
+#cr-cmt-h{font:700 10.5px var(--font);color:#5b677a;margin-bottom:5px;}
+#cr-cmt-t{width:100%;box-sizing:border-box;resize:vertical;font:12px var(--font);border:1px solid #c9d1de;border-radius:5px;padding:5px 6px;}
+#cr-cmtbox .cb{display:flex;gap:6px;margin-top:6px;}#cr-cmtbox .cb span{flex:1;}
+#cr-cmtbox .cb button{border:1px solid #c9d1de;background:#f6f8fb;border-radius:5px;padding:4px 10px;font:600 11px var(--font);cursor:pointer;}
+#cr-cmtbox .cb .p{background:#2563eb;border-color:#2563eb;color:#fff;}#cr-cmtbox .cb .d{color:#b91c1c;border-color:#f0b4b4;}
 #cr-toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:11;max-width:70%;background:rgba(15,23,42,.92);color:#fff;font:600 11px var(--font);padding:7px 12px;border-radius:7px;box-shadow:0 6px 18px rgba(15,23,42,.3);}
 #cr-refmenu{position:absolute;left:4px;z-index:10;min-width:62px;background:#fff;border:1px solid #d5dbe6;border-radius:6px;box-shadow:0 8px 22px rgba(15,23,42,.18);padding:3px;}
 #cr-refmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;font:600 10.5px var(--font);padding:4px 8px;border-radius:4px;cursor:pointer;color:#1f2937;}
@@ -504,12 +510,19 @@ details.ut-det>summary:hover{color:var(--acc);}
 .cr-li i{width:20px;height:14px;flex:none;border:1px solid #5b677a;background-size:24px 24px;background-repeat:repeat;}
 .cr-li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .cr-row.xs{grid-template-columns:22px 1fr 26px 26px;}.cr-row.xs.on{background:#eef4ff;border-radius:5px;}
-#cr-ov{position:fixed;inset:0;z-index:4000;background:rgba(15,23,42,.38);align-items:center;justify-content:center;}
+#cr-ov,#cr-wov{position:fixed;inset:0;z-index:4000;background:rgba(15,23,42,.38);align-items:center;justify-content:center;}
 .cr-dlg{width:372px;max-width:94vw;max-height:84vh;display:flex;flex-direction:column;background:#fff;border:1px solid #8794ab;border-radius:9px;box-shadow:0 18px 50px rgba(15,23,42,.4);}
 .cr-dh{padding:10px 14px;font-weight:700;font-size:13px;background:linear-gradient(#f3f5f9,#e3e8f1);border-bottom:1px solid #c3ccdb;border-radius:9px 9px 0 0;}
 .cr-db{padding:11px 14px;overflow:auto;}
 .cr-dl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5b677a;margin:8px 0 4px;}.cr-dl span{text-transform:none;font-weight:500;letter-spacing:0;}
 #cr-dlg-list{max-height:260px;overflow:auto;border:1px solid #d6dce8;border-radius:6px;padding:2px 6px;}
+#cr-wn-name[readonly]{background:#f1f4f9;color:#51607a;}
+.cr-lgl{max-height:120px;overflow:auto;border:1px solid #d6dce8;border-radius:6px;padding:2px 4px;}#cr-wn-lmsg{font-size:11px;color:#1f2937;margin-top:5px;line-height:1.4;}
+#cr-wn-msg{min-height:15px;margin-top:6px;font-size:11px;color:#c2271d;font-weight:600;}
+.cr-w2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+#cr-wn-sv{width:100%;box-sizing:border-box;font:11px ui-monospace,Menlo,Consolas,monospace;border:1px solid #c9d1de;border-radius:5px;padding:5px 6px;resize:vertical;}
+.cr-xh{display:flex;align-items:center;gap:8px;}.cr-plus{border:1px solid #9fb0cc;background:#f3f6fb;color:#1d4ed8;border-radius:5px;width:22px;height:20px;line-height:16px;font:700 15px var(--font);cursor:pointer;padding:0;}.cr-plus:hover{background:#e3ecfb;}
+.cr-wr{display:flex;justify-content:space-between;gap:6px;padding:3px 6px;font-size:11px;border-bottom:1px solid #eef1f6;}.cr-wr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
 #cr-dlg-msg{min-height:15px;margin-top:6px;font-size:11px;color:#c2271d;font-weight:600;}
 .cr-df{display:flex;justify-content:flex-end;gap:8px;padding:9px 14px;border-top:1px solid #d6dce8;background:#f7f9fc;border-radius:0 0 9px 9px;}
 #cr-ctx{position:fixed;z-index:5000;min-width:190px;background:#fff;border:1px solid #8794ab;border-radius:7px;box-shadow:0 10px 28px rgba(15,23,42,.32);padding:4px;font-size:12px;}
@@ -930,6 +943,7 @@ details.ut-det>summary:hover{color:var(--acc);}
         <span class="cr-sep"></span>
         <label><input type="checkbox" checked onchange="crSet('logs',this.checked?1:0)">Logs</label>
         <label><input type="checkbox" checked onchange="crSet('lith',this.checked?1:0)" title="Lithology interpretation track at the right of each well's logs">Lithology</label>
+        <label><input type="checkbox" checked onchange="crSet('cmt',this.checked?1:0)" title="Comment track at the right of the lithology track">Comments</label>
         <span class="cr-sep"></span>
         <button class="btn" type="button" onclick="crFit()">Fit</button>
         <button class="btn" type="button" onclick="crPng()">PNG</button>
@@ -938,6 +952,7 @@ details.ut-det>summary:hover{color:var(--acc);}
       <div id="cr-refmenu" style="display:none"></div>
       <input id="cr-lithfile" type="file" accept=".csv,.txt" style="display:none" onchange="crLithImport(this.files)">
       <div id="cr-toast" style="display:none"></div>
+      <div id="cr-cmtbox" style="display:none"><div id="cr-cmt-h"></div><textarea id="cr-cmt-t" rows="5" maxlength="3000" placeholder="Enter comment…" onkeydown="if(event.key==='Escape')crCmtCancel();else if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))crCmtSave();"></textarea><div class="cb"><button type="button" id="cr-cmt-del" class="d" onclick="crCmtDel()">Delete</button><span></span><button type="button" onclick="crCmtCancel()">Cancel</button><button type="button" class="p" onclick="crCmtSave()">Save</button></div></div>
       </div></div>
     </div>
   </div>
@@ -6318,9 +6333,9 @@ window.onresize = () => {
 // ── GEOSCIENCE TOOLS · 7 · CORRELATION PANEL (well-section window, Petrel style) ─────────────────────────────
 const CR = {
   sel: [], xs: [], act: '', edit: '', xo: [], hist: [], redo: [], shade: { a: null }, dlg: null, kb: {}, tops: [], logs: {}, rng: {}, seq: 1, hov: null, lay: [], raf: 0, drag: null, pan: null, msg: '',
-  datum: null, ghost: null, gdrag: null, gsel: null, cur: null, click: null, lith: {}, lsel: 'sandstone', lpaint: null,
+  datum: null, ghost: null, gdrag: null, gsel: null, cur: null, click: null, lith: {}, lsel: 'sandstone', lpaint: null, cmt: {}, cpaint: null, cedit: null, cgeo: {},
   cv: Array.from({ length: 7 }, () => ({ mn: '', min: '', max: '', log: 0, color: '#16a34a', fill: 0 })),
-  v: { ref: 'md', flat: '', scale: 500, z0: 0, xo: 0, space: 'equal', tw: 76, mode: 'pan', active: '', logs: 1, lith: 1, corr: 1, lbl: 1, grid: 1 }
+  v: { ref: 'md', flat: '', scale: 500, z0: 0, xo: 0, space: 'equal', tw: 76, mode: 'pan', active: '', logs: 1, lith: 1, cmt: 1, corr: 1, lbl: 1, grid: 1 }
 };
 const CR_PAL = ['#e6194b', '#3cb44b', '#4363d8', '#f58231', '#911eb4', '#0aa5a5', '#9a6324', '#7d8a00', '#f032e6', '#2f7f6f', '#a01818', '#223aa8'];
 const CR_RES = /^(RES|RT|RD|RXO|RS|ILD|ILM|LLD|LLS|MSFL|SFL|AT\d+|AHT\d*|RLA\d*|RLL|RDEP|RMED|RSHAL)/i;
@@ -6443,22 +6458,24 @@ function crSync(){
   CR.xs.forEach(x => { x.wells = x.wells.filter(n => names.includes(n)); });
   Object.keys(CR.logs).forEach(n => { if (!names.includes(n)) delete CR.logs[n]; });
   Object.keys(CR.lith).forEach(n => { if (!names.includes(n)) delete CR.lith[n]; });
+  Object.keys(CR.cmt).forEach(n => { if (!names.includes(n)) delete CR.cmt[n]; });
   CR.tops.forEach(t => Object.keys(t.md).forEach(n => { if (!names.includes(n)) delete t.md[n]; }));
   crApplyXS(); crUI(); crDrawSoon();
 }
 function crReset(){
+  if (typeof crpClear === 'function') crpClear();
   CR.sel = []; CR.xs = []; CR.act = ''; CR.edit = ''; CR.xo = []; CR.hist = []; CR.redo = []; CR.shade = { a: null }; CR.kb = {}; CR.tops = []; CR.logs = {}; CR.rng = {}; CR.seq = 1; CR.hov = null;
-  CR.cv.forEach(c => { c.mn = ''; c.min = ''; c.max = ''; c.log = 0; c.fill = 0; c.coal = 0; c.coalCut = ''; }); CR.datum = null; CR.ghost = null; CR.cur = null; CR.lith = {}; CR.gsel = null; CR.lpaint = null;
+  CR.cv.forEach(c => { c.mn = ''; c.min = ''; c.max = ''; c.log = 0; c.fill = 0; c.coal = 0; c.coalCut = ''; }); CR.datum = null; CR.ghost = null; CR.cur = null; CR.lith = {}; CR.cmt = {}; CR.gsel = null; CR.lpaint = null; CR.cpaint = null;
   Object.assign(CR.v, { ref: 'md', flat: '', scale: 500, z0: 0, xo: 0, space: 'equal', mode: 'pan', active: '', _fit: 0 });
   if (crEl('cr-cv')) crMode('pan');
   crSync();
 }
 
 // ── tops ────────────────────────────────────────────────────────────────────────────────────────────────────
-function crState(){ return JSON.stringify({ tops: CR.tops, lith: CR.lith, flat: CR.v.flat, active: CR.v.active, fl: CR.cv.map(c => [c.fill, c.side || 'left', c.coal || 0, c.coalCut || '', c.coalCol || CR_COAL]), xo: CR.xo }); }
+function crState(){ return JSON.stringify({ tops: CR.tops, lith: CR.lith, cmt: CR.cmt, flat: CR.v.flat, active: CR.v.active, fl: CR.cv.map(c => [c.fill, c.side || 'left', c.coal || 0, c.coalCut || '', c.coalCol || CR_COAL]), xo: CR.xo }); }
 function crSnap(){ CR.hist.push(crState()); if (CR.hist.length > 60) CR.hist.shift(); CR.redo = []; crPalSync(); }
 function crRestore(js){
-  const o = JSON.parse(js); CR.tops = o.tops; CR.lith = o.lith || {}; CR.v.flat = o.flat; CR.v.active = o.active; CR.xo = o.xo;
+  const o = JSON.parse(js); CR.tops = o.tops; CR.lith = o.lith || {}; CR.cmt = o.cmt || {}; CR.v.flat = o.flat; CR.v.active = o.active; CR.xo = o.xo;
   o.fl.forEach((f, i) => { Object.assign(CR.cv[i], { fill: f[0], side: f[1], coal: f[2], coalCut: f[3], coalCol: f[4] }); }); crUI(); crDrawSoon();
 }
 function crUndo(){ if (!CR.hist.length) return; CR.redo.push(crState()); crRestore(CR.hist.pop()); crPalSync(); }
@@ -6642,13 +6659,14 @@ function crUI(){
   const f = crEl('cr-form'); if (!f) return;
   const names = WD.map(w => w.name);
   const sec = (id, fn) => { const e = crEl(id); if (e) e.innerHTML = fn(); };
+  sec('cr-wl', () => WD.length ? WD.map(w => '<div class="cr-wr" data-n="' + escH(w.name) + '" oncontextmenu="return crWellBox(event,this.dataset.n)" title="Right-click for the well details and logs"><span>' + escH(w.name) + '</span><span class="ut-u">TD ' + Math.round(crTD(w.name)) + ' m · KB ' + (CR.kb[w.name] || 0) + '</span></div>').join('') : '<div class="ut-hint">No wells loaded. Right-click “Wells” to add one.</div>');
+  { const wn = crEl('cr-wn'); if (wn) wn.textContent = WD.length; }
   sec('cr-xs', () => CR.xs.length ? CR.xs.map(x =>
     '<div class="cr-row xs' + (x.id === CR.act ? ' on' : '') + '" oncontextmenu="crCtx(event,\'' + x.id + '\')" title="Right-click for options">' +
     '<input type="checkbox" ' + (x.id === CR.act ? 'checked' : '') + ' title="Show in the Correlation window (one at a time)" onchange="crShowXS(this.checked?\'' + x.id + '\':\'\')">' +
     '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600" title="' + escH(x.name) + '">' + escH(x.name) + ' <span class="ut-u">(' + x.wells.length + ' wells)</span></span>' +
     '<button class="cr-mini" type="button" title="Edit cross-section" onclick="crXsDialog(\'' + x.id + '\')">✎</button>' +
     '<button class="cr-mini" type="button" style="color:var(--danger)" title="Delete cross-section" onclick="crDelXS(\'' + x.id + '\')">✕</button></div>').join('') : '<div class="ut-hint">No cross-section yet.</div>');
-    sec('cr-assignw', () => '<select id="cr-assign" class="ut-in" style="font-family:var(--font)" title="Log files whose well name cannot be recognised (LAS WELL field or file name) are attached to this well">' + names.map(n => '<option value="' + escH(n) + '">' + escH(n) + '</option>').join('') + '</select>');
   sec('cr-tops', () => CR.tops.length ? CR.tops.map(t => {
     const n = CR.sel.filter(x => t.md[x] != null).length;
     return '<div class="cr-row t"><input type="color" class="cr-col" value="' + t.color + '" onchange="crTopProp(\'' + t.id + '\',\'color\',this.value)"><input class="ut-in" type="text" value="' + escH(t.name) + '" style="font-family:var(--font)" onchange="crTopProp(\'' + t.id + '\',\'name\',this.value);crUI()"><span class="ut-u" title="wells with a pick">' + n + '/' + CR.sel.length + '</span>' +
@@ -6699,6 +6717,131 @@ function crDlgList(){
 }
 function crDlgOn(k, on){ const d = CR.dlg, n = d.cur[k]; if (on){ if (!d.wells.includes(n)) d.wells.push(n); } else d.wells = d.wells.filter(w => w !== n); crEl('cr-dlg-msg').textContent = ''; crDlgList(); }
 function crDlgMove(i, dd){ const w = CR.dlg.wells, j = i + dd; if (j < 0 || j >= w.length) return; [w[i], w[j]] = [w[j], w[i]]; crDlgList(); }
+
+// ── Wells folder (Utilities panel): right-click → add a new well (name, lat / long, KB, survey data if inclined) ─────────────────
+function crWellsCtx(e){
+  e.preventDefault(); e.stopPropagation(); const m = crEl('cr-ctx');
+  m.innerHTML = '<div class="cr-ch">Wells</div><button type="button" onclick="crCtxClose();crWellDlg()">＋&nbsp; Add new well…</button>';
+  m.style.display = 'block'; m.style.left = Math.max(4, Math.min(e.clientX, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(4, Math.min(e.clientY, innerHeight - m.offsetHeight - 6)) + 'px';
+}
+function crWellType(){ const inc = document.querySelector('input[name="cr-wn-t"]:checked').value === 'i'; crEl('cr-wn-vert').style.display = inc ? 'none' : ''; crEl('cr-wn-inc').style.display = inc ? '' : 'none'; crWellTdss(); }
+function crTvdEnd(p){   // TVD at the last station (minimum curvature)
+  let t = 0, r = Math.PI / 180;
+  for (let i = 1; i < p.length; i++){ const a = p[i - 1], b = p[i], i1 = a.inc * r, i2 = b.inc * r, dA = (b.azi - a.azi) * r, be = Math.acos(Math.max(-1, Math.min(1, Math.cos(i2 - i1) - Math.sin(i1) * Math.sin(i2) * (1 - Math.cos(dA))))), rf = be > 1e-6 ? 2 / be * Math.tan(be / 2) : 1; t += (b.md - a.md) / 2 * (Math.cos(i1) + Math.cos(i2)) * rf; }
+  return t;
+}
+function crWellTdss(){   // Well TD (TVDMSL): inclined → from the survey (read-only); vertical → follows TD (MD) and KB
+  const f = crEl('cr-wn-tdss'); if (!f) return; const inc = document.querySelector('input[name="cr-wn-t"]:checked').value === 'i', kb = Number(crEl('cr-wn-kb').value.replace(',', '.')) || 0; f.readOnly = inc; f.style.background = inc ? '#f1f4f9' : '';
+  if (inc){ const p = crParseSurvey(crEl('cr-wn-sv').value); if (p.length >= 2){ if (p[0].md > 0) p.unshift({ md: 0, inc: 0, azi: 0 }); f.value = (crTvdEnd(p) - kb).toFixed(2); } else f.value = ''; }
+  else { const td = Number(crEl('cr-wn-td').value.replace(',', '.')); f.value = crEl('cr-wn-td').value.trim() !== '' && isFinite(td) ? (td - kb).toFixed(2) : ''; }
+}
+function crWellTdssIn(){   // vertical well: typing the TVDMSL sets TD (MD)
+  if (document.querySelector('input[name="cr-wn-t"]:checked').value === 'i') return; const v = Number(crEl('cr-wn-tdss').value.replace(',', '.')), kb = Number(crEl('cr-wn-kb').value.replace(',', '.')) || 0;
+  crEl('cr-wn-td').value = crEl('cr-wn-tdss').value.trim() !== '' && isFinite(v) ? +(v + kb).toFixed(2) : '';
+}
+function crWellDlg(n){   // with a well name: that well's details + its logs; without: add a new well
+  let ov = crEl('cr-wov');
+  if (!ov){
+    ov = document.createElement('div'); ov.id = 'cr-wov'; ov.style.display = 'none';
+    ov.innerHTML = '<div class="cr-dlg" role="dialog" style="width:420px"><div class="cr-dh" id="cr-wn-title">Add new well</div><div class="cr-db">' +
+      '<div class="cr-dl">Well name</div><input id="cr-wn-name" class="ut-in" type="text" maxlength="60" style="font-family:var(--font)">' +
+      '<div class="cr-dl">Latitude / Longitude <span>decimal degrees, WGS84</span></div><div class="cr-w2"><input id="cr-wn-lat" class="ut-in" type="text" inputmode="decimal" placeholder="Latitude  e.g. 22.3500"><input id="cr-wn-lon" class="ut-in" type="text" inputmode="decimal" placeholder="Longitude  e.g. 70.1200"></div>' +
+      '<div class="cr-dl">KB elevation <span>m above mean sea level</span></div><input id="cr-wn-kb" class="ut-in" type="text" inputmode="decimal" value="0" oninput="crWellTdss()">' +
+      '<div class="cr-dl">Well path</div><div style="display:flex;gap:16px;font-size:12px"><label><input type="radio" name="cr-wn-t" value="v" checked onchange="crWellType()"> Vertical</label><label><input type="radio" name="cr-wn-t" value="i" onchange="crWellType()"> Inclined (survey data)</label></div>' +
+      '<div id="cr-wn-vert"><div class="cr-dl">Total depth <span>MD, m</span></div><input id="cr-wn-td" class="ut-in" type="text" inputmode="decimal" placeholder="e.g. 3000" oninput="crWellTdss()"></div>' +
+      '<div id="cr-wn-inc" style="display:none"><div class="cr-dl">Survey data <span>one station per line: MD, Inclination, Azimuth – paste from Excel / CSV</span></div><textarea id="cr-wn-sv" rows="8" oninput="crWellTdss()" placeholder="MD, Inc, Azi\n0, 0, 0\n500, 12.5, 45\n1000, 30, 52"></textarea><div style="margin-top:5px"><button class="btn" type="button" onclick="crEl(\'cr-wn-file\').click()">Load survey file…</button></div><input id="cr-wn-file" type="file" accept=".csv,.txt" style="display:none" onchange="crWellFile(this.files)"></div>' +
+      '<div class="cr-dl">Well TD (TVDMSL) <span id="cr-wn-tdh">m, TVD from KB − KB elevation</span></div><input id="cr-wn-tdss" class="ut-in" type="text" inputmode="decimal" oninput="crWellTdssIn()">' +
+      '<div id="cr-wn-logs"><div class="cr-dl">Log curves loaded <span id="cr-wn-lgi"></span></div><div id="cr-wn-lgl" class="cr-lgl"></div>' +
+      '<div class="cr-dl">Load log <span>.las / .csv – applied to this well</span></div><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px"><label title="Keep the curves already loaded and add only the curves that are new"><input type="radio" name="cr-wn-m" value="new" checked> Add New Curves</label><label title="Extend the curves: samples at depths not yet covered are added (existing samples are kept)"><input type="radio" name="cr-wn-m" value="append"> Append Curves</label><label title="Remove every curve loaded for this well and load the file instead"><input type="radio" name="cr-wn-m" value="replace"> Replace All Curves</label></div>' +
+      '<div style="margin-top:6px"><button class="btn" type="button" onclick="crEl(\'cr-wn-lasf\').click()">Load Log .las…</button></div><input id="cr-wn-lasf" type="file" accept=".las,.LAS,.csv,.txt" multiple style="display:none" onchange="crWellLogs(this.files)"><div id="cr-wn-lmsg"></div></div>' +
+      '<div id="cr-wn-msg"></div></div><div class="cr-df"><button class="btn" type="button" onclick="crWellClose()">Close</button><button class="btn btna" type="button" id="cr-wn-ok" onclick="crWellOk()">Add well</button></div></div>';
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') crWellClose(); });
+    document.body.appendChild(ov);
+  }
+  CR.wedit = n || ''; const w = n ? crW(n) : null; if (n && !w) return;
+  crEl('cr-wn-title').textContent = n ? 'Well – ' + n : 'Add new well'; crEl('cr-wn-ok').textContent = n ? 'Save changes' : 'Add well';
+  const nm = crEl('cr-wn-name'); nm.value = n || ''; nm.readOnly = !!n;
+  crEl('cr-wn-lat').value = w && w.loc ? w.loc.lat : ''; crEl('cr-wn-lon').value = w && w.loc ? w.loc.lon : ''; crEl('cr-wn-kb').value = n ? (CR.kb[n] || 0) : '0';
+  const pts = w ? w.points || [] : [], incl = pts.some(q => Math.abs(q.inc) > 0.01), r4 = v => Number((+v).toFixed(4));
+  crEl('cr-wn-td').value = w && pts.length ? r4(pts[pts.length - 1].md) : ''; crEl('cr-wn-sv').value = w && incl ? pts.map(q => r4(q.md) + ', ' + r4(q.inc) + ', ' + r4(q.azi)).join('\n') : '';
+  document.querySelector('input[name="cr-wn-t"][value="' + (incl ? 'i' : 'v') + '"]').checked = true; crWellType();
+  crEl('cr-wn-msg').textContent = ''; crEl('cr-wn-lmsg').textContent = ''; crEl('cr-wn-logs').style.display = n ? '' : 'none'; if (n) crWellLogList();
+  ov.style.display = 'flex'; if (!n) nm.focus();
+}
+function crWellBox(e, n){ e.preventDefault(); e.stopPropagation(); crCtxClose(); crWellDlg(n); return false; }
+function crWellClose(){ const ov = crEl('cr-wov'); if (ov) ov.style.display = 'none'; CR.wedit = ''; }
+function crWellFile(files){ if (files && files[0]) files[0].text().then(t => { crEl('cr-wn-sv').value = t; crWellTdss(); }); crEl('cr-wn-file').value = ''; }
+function crParseSurvey(t){
+  const pts = []; t.split(/\r?\n/).forEach(l => { const c = l.trim().split(/[\s,;]+/).filter(x => x !== ''); if (c.length < 3) return; const md = Number(c[0]), inc = Number(c[1]), azi = Number(c[2]); if (![md, inc, azi].every(isFinite)) return; pts.push({ md, inc, azi: ((azi % 360) + 360) % 360 }); });   // a header line is skipped
+  pts.sort((a, b) => a.md - b.md); return pts.filter((q, i) => !i || q.md > pts[i - 1].md);
+}
+function crWellOk(){
+  const msg = t => { crEl('cr-wn-msg').textContent = t; }, edit = CR.wedit, nm = edit || crEl('cr-wn-name').value.trim(), num = id => { const v = crEl(id).value.trim().replace(',', '.'); return v === '' ? null : Number(v); };
+  if (!nm) return msg('Enter a well name.'); if (!edit && WD.some(w => w.name.toLowerCase() === nm.toLowerCase())) return msg('A well named “' + nm + '” is already loaded.');
+  const lat = num('cr-wn-lat'), lon = num('cr-wn-lon'), kb = num('cr-wn-kb'); let loc = null;
+  if ((lat === null) !== (lon === null)) return msg('Enter both latitude and longitude (or leave both empty).');
+  if (lat !== null){ if (!isFinite(lat) || Math.abs(lat) > 90) return msg('Latitude must be between −90 and 90.'); if (!isFinite(lon) || Math.abs(lon) > 180) return msg('Longitude must be between −180 and 180.'); loc = { lat, lon }; }
+  if (kb !== null && !isFinite(kb)) return msg('KB elevation must be a number.');
+  let pts;
+  if (document.querySelector('input[name="cr-wn-t"]:checked').value === 'v'){
+    const td = num('cr-wn-td'); if (td === null || !isFinite(td) || td <= 0) return msg('Enter the total depth (MD) of the vertical well.');
+    pts = []; for (let md = 0; md < td; md += 30) pts.push({ md, inc: 0, azi: 0 }); pts.push({ md: td, inc: 0, azi: 0 });
+  } else {
+    pts = crParseSurvey(crEl('cr-wn-sv').value); if (pts.length < 2) return msg('Enter at least two survey stations (MD, Inc, Azi).');
+    if (pts.some(q => q.inc < 0 || q.inc > 180)) return msg('Inclination must be between 0 and 180°.');
+    if (pts[0].md > 0) pts.unshift({ md: 0, inc: 0, azi: 0 });   // surface tie-in: vertical down to the first station
+  }
+  try {
+    const old = edit ? wellsToList().find(x => x.name === edit) : null;
+    const list = edit ? wellsToList().map(x => x.name === edit ? Object.assign({}, x, { points: pts, loc, kopMd: JSON.stringify(x.points) === JSON.stringify(pts) ? x.kopMd : null }) : x)
+                      : wellsToList().concat([{ name: nm, points: pts, loc, target: null, keys: null, plan: null, kopMd: null }]);
+    WD = buildWells(list); refresh(); CR.kb[nm] = kb || 0; crUI(); crDrawSoon(); crWellClose(); const d = crEl('cr-wf'); if (d) d.open = true; crToast('Well “' + nm + '” ' + (edit ? 'updated.' : 'added.'));
+  } catch (e) { msg('The well could not be ' + (edit ? 'updated' : 'created') + ': ' + ((e && e.message) || e)); }
+}
+// logs of one well: list + load (.las / .csv) as new curves, appended depth interval or replacement
+function crWellLogList(){
+  const n = CR.wedit, lg = CR.logs[n], e = crEl('cr-wn-lgl'), i = crEl('cr-wn-lgi');
+  if (!lg || !Object.keys(lg.c).length){ e.innerHTML = '<div class="ut-hint">No log curves loaded for this well.</div>'; i.textContent = ''; return; }
+  const d = lg.d; i.textContent = 'MD ' + d[0].toFixed(1) + ' – ' + d[d.length - 1].toFixed(1) + ' m · ' + d.length + ' samples';
+  e.innerHTML = Object.keys(lg.c).map(k => { const c = lg.c[k]; return '<div class="cr-wr" title="' + escH(c.desc || '') + '"><span>' + escH(k) + '</span><span class="ut-u">' + escH((c.u || '') + (c.desc ? ' · ' + c.desc : '')) + '</span></div>'; }).join('');
+}
+function crUnion(d1, d2){
+  const o = []; let i = 0, j = 0, e = 1e-6;
+  while (i < d1.length || j < d2.length){ if (j >= d2.length || (i < d1.length && d1[i] < d2[j] - e)) o.push(d1[i++]); else if (i >= d1.length || d2[j] < d1[i] - e) o.push(d2[j++]); else { o.push(d1[i]); i++; j++; } }
+  return Float64Array.from(o);
+}
+function crOnto(dU, d, v){   // samples v(d) placed on the union depth axis where the depths coincide, NaN elsewhere
+  const o = new Float32Array(dU.length).fill(NaN); let j = 0;
+  for (let i = 0; i < dU.length && j < d.length; i++){ while (j < d.length && d[j] < dU[i] - 1e-6) j++; if (j < d.length && Math.abs(d[j] - dU[i]) <= 1e-6){ o[i] = v[j]; j++; } }
+  return o;
+}
+function crInterp(sd, sv, dd){   // linear resampling of a curve onto another depth axis (NaN outside its depth range)
+  const o = new Float32Array(dd.length).fill(NaN); let j = 0;
+  for (let i = 0; i < dd.length; i++){ const x = dd[i]; if (x < sd[0] || x > sd[sd.length - 1]) continue; while (j < sd.length - 2 && sd[j + 1] < x) j++;
+    const a = sv[j], b = sv[j + 1], t = sd[j + 1] > sd[j] ? (x - sd[j]) / (sd[j + 1] - sd[j]) : 0; o[i] = isFinite(a) && isFinite(b) ? a + (b - a) * t : (isFinite(a) && t < .5 ? a : isFinite(b) ? b : NaN); }
+  return o;
+}
+function crMergeLog(n, lg, mode){
+  const old = CR.logs[n], cnt = o => Object.keys(o.c).length;
+  if (mode === 'replace' || !old){ CR.logs[n] = lg; CR.ghost = null; return (old ? 'replaced – ' : 'loaded – ') + cnt(lg) + ' curve(s)'; }
+  if (mode === 'new'){
+    const add = Object.keys(lg.c).filter(k => !old.c[k]); if (!add.length) return 'no new curves – all curves of the file are already loaded';
+    add.forEach(k => { const c = lg.c[k]; old.c[k] = Object.assign({}, c, { v: crInterp(lg.d, c.v, old.d) }); }); return 'added ' + add.length + ' new curve(s): ' + add.join(', ');
+  }
+  const dU = crUnion(old.d, lg.d), nc = {}, before = old.d.length;   // append: extend the depth range, keep the existing samples
+  Object.keys(old.c).forEach(k => { const v = crOnto(dU, old.d, old.c[k].v); if (lg.c[k]){ const f = crOnto(dU, lg.d, lg.c[k].v); for (let i = 0; i < v.length; i++) if (!isFinite(v[i]) && isFinite(f[i])) v[i] = f[i]; } nc[k] = Object.assign({}, old.c[k], { v }); });
+  Object.keys(lg.c).forEach(k => { if (!nc[k]) nc[k] = Object.assign({}, lg.c[k], { v: crOnto(dU, lg.d, lg.c[k].v) }); });
+  CR.logs[n] = { well: old.well, d: dU, c: nc }; CR.ghost = null; return 'appended – ' + (dU.length - before) + ' new depth sample(s), ' + cnt(CR.logs[n]) + ' curve(s) in total';
+}
+function crWellLogs(files){
+  const n = CR.wedit, mode = document.querySelector('input[name="cr-wn-m"]:checked').value, out = crEl('cr-wn-lmsg'); if (!files || !files.length || !n) return;
+  Promise.all([...files].map(f => f.text().then(t => ({ f, t })))).then(arr => {
+    const rep = []; let k = 0;
+    arr.forEach(({ f, t }) => { try { const lg = /\.csv$/i.test(f.name) ? crParseCSV(t) : crParseLAS(t); rep.push(f.name + ': ' + crMergeLog(n, lg, mode === 'replace' && k++ > 0 ? 'append' : mode)); } catch (e){ rep.push(f.name + ': ' + (e.message || e)); } });
+    CR.rng = {}; crAutoCurves(); crUI(); crDrawSoon(); crWellLogList(); out.innerHTML = rep.map(escH).join('<br>');
+  });
+  crEl('cr-wn-lasf').value = '';
+}
 function crDlgClose(){ crEl('cr-ov').style.display = 'none'; CR.dlg = null; }
 function crDlgOk(){
   const d = CR.dlg; if (!d) return; if (!d.wells.length){ crEl('cr-dlg-msg').textContent = 'Select at least one well.'; return; }
@@ -6727,12 +6870,8 @@ function crDlgBuild(){
 function crFormInit(){
   const f = crEl('cr-form'); if (!f) return;
   f.innerHTML =
-    '<div class="ut-btns"><button class="btn btna" type="button" onclick="crOpen()">Open Correlation window</button></div>' +
-    '<div class="ut-ot">Cross-sections &middot; Show</div><div id="cr-xs"></div>' +
-    '<div class="ut-btns"><button class="btn" type="button" onclick="crNewXS()">+ New cross-section</button></div>' +
-    '<div class="ut-ot">Logs</div><div class="ut-gw"><span class="ut-k">Unmatched →</span><span id="cr-assignw"></span><span></span></div>' +
-    '<div class="ut-btns"><button class="btn" type="button" onclick="crEl(\'cr-logfile\').click()" title="LAS 1.2 / 2.0 or CSV (first column MD / DEPT). The file is matched to a well by the LAS WELL name or the file name.">Load logs (LAS / CSV)…</button><button class="btn" type="button" onclick="crClearLogs()">Clear logs</button></div>' +
-    '<input id="cr-logfile" type="file" accept=".las,.LAS,.csv,.txt" multiple style="display:none" onchange="crLoadLogs(this.files)">' +
+    '<details class="ut-det" id="cr-wf" oncontextmenu="crWellsCtx(event)" title="Right-click to add a new well"><summary class="ut-ot">Wells (<span id="cr-wn">0</span>)</summary><div id="cr-wl"></div></details>' +
+    '<div class="ut-ot cr-xh">Cross-sections &middot; Show<button class="cr-plus" type="button" title="New cross-section" onclick="crNewXS()">+</button></div><div id="cr-xs"></div>' +
     '<div class="ut-ot">Log tracks</div><div id="cr-trk"></div>' +
     '<div class="ut-ot">Formation tops (top → bottom)</div><div id="cr-tops"></div>' +
     '<div class="ut-btns"><button class="btn" type="button" onclick="crAddTopBtn()">+ New top</button><button class="btn" type="button" onclick="crPickSurfaces()" title="Intersect every selected well with every loaded surface and create a top per surface">Pick from surfaces</button><button class="btn" type="button" onclick="crSortTops()">Sort by depth</button></div>' +
@@ -6768,6 +6907,7 @@ const CRI = {
 CRI.lith = '<svg viewBox="0 0 28 28"><rect x="4" y="3" width="20" height="22" rx="1.5" fill="#fff" stroke="#51607a" stroke-width="1.3"/><rect x="5" y="4" width="18" height="7" fill="#ffe97a"/><circle cx="9" cy="7" r=".9" fill="#3a3320"/><circle cx="14" cy="8.5" r=".9" fill="#3a3320"/><circle cx="19" cy="6.5" r=".9" fill="#3a3320"/><rect x="5" y="11" width="18" height="6" fill="#8ec9f0"/><path d="M5 14h18M10 11v3M16 14v3" stroke="#1f4f7a" stroke-width="1"/><rect x="5" y="17" width="18" height="7" fill="#a9bba6"/><path d="M7 19.5h6M13 22h7" stroke="#3f4f3d" stroke-width="1"/></svg>';
 CRI.lerase = '<svg viewBox="0 0 28 28"><rect x="4" y="3" width="13" height="22" rx="1.5" fill="#ffe97a" stroke="#51607a" stroke-width="1.3"/><path d="M15.5 17.5l6.8-6.8a2 2 0 012.8 0l1.2 1.2a2 2 0 010 2.8l-6.8 6.8h-2.6l-1.4-1.4a2 2 0 010-2.6z" fill="#fda4af" stroke="#9f1239" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 25h12" stroke="#51607a" stroke-width="1.6" stroke-linecap="round"/></svg>';
 CRI.lclr = '<svg viewBox="0 0 28 28"><rect x="4" y="3" width="20" height="22" rx="1.5" fill="#fff" stroke="#51607a" stroke-width="1.3"/><rect x="5" y="4" width="18" height="8" fill="#ffe97a" fill-opacity=".6"/><rect x="5" y="12" width="18" height="6" fill="#8ec9f0" fill-opacity=".6"/><path d="M15.5 15.5l9 9M24.5 15.5l-9 9" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round"/></svg>';
+CRI.cmt = '<svg viewBox="0 0 28 28"><path d="M5 5h18a2 2 0 012 2v10a2 2 0 01-2 2h-9l-5 5v-5H5a2 2 0 01-2-2V7a2 2 0 012-2z" fill="#fff8d1" stroke="#b88900" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h12M8 14h8" stroke="#b88900" stroke-width="1.5" stroke-linecap="round"/></svg>';
 function crPalBuild(){
   const b = (id, fn, title, ico) => `<button type="button" class="cr-tb" id="${id}" title="${title}" aria-label="${title}" onclick="${fn}">${ico}</button>`;
   const grp = (name, html) => `<div class="cr-pt">${name}</div><div class="cr-pgrid">${html}</div>`;
@@ -6792,6 +6932,7 @@ function crPalBuild(){
       b('cp-lerase', "crTool('lithErase')", 'Erase lithology – click an interval, or drag a range, in a lithology track', CRI.lerase) +
       b('cp-lclr', 'crLithClear()', 'Clear ALL lithology interpretation', CRI.lclr)) +
     `<div id="cr-lith"></div>` +
+    grp('Comments', b('cp-cmt', "crTool('cmt')", 'Add comment – click a depth in a comment track to add a callout comment there (drag a range for an interval comment). Double-click a comment to edit it', CRI.cmt)) +
     `<div id="cr-cursel"></div>` +
     grp('History', b('cp-undo', 'crUndo()', 'Undo (Ctrl+Z)', CRI.undo) + b('cp-redo', 'crRedo()', 'Redo (Ctrl+Y)', CRI.redo) + '<span></span><span></span><span></span><span></span>') +
     `<div class="cr-prow"><span>Top</span><select id="cr-act" onchange="crSet('active',this.value);crPalSync()" title="Top placed by Add tops and used by Flatten"></select><button class="cr-mini" type="button" onclick="crAddTopBtn()" title="New top">+</button></div>` +
@@ -6799,14 +6940,14 @@ function crPalBuild(){
   crLithUI();
 }
 function crPalFold(){ const b = crEl('cr-pbody'), f = crEl('cr-fold'), h = b.style.display === 'none'; b.style.display = h ? '' : 'none'; f.textContent = h ? '▾' : '▸'; }
-function crMode(m){ CR.v.mode = m; CR.shade = { a: null }; CR.gsel = null; CR.lpaint = null; crEl('cr-cv').classList.toggle('pick', m !== 'pan'); crPalSync(); crDrawSoon(); }
+function crMode(m){ CR.v.mode = m; CR.shade = { a: null }; CR.gsel = null; CR.lpaint = null; CR.cpaint = null; crEl('cr-cv').classList.toggle('pick', m !== 'pan'); crPalSync(); crDrawSoon(); }
 function crTool(m){ crMode(CR.v.mode === m ? 'pan' : m); }
 function crBanner(t){ const e = crEl('cr-mode-t'); if (e) e.textContent = t; }
 function crPalSync(){
   const m = CR.v.mode, on = (id, v) => { const e = crEl(id); if (e) e.classList.toggle('on', !!v); };
-  on('cp-pick', m === 'pick'); on('cp-sl', m === 'shadeL'); on('cp-sr', m === 'shadeR'); on('cp-sx', m === 'shadeX'); on('cp-flat', CR.v.flat); on('cp-coal', m === 'shadeC'); on('cp-clrc', m === 'shadeClr'); on('cp-ghost', m === 'ghost'); on('cp-lith', m === 'lith'); on('cp-lerase', m === 'lithErase'); const lb = crEl('cr-lith'); if (lb) lb.style.display = m === 'lith' ? '' : 'none';
+  on('cp-pick', m === 'pick'); on('cp-sl', m === 'shadeL'); on('cp-sr', m === 'shadeR'); on('cp-sx', m === 'shadeX'); on('cp-flat', CR.v.flat); on('cp-coal', m === 'shadeC'); on('cp-clrc', m === 'shadeClr'); on('cp-ghost', m === 'ghost'); on('cp-lith', m === 'lith'); on('cp-cmt', m === 'cmt'); on('cp-lerase', m === 'lithErase'); const lb = crEl('cr-lith'); if (lb) lb.style.display = m === 'lith' ? '' : 'none';
   const cs = crEl('cr-cursel'), sc = CR.cur != null ? CR.cv[CR.cur] : null; if (cs) cs.innerHTML = sc && sc.mn ? 'Selected <span class="sw" style="background:' + sc.color + '"></span><b>' + escH(sc.mn) + '</b>' : 'No curve selected';
-  crBanner(m === 'lith' ? 'Lithology – ' + ((CR_LITHM[CR.lsel] || {}).name || '') + ' · drag a range, click = fill between tops' : m === 'lithErase' ? 'Erase lithology – click an interval or drag a range' : m === 'pick' ? 'Add / move tops' : m === 'shadeC' ? 'Coal – click the density track' : m === 'shadeClr' ? 'Clear shading – click a curve' : m === 'ghost' ? (CR.ghost ? 'Ghost – drag it over a well · drag a track for a new portion' : 'Ghost – drag down a track to select the portion to copy') : m === 'shadeL' ? 'Shade to left – click a curve' : m === 'shadeR' ? 'Shade to right – click a curve' : m === 'shadeX' ? (CR.shade.a == null ? 'Shade A–B – click curve A' : 'Shade A–B – click curve B') : 'View');
+  crBanner(m === 'cmt' ? 'Comment – click a depth to add a callout · drag a range for an interval · double-click a comment to edit' : m === 'lith' ? 'Lithology – ' + ((CR_LITHM[CR.lsel] || {}).name || '') + ' · drag a range, click = fill between tops' : m === 'lithErase' ? 'Erase lithology – click an interval or drag a range' : m === 'pick' ? 'Add / move tops' : m === 'shadeC' ? 'Coal – click the density track' : m === 'shadeClr' ? 'Clear shading – click a curve' : m === 'ghost' ? (CR.ghost ? 'Ghost – drag it over a well · drag a track for a new portion' : 'Ghost – drag down a track to select the portion to copy') : m === 'shadeL' ? 'Shade to left – click a curve' : m === 'shadeR' ? 'Shade to right – click a curve' : m === 'shadeX' ? (CR.shade.a == null ? 'Shade A–B – click curve A' : 'Shade A–B – click curve B') : 'View');
   const u = crEl('cp-undo'), r = crEl('cp-redo'); if (u) u.disabled = !CR.hist.length; if (r) r.disabled = !CR.redo.length;
   const fi = crEl('cr-flatinfo'), ft = CR.v.flat && crTop(CR.v.flat); if (fi){ const D = crDatum(); fi.textContent = ft ? 'Flattened on ' + ft.name + (D ? ' · depths from ' + D.n : '') : ''; fi.style.display = ft ? 'block' : 'none'; }
 }
@@ -7165,7 +7306,101 @@ function crLithSet(n, a, b, id, noSnap){   // paint (id) or erase (null) the MD 
   const m = []; out.forEach(iv => { const l = m[m.length - 1]; if (l && l.l === iv.l && Math.abs(l.b - iv.a) < 1e-6) l.b = iv.b; else m.push({ a: iv.a, b: iv.b, l: iv.l }); });
   if (m.length) CR.lith[n] = m; else delete CR.lith[n]; crDrawSoon();
 }
+// ── comment track (Petrel style): free-text notes attached to MD intervals, shown right of the lithology track ─────────────────
+const CR_CW = 120;
+function crWrapText(g, t, w){   // word wrap; a word wider than the box is broken so that the whole text is always visible
+  const out = [];
+  String(t).split(/\n/).forEach(par => {
+    let line = '';
+    par.split(/\s+/).forEach(wd => {
+      while (wd && g.measureText(wd).width > w){ let k = wd.length; while (k > 1 && g.measureText(wd.slice(0, k)).width > w) k--; if (line){ out.push(line); line = ''; } out.push(wd.slice(0, k)); wd = wd.slice(k); }
+      const s2 = line ? line + ' ' + wd : wd; if (g.measureText(s2).width > w && line){ out.push(line); line = wd; } else line = s2;
+    });
+    out.push(line);
+  });
+  return out;
+}
+function crCmtTrack(g, n, cx0, CW, yA, yB, Y, HH, H, FONT){
+  const top = Math.max(HH, yA), bot = Math.min(H, yB), ax = cx0 + 8, bx = cx0 + 20, bw = CW - 24;
+  g.save(); g.beginPath(); g.rect(cx0, HH, CW, Math.max(0, H - HH)); g.clip(); g.fillStyle = '#fff'; g.fillRect(cx0, top, CW, Math.max(0, bot - top));
+  g.strokeStyle = '#ecd98a'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax + .5, top); g.lineTo(ax + .5, bot); g.stroke();   // depth axis the callouts hang on
+  g.font = '9px ' + FONT; g.textAlign = 'left'; const its = [];
+  (CR.cmt[n] || []).forEach((c, i) => { const ya = Y(crZ(n, c.a)), yb = Y(crZ(n, c.b)), lines = crWrapText(g, c.t, bw - 8), nl = lines.length; its.push({ i, ya: Math.min(ya, yb), yb: Math.max(ya, yb), mid: (ya + yb) / 2, lines, nl, bh: nl * 11 + 6 }); });
+  its.sort((p, q) => p.mid - q.mid); let flo = -1e9; its.forEach(it => { it.by = Math.max(it.mid - it.bh / 2, flo); flo = it.by + it.bh + 3; });   // callout boxes are pushed apart so they never overlap
+  CR.cgeo[n] = its.map(it => ({ i: it.i, ax, bx, by: it.by, bw, bh: it.bh, ya: it.ya, yb: it.yb }));
+  its.forEach(it => {
+    if ((it.by > H || it.by + it.bh < HH) && (it.yb < HH || it.ya > H)) return;
+    const pt = it.yb - it.ya < 1.5, cy = it.by + it.bh / 2; g.strokeStyle = '#b88900'; g.fillStyle = '#b88900'; g.lineWidth = 1.2;
+    if (pt){ g.beginPath(); g.arc(ax, it.mid, 2.8, 0, 6.2832); g.fill(); } else { g.lineWidth = 2; g.beginPath(); g.moveTo(ax - 3, it.ya); g.lineTo(ax + 3, it.ya); g.moveTo(ax, it.ya); g.lineTo(ax, it.yb); g.moveTo(ax - 3, it.yb); g.lineTo(ax + 3, it.yb); g.stroke(); g.lineWidth = 1.2; }
+    g.beginPath(); g.moveTo(ax + 3, it.mid); g.lineTo(bx - 6, cy); g.lineTo(bx, cy); g.stroke();   // leader line to the callout box
+    g.fillStyle = '#fffbe3'; g.strokeStyle = '#d8b640'; g.beginPath(); if (g.roundRect) g.roundRect(bx, it.by, bw, it.bh, 3); else g.rect(bx, it.by, bw, it.bh); g.fill(); g.stroke();
+    g.save(); g.beginPath(); g.rect(bx + 1, it.by + 1, bw - 2, it.bh - 2); g.clip(); g.fillStyle = '#3b3320';
+    it.lines.forEach((s, k) => g.fillText(s, bx + 4, it.by + 11 + k * 11)); g.restore();
+  });
+  const s = CR.cpaint;
+  if (s && s.n === n){ const a = Math.min(s.y0, s.y1), b = Math.max(s.y0, s.y1); g.fillStyle = 'rgba(224,168,0,.25)'; g.fillRect(cx0, a, CW, b - a); g.strokeStyle = '#b88900'; g.lineWidth = 1; g.setLineDash([4, 3]); g.strokeRect(cx0 + .5, a + .5, CW - 1, Math.max(0, b - a - 1)); g.setLineDash([]); }
+  g.restore(); g.strokeStyle = '#9aa5b4'; g.lineWidth = 1; g.strokeRect(cx0 + .5, yA, CW, Math.max(0, yB - yA));
+}
+function crCmtPick(n, p){   // comment under the pointer: its callout box, or its marker on the axis
+  const G = CR.cgeo[n] || [];
+  for (let k = G.length - 1; k >= 0; k--){ const q = G[k]; if ((p.x >= q.bx && p.x <= q.bx + q.bw && p.y >= q.by && p.y <= q.by + q.bh) || (Math.abs(p.x - q.ax) <= 7 && p.y >= q.ya - 4 && p.y <= q.yb + 4)) return q.i; }
+  return -1;
+}
+function crCmtHead(g, cx0, CW, HH, FONT){
+  g.strokeStyle = '#c9d1de'; g.lineWidth = 1; g.strokeRect(cx0 + .5, 41, CW, HH - 44); g.textAlign = 'center';
+  g.fillStyle = '#334055'; g.font = '700 9px ' + FONT; g.fillText('Comments', cx0 + CW / 2, 57); g.fillStyle = '#8a95a8'; g.font = '8px ' + FONT; g.fillText('click to add', cx0 + CW / 2, 67);
+}
+function crCmtHit(p, any){
+  if (!CR.v.cmt || (!any && p.y <= CR_HEAD)) return null; const nt = CR.v.logs ? crTracks().length : 0;
+  for (const L of CR.lay){ const cx0 = L.tx0 + nt * CR.v.tw + (CR.v.lith ? CR_LW : 0); if (p.x >= cx0 && p.x <= cx0 + CR_CW) return { L, cx0 }; }
+  return null;
+}
+function crMdAtY(n, y){ return Math.max(0, Math.min(crTD(n), crMdAtZ(n, CR.v.z0 + (y - CR_HEAD) / crPP()))); }
+function crBetweenTops(n, md){ let lo = 0, hi = crTD(n); CR.tops.forEach(t => { const m = t.md[n]; if (m == null) return; if (m <= md && m > lo) lo = m; if (m > md && m < hi) hi = m; }); return [lo, hi]; }
+function crCmtAt(n, md){ const i = (CR.cmt[n] || []).findIndex(c => md >= c.a && md <= c.b); return i; }
+function crCmtOverlap(n, a, b, skip){ return (CR.cmt[n] || []).some((c, i) => i !== skip && c.a < b && c.b > a); }
+function crCmtBegin(p, h){ const n = h.L.n, y = crClampY(n, p.y); if (Math.abs(y - p.y) > 1) return; CR.cpaint = { n, x: p.x, y0: y, y1: y }; }
+function crCmtMove(p){ const s = CR.cpaint; if (s) s.y1 = crClampY(s.n, p.y); }
+function crCmtEnd(e){
+  const s = CR.cpaint; CR.cpaint = null; if (!s) return; const n = s.n; let a, b;
+  if (Math.abs(s.y1 - s.y0) < 4){   // a click: edit the comment under it, otherwise add a comment at exactly that depth
+    const i = crCmtPick(n, { x: s.x, y: s.y0 }); if (i >= 0){ crCmtOpen(e.clientX, e.clientY, n, i); return; }
+    a = b = crMdAtY(n, s.y0); }
+  else { a = crMdAtY(n, s.y0); b = crMdAtY(n, s.y1); if (a > b){ const t = a; a = b; b = t; } if (b - a < 0.05) return; }   // a drag adds an interval comment
+  crCmtOpen(e.clientX, e.clientY, n, null, a, b);
+}
+function crCmtOpen(cx, cy, n, idx, a, b){
+  const c = idx != null ? CR.cmt[n][idx] : null; CR.cedit = { n, idx, a: c ? c.a : a, b: c ? c.b : b };
+  const bx = crEl('cr-cmtbox'); crEl('cr-cmt-h').textContent = n + ' · MD ' + (CR.cedit.b - CR.cedit.a < 0.005 ? CR.cedit.a.toFixed(1) : CR.cedit.a.toFixed(1) + ' – ' + CR.cedit.b.toFixed(1)) + ' m'; crEl('cr-cmt-t').value = c ? c.t : ''; crEl('cr-cmt-del').style.display = c ? '' : 'none';
+  bx.style.display = 'block'; bx.style.left = Math.max(4, Math.min(cx, innerWidth - bx.offsetWidth - 8)) + 'px'; bx.style.top = Math.max(4, Math.min(cy, innerHeight - bx.offsetHeight - 8)) + 'px'; crEl('cr-cmt-t').focus(); crDrawSoon();
+}
+function crCmtCancel(){ CR.cedit = null; crEl('cr-cmtbox').style.display = 'none'; crDrawSoon(); }
+function crCmtSave(){
+  const E = CR.cedit; if (!E) return; const t = crEl('cr-cmt-t').value.trim(); crEl('cr-cmtbox').style.display = 'none'; CR.cedit = null;
+  if (!t){ if (E.idx != null) crCmtRemove(E.n, E.idx, true); return; }
+  crSnap(); const arr = CR.cmt[E.n] || (CR.cmt[E.n] = []);
+  if (E.idx != null) arr[E.idx].t = t; else arr.push({ a: E.a, b: E.b, t }); arr.sort((x, y) => x.a - y.a); crDrawSoon();
+}
+function crCmtDel(){ const E = CR.cedit; if (E && E.idx != null) crCmtRemove(E.n, E.idx); }
+function crCmtRemove(n, idx, noAsk){
+  if (!noAsk && !confirm('Delete this comment?')) return; crSnap(); CR.cmt[n].splice(idx, 1); if (!CR.cmt[n].length) delete CR.cmt[n];
+  CR.cedit = null; crEl('cr-cmtbox').style.display = 'none'; crDrawSoon();
+}
+function crCmtCtx(e, n){
+  e.preventDefault(); e.stopPropagation(); const p = crPos(e), md = crMdAtY(n, crClampY(n, p.y)), i = crCmtPick(n, p), m = crEl('cr-ctx'); CR.cctx = { n, i, md, x: e.clientX, y: e.clientY };
+  m.innerHTML = '<div class="cr-ch">' + escH(n) + ' · Comments</div>' + (i >= 0
+    ? '<button type="button" onclick="crCtxClose();crCmtOpen(CR.cctx.x,CR.cctx.y,CR.cctx.n,CR.cctx.i)">✎&nbsp; Edit comment…</button><button type="button" onclick="crCtxClose();crCmtRemove(CR.cctx.n,CR.cctx.i)">✕&nbsp; Delete comment</button>'
+    : '<button type="button" onclick="crCtxClose();crCmtAddHere()">＋&nbsp; Add comment here…</button>');
+  m.style.display = 'block'; m.style.left = Math.max(4, Math.min(e.clientX, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(4, Math.min(e.clientY, innerHeight - m.offsetHeight - 6)) + 'px';
+}
+function crCmtAddHere(){ const C = CR.cctx; crCmtOpen(C.x, C.y, C.n, null, C.md, C.md); }
+function crCmtDbl(e){
+  const p = crPos(e), h = crCmtHit(p, true); if (!h) return; const n = h.L.n, i = crCmtPick(n, p);
+  if (i >= 0) crCmtOpen(e.clientX, e.clientY, n, i); else if (p.y > CR_HEAD){ const md = crMdAtY(n, crClampY(n, p.y)); crCmtOpen(e.clientX, e.clientY, n, null, md, md); }
+}
+
 // right-click on a lithology track → Import (CSV: Depth MD From, Depth MD To, Lithology Name)
+const CR_LNONE = ['nolithology', 'none', 'nolith', 'uninterpreted', 'notinterpreted', 'nodata', 'gap', 'blank'];
 const CR_LALIAS = { salt: 'halite', clay: 'claystone', sst: 'sandstone', shl: 'shale', lst: 'limestone', dol: 'dolomite', slt: 'siltstone', silt: 'siltstone', basaltic: 'basalt', volcanic: 'basalt', conglomeratic: 'conglomerate' };
 const crLNorm = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
 function crLithFind(name){
@@ -7183,7 +7418,9 @@ function crLithExport(){
   const n = CR.lithImp, arr = (CR.lith[n] || []).slice().sort((x, y) => x.a - y.a);
   if (!n || !arr.length){ crToast('No lithology interpretation in ' + (n || 'this well') + ' to export.'); return; }
   const q = t => /[",;\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
-  const rows = ['Depth (MD) From,Depth (MD) To,Lithology Name'].concat(arr.map(iv => iv.a.toFixed(2) + ',' + iv.b.toFixed(2) + ',' + q((CR_LITHM[iv.l] || {}).name || iv.l)));
+  const rows = ['Depth (MD) From,Depth (MD) To,Lithology Name'], line = (a, b, t) => a.toFixed(2) + ',' + b.toFixed(2) + ',' + q(t); let prev = null;
+  arr.forEach(iv => { if (prev != null && iv.a - prev > 0.005) rows.push(line(prev, iv.a, 'No Lithology'));   // un-interpreted gap between two intervals
+    rows.push(line(iv.a, iv.b, (CR_LITHM[iv.l] || {}).name || iv.l)); prev = Math.max(prev == null ? iv.b : prev, iv.b); });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\r\n') + '\r\n'], { type: 'text/csv' })); a.download = 'Lithology_' + n.replace(/[^\w.-]+/g, '_') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   crToast('Exported ' + arr.length + ' lithology interval(s) from ' + n + '.');
 }
@@ -7194,12 +7431,12 @@ function crLithImport(files){
     txt.split(/\r?\n/).forEach(l => {
       if (!l.trim()) return; const del = l.includes(';') ? ';' : l.includes('\t') ? '\t' : ',', c = l.split(del).map(x => x.trim().replace(/^"|"$/g, ''));
       if (c.length < 3) return; let a = parseFloat(c[0]), b = parseFloat(c[1]); if (!isFinite(a) || !isFinite(b)) return;   // header line
-      if (a > b){ const t = a; a = b; b = t; } const id = crLithFind(c.slice(2).join(' ')); if (!id){ bad[c[2]] = 1; skipped++; return; }
+      if (a > b){ const t = a; a = b; b = t; } const nm = c.slice(2).join(' '), none = CR_LNONE.includes(crLNorm(nm)), id = none ? null : crLithFind(nm); if (!none && !id){ bad[c[2]] = 1; skipped++; return; }   // "No Lithology" rows clear that interval
       a = Math.max(0, a); b = TD > 0 ? Math.min(TD, b) : b; if (b - a < 0.01){ skipped++; return; } rows.push([a, b, id]);
     });
     if (!rows.length){ crToast('No lithology intervals imported into ' + n + '. Expected columns: Depth (MD) From, Depth (MD) To, Lithology Name.' + (skipped ? ' Unknown names: ' + Object.keys(bad).slice(0, 5).join(', ') : '')); inp.value = ''; return; }
     crSnap(); rows.forEach(r => crLithSet(n, r[0], r[1], r[2], true));
-    const un = Object.keys(bad); crToast('Imported ' + rows.length + ' lithology interval(s) into ' + n + (skipped ? ' – ' + skipped + ' row(s) skipped' + (un.length ? ' (unknown: ' + un.slice(0, 5).join(', ') + (un.length > 5 ? '…' : '') + ')' : '') : '') + '.');
+    const un = Object.keys(bad); crToast('Imported ' + rows.filter(r => r[2]).length + ' lithology interval(s)' + (rows.some(r => !r[2]) ? ' (+ ' + rows.filter(r => !r[2]).length + ' "No Lithology" gap(s))' : '') + ' into ' + n + (skipped ? ' – ' + skipped + ' row(s) skipped' + (un.length ? ' (unknown: ' + un.slice(0, 5).join(', ') + (un.length > 5 ? '…' : '') + ')' : '') : '') + '.');
   });
   inp.value = '';
 }
@@ -7251,7 +7488,7 @@ function crDraw(){
   const v = CR.v, ws = CR.sel.filter(crW), pp = crPP(), HH = CR_HEAD, RW = CR_RULER, ext = crExtent(ws), z0 = crClampZ(ext, pp, H - HH), z1 = z0 + (H - HH) / pp;
   const Y = z => HH + (z - z0) * pp, FONT = "'Segoe UI',system-ui,Arial,sans-serif";
   if (!ws.length){ g.fillStyle = '#6b7488'; g.font = '13px ' + FONT; g.textAlign = 'center'; g.fillText(CR.xs.length ? (CR.act ? 'Add wells to this cross-section in Utilities → 7 · Correlation Panel' : 'Switch on a cross-section (toolbar or Utilities → 7 · Correlation Panel)') : 'Create a cross-section in Utilities → 7 · Correlation Panel and add wells', W / 2, H / 2); crLay0(); return; }
-  const tracks = v.logs ? crTracks() : [], LW = v.lith ? CR_LW : 0, tw = v.tw, wW = Math.max(40, tracks.length * tw + LW);
+  const tracks = v.logs ? crTracks() : [], LW = v.lith ? CR_LW : 0, CW = v.cmt ? CR_CW : 0, tw = v.tw, wW = Math.max(40, tracks.length * tw + LW + CW);
   // layout
   let tot0 = RW + 16; ws.forEach((n, k) => { if (k) tot0 += crGap(k, ws); tot0 += wW; });
   const SB = 12, maxXo = Math.max(0, tot0 + 100 - (W - SB)); v.xo = Math.max(0, Math.min(maxXo, v.xo));
@@ -7288,7 +7525,8 @@ function crDraw(){
       g.restore(); g.strokeStyle = '#9aa5b4'; g.lineWidth = 1; g.strokeRect(tx0 + .5, yA, tw, Math.max(0, yB - yA));
     });
     if (LW) crLithTrack(g, n, L.tx0 + tracks.length * tw, LW, yA, yB, Y, HH, H, FONT);
-    if (!tracks.length && !LW){ g.strokeStyle = '#9aa5b4'; g.strokeRect(L.x0 + .5, yA, wW, Math.max(0, yB - yA)); }
+    if (CW) crCmtTrack(g, n, L.tx0 + tracks.length * tw + LW, CW, yA, yB, Y, HH, H, FONT);
+    if (!tracks.length && !LW && !CW){ g.strokeStyle = '#9aa5b4'; g.strokeRect(L.x0 + .5, yA, wW, Math.max(0, yB - yA)); }
     // TD
     if (yB < H && yB > HH){ g.fillStyle = '#4b5565'; g.font = '700 9px ' + FONT; g.textAlign = 'left'; g.fillText('TD ' + crF(crD(n, td), 0), L.x0 + 2, yB + 11); g.fillRect(L.x0, yB - 1, wW, 2); }
     // tops lines
@@ -7316,6 +7554,7 @@ function crDraw(){
     g.fillStyle = col; g.fillRect(L.x0, 4, L.x1 - L.x0, 3); g.fillStyle = '#0b1730'; g.font = '700 11.5px ' + FONT; g.textAlign = 'center'; g.fillText(crFit1(g, L.n, L.x1 - L.x0 + 40), mid, 21);
     g.fillStyle = '#5b677a'; g.font = '9.5px ' + FONT; g.fillText('KB ' + (CR.kb[L.n] || 0) + ' · TD ' + crF(crTD(L.n), 0) + ' m' + (no ? ' · no ' + crTop(v.flat).name + ' pick' : ''), mid, 34);
     if (LW) crLithHead(g, L.tx0 + tracks.length * tw, LW, HH, FONT);
+    if (CW) crCmtHead(g, L.tx0 + tracks.length * tw + LW, CW, HH, FONT);
     tracks.forEach((cs, ti) => { const tx0 = L.tx0 + ti * tw;
       cs.forEach((c, ci) => { const sp = crSpec(c), y = 46 + ci * 14; if (CR.cur != null && CR.cv[CR.cur] === c){ g.fillStyle = '#fef08a'; g.fillRect(tx0 + 2, y + 1, tw - 4, 13); } g.fillStyle = c.color; g.fillRect(tx0 + 3, y + 3, tw - 6, 2);
         g.font = '700 8.5px ' + FONT; g.textAlign = 'left'; g.fillStyle = '#334055'; g.fillText(crFmtN(sp.lo), tx0 + 3, y + 12); g.textAlign = 'right'; g.fillText(crFmtN(sp.hi), tx0 + tw - 3, y + 12); g.textAlign = 'center'; g.fillStyle = c.color; const qn = crCurveOf(CR.logs[L.n], c); g.fillText(((qn && qn.name) || c.mn).slice(0, 9), tx0 + tw / 2, y + 12); });
@@ -7391,7 +7630,7 @@ function crCurve(g, lg, n, c, tx0, tw, z0, z1, Y, pp){
 function crBs(a, x){ let lo = 0, hi = a.length - 1; while (lo < hi){ const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
 function crTip(g, L, hz, W, H, FONT){
   const n = L.n, md = crMdAtZ(n, hz), tv = crTv(n, md), rows = [['MD', crF(md, 1) + ' m'], ['TVD', crF(tv, 1) + ' m'], ['TVDSS', crF(tv - (CR.kb[n] || 0), 1) + ' m']];
-  const tp = CR.tops.filter(t => t.md[n] != null).sort((a, b) => a.md[n] - b.md[n]); let zn = null; tp.forEach(t => { if (t.md[n] <= md) zn = t; }); if (zn) rows.push(['Zone', zn.name]); const li = (CR.lith[n] || []).find(q => md >= q.a && md <= q.b); if (li) rows.push(['Lithology', (CR_LITHM[li.l] || {}).name || li.l]);
+  const tp = CR.tops.filter(t => t.md[n] != null).sort((a, b) => a.md[n] - b.md[n]); let zn = null; tp.forEach(t => { if (t.md[n] <= md) zn = t; }); if (zn) rows.push(['Zone', zn.name]); const li = (CR.lith[n] || []).find(q => md >= q.a && md <= q.b); if (li) rows.push(['Lithology', (CR_LITHM[li.l] || {}).name || li.l]); const tol = 5 / crPP(), ci = (CR.cmt[n] || []).find(q => md >= q.a - tol && md <= q.b + tol); if (ci) rows.push(['Comment', ci.t.length > 90 ? ci.t.slice(0, 90) + '…' : ci.t]);
   const lg = CR.logs[n]; if (lg) crTracks().forEach(cs => cs.forEach(c => { const q = crCurveOf(lg, c); if (!q) return; const i = Math.min(lg.d.length - 1, Math.max(0, crBs(lg.d, md))); if (Math.abs(lg.d[i] - md) < 5 && isFinite(q.v[i])) rows.push([c.mn, crFmtN(q.v[i] * crK(c, q)) + (crK(c, q) === 100 ? ' %' : crK(c, q) === 0.001 ? ' g/cc' : (q.u ? ' ' + q.u : ''))]); }));
   g.font = '600 10px ' + FONT; const w = 150, h = 18 + rows.length * 13; let x = CR.hov.x + 14, y = CR.hov.y + 14; if (x + w > W) x = CR.hov.x - w - 10; if (y + h > H) y = H - h - 4;
   g.fillStyle = 'rgba(255,255,255,.96)'; g.strokeStyle = '#9aa5b4'; g.lineWidth = 1; g.fillRect(x, y, w, h); g.strokeRect(x + .5, y + .5, w, h);
@@ -7418,7 +7657,8 @@ function crCurveNear(p){   // curve under a View-mode click: its name in the tra
 function crColAt(p){ return CR.lay.find(L => p.x >= L.x0 - 8 && p.x <= L.x1); }
 function crInit(){
   const cv = crEl('cr-cv'); if (!cv) return;
-  cv.addEventListener('contextmenu', e => { e.preventDefault(); const lh = crLithHit(crPos(e), true); if (lh){ crLithCtx(e, lh.L.n); return; } const h = crHit(crPos(e)); if (h && CR.v.mode === 'pick'){ const t0 = crTop(h.id); if (!confirm('Delete the pick of top "' + (t0 ? t0.name : '') + '" in well ' + h.n + '?')) return; crSnap(); delete t0.md[h.n]; crUI(); crDrawSoon(); return; } if (CR.act) crCtx(e, CR.act, true); });
+  cv.addEventListener('dblclick', crCmtDbl);
+  cv.addEventListener('contextmenu', e => { e.preventDefault(); const pw = crPos(e), wh = CR.lay.find(q => pw.x >= q.x0 && pw.x <= q.x1 && pw.y >= 0 && pw.y < 40); if (wh){ crWellDlg(wh.L ? wh.L.n : wh.n); return; } const lh = crLithHit(crPos(e), true); if (lh){ crLithCtx(e, lh.L.n); return; } const cc = crCmtHit(crPos(e), true); if (cc){ crCmtCtx(e, cc.L.n); return; } const h = crHit(crPos(e)); if (h && CR.v.mode === 'pick'){ const t0 = crTop(h.id); if (!confirm('Delete the pick of top "' + (t0 ? t0.name : '') + '" in well ' + h.n + '?')) return; crSnap(); delete t0.md[h.n]; crUI(); crDrawSoon(); return; } if (CR.act) crCtx(e, CR.act, true); });
   cv.addEventListener('pointerdown', e => {
     const p = crPos(e); if (e.button === 2) return; cv.focus({ preventScroll: true }); cv.setPointerCapture(e.pointerId);
     const rm = crEl('cr-refmenu'), rmOpen = rm.style.display === 'block'; rm.style.display = 'none';
@@ -7428,6 +7668,7 @@ function crInit(){
     if (p.x < CR_RULER){ CR.pan = { y: p.y, z0: CR.v.z0, only: 'y' }; cv.classList.add('drag'); return; }
     if (CR.v.mode.indexOf('shade') === 0 && p.y > CR_HEAD){ const th = crTrackHit(p); if (th){ crShadeClick(p, th); return; } }
     if ((CR.v.mode === 'lith' || CR.v.mode === 'lithErase') && p.y > CR_HEAD){ const lh = crLithHit(p); if (lh){ crLithBegin(p, lh); return; } }
+    if (CR.v.mode === 'cmt' && p.y > CR_HEAD){ const ch = crCmtHit(p); if (ch){ crCmtBegin(p, ch); return; } }
     if (CR.v.mode === 'pick' && p.y > CR_HEAD){
       const h = crHit(p);
       if (h){ crSnap(); h.sh = crShift(h.n); CR.drag = h; return; }
@@ -7441,7 +7682,7 @@ function crInit(){
   });
   cv.addEventListener('pointermove', e => {
     const p = crPos(e); if (CR.sbd){ crSbMove(p); return; } CR.hov = p;
-    if (CR.gsel){ crGhostSelMove(p); crDrawSoon(); return; } if (CR.lpaint){ crLithMove(p); crDrawSoon(); return; }
+    if (CR.gsel){ crGhostSelMove(p); crDrawSoon(); return; } if (CR.lpaint){ crLithMove(p); crDrawSoon(); return; } if (CR.cpaint){ crCmtMove(p); crDrawSoon(); return; }
     cv.style.cursor = (CR.hov && CR.hov.x < CR_RULER && CR.hov.y > 8 && CR.hov.y < 34) ? 'pointer' : (CR.gdrag || ((CR.v.mode === 'pan' || CR.v.mode === 'ghost') && !CR.pan && crGhostHit(p))) ? 'move' : '';
     if (CR.gdrag){ crGhostMove(p); crDrawSoon(); return; }
     if (CR.drag){ const z = CR.v.z0 + (p.y - CR_HEAD) / crPP(), t = crTop(CR.drag.id); if (t) t.md[CR.drag.n] = Math.max(0, crMdAtShift(CR.drag.n, z, CR.drag.sh)); }
@@ -7449,7 +7690,7 @@ function crInit(){
     crDrawSoon();
   });
   const up = e => { if (CR.click && e.type === 'pointerup'){ const p = crPos(e); if (Math.hypot(p.x - CR.click.x, p.y - CR.click.y) < 4) crSelect(crCurveNear(p)); } CR.click = null;
-    if (CR.gsel){ if (e.type === 'pointerup') crGhostEnd(); else CR.gsel = null; } if (CR.lpaint){ if (e.type === 'pointerup') crLithEnd(); else CR.lpaint = null; }
+    if (CR.gsel){ if (e.type === 'pointerup') crGhostEnd(); else CR.gsel = null; } if (CR.lpaint){ if (e.type === 'pointerup') crLithEnd(); else CR.lpaint = null; } if (CR.cpaint){ if (e.type === 'pointerup') crCmtEnd(e); else CR.cpaint = null; }
     if (CR.gdrag){ CR.gdrag = null; crPalSync(); } CR.sbd = null; if (CR.drag){ CR.drag = null; crUI(); } CR.pan = null; cv.classList.remove('drag'); crDrawSoon(); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', () => { CR.hov = null; crDrawSoon(); });
@@ -7484,6 +7725,53 @@ function crPng(){
 }
 function crView(){ crToolbarSel(); crToolsUI(); crEl('cr-space').value = CR.v.space; crEl('cr-scale').value = Math.round(CR.v.scale); if (!CR.v._fit && CR.sel.length){ CR.v._fit = 1; crDrawSoon(); setTimeout(crFit, 30); } crDrawSoon(); }
 crInit();
+
+// ── Keep the Correlation window across a browser refresh ────────────────────────────────────────────────────────
+// The loaded wells are already restored by the session saver; this adds everything done in this window (log curves, tops, lithology, comments,
+// cross-sections, curve settings, shading, depth reference, scale and scroll position) and puts it back once the wells are restored.
+const CRP = { key: 'wellsight.corr.v1', ready: false, sig: '', lsig: '', busy: false };
+const crpIdb = (mode, fn) => typeof persIdb === 'function' ? persIdb(mode, fn) : Promise.reject(new Error('no store'));
+const crpMeta = () => ({ v: 1, t: Date.now(), sel: CR.sel, xs: CR.xs, act: CR.act, tops: CR.tops, kb: CR.kb, rng: CR.rng, seq: CR.seq, cv: CR.cv, vw: Object.assign({}, CR.v, { mode: 'pan', _fit: 1 }), xo: CR.xo, lith: CR.lith, cmt: CR.cmt, lsel: CR.lsel });
+function crpSigMeta(){ try { return JSON.stringify(crpMeta(), (k, v) => k === 't' ? 0 : v); } catch (e) { return ''; } }
+const crpSigLogs = () => Object.keys(CR.logs).map(n => { const l = CR.logs[n], m = l.d.length >> 1; return n + ':' + l.d.length + ':' + l.d[0] + ':' + l.d[m] + ':' + Object.keys(l.c).sort().map(k => { const v = l.c[k].v; return k + (v[0] + v[v.length >> 1] + v[v.length - 1]); }).join('|'); }).join(';');
+async function crpClear(){ CRP.sig = CRP.lsig = ''; try { await crpIdb('readwrite', o => { o.delete(CRP.key); return o.delete(CRP.key + '.logs'); }); } catch (e) { /* none */ } }
+async function crpSave(){
+  if (!CRP.ready || CRP.busy) return; CRP.busy = true;
+  try {
+    if (!WD.length){ if (CRP.sig !== '' || CRP.lsig !== '') await crpClear(); return; }
+    const ls = crpSigLogs(), sig = crpSigMeta();
+    if (ls !== CRP.lsig){ await crpIdb('readwrite', o => o.put(CR.logs, CRP.key + '.logs')); CRP.lsig = ls; }   // the (large) log data only when it changes
+    if (sig && sig !== CRP.sig){ const mj = JSON.parse(sig === '' ? '{}' : JSON.stringify(crpMeta())); await crpIdb('readwrite', o => o.put(mj, CRP.key)); CRP.sig = sig; }
+  } catch (e) { /* storage unavailable – nothing to do */ } finally { CRP.busy = false; }
+}
+(async function crpRestore(){
+  for (let i = 0; i < 150 && !(typeof PERS !== 'undefined' && PERS.ready); i++) await new Promise(r => setTimeout(r, 100));   // wait until the wells are back
+  try {
+    if (WD.length && !CR.sel.length && !CR.tops.length && !Object.keys(CR.logs).length){
+      const m = await crpIdb('readonly', o => o.get(CRP.key)), L = await crpIdb('readonly', o => o.get(CRP.key + '.logs'));
+      if (m){
+        CR.sel = m.sel || []; CR.xs = m.xs || []; CR.act = m.act || ''; CR.tops = m.tops || []; CR.kb = m.kb || {}; CR.rng = m.rng || {}; CR.seq = m.seq || 1; CR.xo = m.xo || [];
+        CR.lith = m.lith || {}; CR.cmt = m.cmt || {}; CR.lsel = m.lsel || 'sandstone'; CR.logs = L || {};
+        (m.cv || []).forEach((c, i) => { if (CR.cv[i]) Object.assign(CR.cv[i], c); }); Object.assign(CR.v, m.vw || {}, { mode: 'pan' });
+        crMode('pan'); crSync(); crView(); CRP.sig = crpSigMeta(); CRP.lsig = crpSigLogs();
+      }
+    }
+  } catch (e) { console.warn('Could not restore the Correlation window:', e); }
+  CRP.ready = true;
+})();
+setInterval(() => { try { crpSave(); } catch (e) { /* none */ } }, 1500);
+window.addEventListener('pagehide', () => { try { crpSave(); } catch (e) { /* none */ } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ try { crpSave(); } catch (e) { /* none */ } } });
+
+// ── Refresh guard: F5 / Ctrl+R / Cmd+R are blocked and leaving the page (reload button, closing the tab) asks for confirmation ───────
+function wsNotice(t){
+  let e = document.getElementById('ws-notice');
+  if (!e){ e = document.createElement('div'); e.id = 'ws-notice'; e.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;background:rgba(15,23,42,.93);color:#fff;font:600 12px system-ui,sans-serif;padding:8px 14px;border-radius:8px;box-shadow:0 6px 18px rgba(15,23,42,.35);'; document.body.appendChild(e); }
+  e.textContent = t; e.style.display = 'block'; clearTimeout(wsNotice.h); wsNotice.h = setTimeout(() => { e.style.display = 'none'; }, 4500);
+}
+window.addEventListener('keydown', e => { const k = (e.key || '').toLowerCase(); if (k === 'f5' || ((e.ctrlKey || e.metaKey) && k === 'r')){ e.preventDefault(); e.stopPropagation(); wsNotice('Browser refresh is disabled – your work is saved automatically.'); } }, true);
+window.addEventListener('beforeunload', e => { if (!WD.length) return; try { crpSave(); } catch (x) { /* none */ } e.preventDefault(); e.returnValue = ''; return ''; });
+
 </script>
 
 </body>
