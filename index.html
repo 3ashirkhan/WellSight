@@ -9160,17 +9160,21 @@ const fr=s=>String(s).trim().split(/\s+/).reduce((a,t)=>a+(t.includes('/')?t.spl
 const HOLE={'30':36,'20':26,'18 5/8':24,'16':20,'13 3/8':17.5,'11 3/4':14.75,'10 3/4':13.5,'9 5/8':12.25,'8 5/8':10.625,'7 5/8':9.5,'7':8.5,'5 1/2':7.875,'5':6,'4 1/2':6,'3 1/2':4.75};
 const CW={'4 1/2':[[9.5,5.21],[10.5,5.69],[11.6,6.35],[13.5,7.37],[15.1,8.56],[16.9,9.65],[17.7,10.2],[18.8,10.92]],'5':[[11.5,5.59],[13,6.43],[15,7.52],[18,9.19],[20.8,10.72]],'5 1/2':[[14,6.2],[15.5,6.98],[17,7.72],[20,9.17],[23,10.54]],'6 5/8':[[20,7.32],[24,8.94],[28,10.59],[32,12.06]],'7':[[17,5.87],[20,6.91],[23,8.05],[26,9.19],[29,10.36],[32,11.51],[35,12.65],[38,13.72],[41,14.98],[44,16.25]],'7 5/8':[[24,7.62],[26.4,8.33],[29.7,9.52],[33.7,10.92],[39,12.7]],'8 5/8':[[24,6.71],[28,7.72],[32,8.94],[36,10.16],[40,11.43],[44,12.7],[49,14.15]],'9 5/8':[[32.3,7.92],[36,8.94],[40,10.03],[43.5,11.05],[47,11.99],[53.5,13.84],[58.4,15.11],[61.1,15.87],[71.8,19.05]],'10 3/4':[[32.75,7.09],[40.5,8.89],[45.5,10.16],[51,11.43],[55.5,12.57],[60.7,13.84],[65.7,15.11]],'11 3/4':[[42,8.46],[47,9.52],[54,11.05],[60,12.42]],'13 3/8':[[48,8.38],[54.5,9.65],[61,10.92],[68,12.19],[72,13.06]],'16':[[65,9.52],[75,11.13],[84,12.57]],'18 5/8':[[87.5,11.05]],'20':[[94,11.13],[106.5,12.7],[133,16.13]],'30':[[267,20.6],[310,25.4]]},TW={'1 1/16':[['1.14-1.20',2.87,20.9]],'1 5/16':[['1.70-1.80',3.38,26.6]],'1 21/32':[['2.10',3.18,35.8],['2.30-2.40',3.56,35.1]],'1 29/32':[['2.40',3.18,41.9],['2.75-2.90',3.68,40.9]],'2 1/16':[['3.25',3.96,44.5]],'2 3/8':[['4.00',4.24,51.8],['4.60-4.70',4.83,50.7],['5.10',5.54,49.2],['5.80-5.95',6.45,47.4],['6.30',7.12,46.1],['7.30',8.53,43.3]],'2 7/8':[['6.40-6.50',5.51,62],['7.70',7.01,59],['8.60-8.70',7.82,57.4],['9.70',9.19,54.6],['10.70',10.28,52.5]],'3 1/2':[['7.70',5.49,77.9],['9.20-9.30',6.45,76],['10.20',7.34,74.2],['12.70-12.95',9.52,69.8],['13.70',10.5,67.9],['14.70',11.43,66],['15.80',12.4,64.1]],'4':[['9.50',5.74,90.1],['10.90-11.00',6.65,88.3],['13.00',8.38,84.8],['14.80',9.65,82.3],['16.50',10.92,79.8]],'4 1/2':[['12.60-12.75',6.88,100.5]]};
 HOLE['6 5/8']=7.875;
-const CSZ=Object.keys(CW).sort((a,b)=>fr(a)-fr(b)),wc=q=>[''].concat((CW[q.t]||[]).map(x=>String(x[0]))),wo=q=>[''].concat(/^Tubing/.test(q.t)?(TW[q.t.slice(7)]||[]).map(x=>x[0]):[]),GR=['H40','J55','K55','L80','N80','C90','T95','P110','Q125','13Cr'];
-const TUB=Object.keys(TW),OBN=t=>String(t).replace(/^Tubing (1\.050|1\.315|1\.660|1\.900)$/,(m,x)=>'Tubing '+({'1.050':'1 1/16','1.315':'1 5/16','1.660':'1 21/32','1.900':'1 29/32'})[x]);
-const OT=TUB.map(s=>'Tubing '+s).concat(['GLV','SRP','Perforation','Pay Zone','Hydraulic Packer','Permanent Packer','BB Shoe','Blind','Cement Plug','Cement Squeeze','Bridge Plug','LTSA Stab']);
+const CSZ=Object.keys(CW).sort((a,b)=>fr(a)-fr(b)),wc=q=>[''].concat((CW[q.t]||[]).map(x=>String(x[0]))),wo=q=>[''].concat(/^Tubing \d/.test(q.t)?(TW[q.t.slice(7)]||[]).map(x=>x[0]):[]),GR=['H40','J55','K55','L80','N80','C90','T95','P110','Q125','13Cr'];
+const FLUID=['Water','Water Based Mud','Oil Based Mud','Synthetic Based Mud','Brine','Diesel','Crude Oil','Gas','Cement Slurry','Spacer','Acid','Other'],FLC={'Water':'#38bdf8','Water Based Mud':'#a16207','Oil Based Mud':'#78350f','Synthetic Based Mud':'#92400e','Brine':'#22d3ee','Diesel':'#eab308','Crude Oil':'#1c1917','Gas':'#fde68a','Cement Slurry':'#9ca3af','Spacer':'#c084fc','Acid':'#84cc16','Other':'#94a3b8'},
+  // weight text -> specific gravity: '1.2 SG', '10 ppg', or a bare number (<=3.5 read as SG, otherwise ppg)
+  VW=v=>{const m=/([\d.]+)\s*(sg|ppg|lb\/gal)?/i.exec(String(v==null?'':v));if(!m||!isFinite(+m[1]))return null;const x=+m[1],u=(m[2]||'').toLowerCase(),isS=u==='sg'||(!u&&x<=3.5);return{sg:isS?x:x/8.345,lb:isS?'SG':'ppg',v:x};},
+  TUB=Object.keys(TW),OBN=t=>String(t).replace(/^Tubing (1\.050|1\.315|1\.660|1\.900)$/,(m,x)=>'Tubing '+({'1.050':'1 1/16','1.315':'1 5/16','1.660':'1 21/32','1.900':'1 29/32'})[x]);
+const OT=TUB.map(s=>'Tubing '+s).concat(['GLV','SRP','Perforation','Tubing Puncture','Pay Zone','Hydraulic Packer','Permanent Packer','Mechanical Packer','BB Shoe','Blind','Cement Plug','Cement Squeeze','Bridge Plug','LTSA Stab']);
 const AGES=['Holocene','Pleistocene','Pliocene','Miocene','Oligocene','Eocene','Paleocene','Late Cretaceous','Early Cretaceous','Late Jurassic','Middle Jurassic','Early Jurassic','Triassic','Permian','Carboniferous','Devonian','Silurian','Ordovician','Cambrian','Precambrian'];
 let D={};try{D=JSON.parse(localStorage.getItem('wdg1')||'{}')}catch(e){}
 const sv=()=>{try{localStorage.setItem('wdg1',JSON.stringify(D))}catch(e){}};
 const cur=()=>($('wdg-well')||{}).value||'';
-const G=n=>{const g=D[n]||(D[n]={cas:[],lit:[],age:[],obj:[],txt:[]});g.fm=g.fm||[];g.ph=g.ph||[];g.lbl=g.lbl||{};return g;};
+const G=n=>{const g=D[n]||(D[n]={cas:[],lit:[],age:[],obj:[],txt:[]});g.fm=g.fm||[];g.vol=g.vol||[];g.ph=g.ph||[];g.lbl=g.lbl||{};return g;};
 const BITS=['36','26','24','22','20','17 1/2','16','14 3/4','12 1/4','10 5/8','9 7/8','8 1/2','8 3/8','7 7/8','6 3/4','6 1/2','6 1/8','6','5 7/8','4 3/4','3 7/8'],bitN=v=>{const m=String(v==null?'':v).replace(/\s*in(ch)?$/i,'').trim(),x=/^[\d\s\/]+$/.test(m)&&m?fr(m):parseFloat(m);return isFinite(x)?x:0;},bitF=v=>{const x=bitN(v);return x>0?(BITS.find(b=>Math.abs(fr(b)-x)<1e-6)||String(v)):(v==null?'':v);},phO=q=>['']. concat(q.v&&!BITS.includes(q.v)?[q.v]:[]).concat(BITS);
 const SCH={
  pc:{t:'Phase / Casing / Cementation',sub:'',w:1240,h:['Phase (in)','From (m)','To (m)','Casing (in)','Grade','Weight (ppf)','From (m)','To (m)','Float collar (m)','Cement Rise upto (m)'],k:['v','pa','pb','t','g','w','a','b','f','c'],o:[phO,0,0,[''].concat(CSZ),[''].concat(GR),wc,0,0,0,0],n:['pa','pb','a','b','f','c'],d:{v:'',pa:'',pb:'',t:'',g:'',w:'',a:'',b:'',f:'',c:''}},
+ vol:{t:'Well Volume (optional)',sub:'',w:860,h:['Type of Fluid','Weight (SG)','Weight (PPG)','From (m)','To (m)'],k:['t','sg','pg','a','b'],o:[FLUID,0,0,0,0],n:['sg','pg','a','b'],d:{t:'Water Based Mud',sg:'',pg:'',a:'',b:''}},
  lit:{t:'Interpreted lithology (optional)',w:400,h:['Top depth (m)','Lithology'],k:['a','v'],o:[0,[''].concat(CR_LITH.map(l=>l.name))],n:['a'],d:{a:'',v:'Sandstone'}},
  age:{t:'Geological age (optional)',w:400,h:['Top depth (m)','Age'],k:['a','v'],o:[0,'x'],n:['a'],d:{a:'',v:''}},
  fm:{t:'Geological formation (optional)',w:400,h:['Top depth (m)','Formation'],k:['a','v'],o:[0,'x'],n:['a'],d:{a:'',v:''}},
@@ -9197,12 +9201,19 @@ function LBLS(n){
  const T=w.trajectory,TD=T[T.length-1].md,{C}=CH(d,TD),f2=x=>(+x).toFixed(2);
  // only: casing, casing shoe, float collar, top of cement, objects, total depth
  C.forEach(c=>{const id='cs:'+c.t+'@'+c.a+'-'+c.b;
-  o.push({key:id+':n',s:'L',md:(c.a+c.b)/2,t:c.t+' \u00B7 '+c.g+(c.w?' \u00B7 '+c.w+' ppf':''),src:'Casing'},{key:id+':sh2',s:'L',md:c.b,t:'C/Shoe at '+f2(c.b)+' m',src:'Casing shoe'});
-  if(c.f!=null)o.push({key:id+':fc2',s:'L',md:c.f,t:'F/Collar at '+f2(c.f)+' m',src:'Float collar'});
+  o.push({key:id+':n',s:'L',md:(c.a+c.b)/2,t:c.t+'" Csng'+(c.g||c.w?' ('+(c.g||'')+(c.g&&c.w?', ':'')+(c.w?c.w+' ppf':'')+')':''),src:'Casing'},{key:id+':sh2',s:'L',md:c.b,t:c.t+'" C/Shoe at '+f2(c.b)+' m',src:'Casing Shoe'});
+  if(c.f!=null)o.push({key:id+':fc2',s:'L',md:c.f,t:c.t+'" F/Collar at '+f2(c.f)+' m',src:'Float Collar'});
   if(c.c!=null)o.push({key:id+':toc2',s:'L',md:c.c,t:'TOC at '+f2(c.c)+' m',src:'Top of cement'});});
  const kb=wellKB(w),tv=T[T.length-1].tvd;
  o.push({key:'td2',s:'R',md:TD,t:'TD at '+f2(TD)+' m MD, '+f2(tv)+' m TVD'+(isNaN(kb)?'':', '+f2(tv-kb)+' m TVDSS'),src:'Total depth'});
- d.obj.forEach((ob,i)=>{if(ob.off)return;const a=+ob.a||0;o.push({key:'ob2'+i+':'+ob.t,s:'R',md:a,t:ob.t+' at '+f2(a)+(ob.b===''||ob.b==null?'':'\u2013'+f2(ob.b))+' m',src:'Object'});});
+ d.obj.forEach((ob,i)=>{if(ob.off)return;const a=+ob.a||0,hb=ob.b!==''&&ob.b!=null&&isFinite(+ob.b),b=hb?+ob.b:a,T=ob.t;let md=a,txt,src='Object';
+  if(/Packer$|^Bridge Plug$|^Blind$|^GLV$/.test(T))txt=T+' at '+f2(a)+' m';                                           // From (m) only
+  else if(/^(Cement Plug|Cement Squeeze|Perforation|Pay Zone|Tubing Puncture)$/.test(T)){md=(a+b)/2;txt=T+' at '+f2(a)+' - '+f2(b)+' m';}   // From - To interval
+  else if(T==='BB Shoe'||T==='LTSA Stab'){md=hb?b:a;txt=T+' at '+f2(md)+' m';}                                         // To (m) only
+  else if(/^Tubing \d/.test(T)){const g=ob.g&&ob.g!=='\u2013'?ob.g:'',w=ob.w?ob.w+' ppf':'';txt=T.slice(7)+'\" Tbng'+(g||w?' ('+g+(g&&w?' ':'')+w+')':'');src='Tubing-Object';}   // e.g. 2 7/8" Tbng (J-55 10.7 ppf)
+  else if(T==='SRP'){const u=hb?b:a;txt='SRP assembly upto '+(+u.toFixed(2))+' m';src='SRP-Object';}
+  else txt=T+' at '+f2(a)+(hb?'\u2013'+f2(b):'')+' m';
+  o.push({key:'ob2'+i+':'+ob.t,s:'R',md,t:txt,src});});
  return o;}
 function dlgL(){
  const n=cur();if(!n){alert('Select a well first.');return;}
@@ -9232,16 +9243,17 @@ function dlg(key){
  if(key==='txt')return dlgL();
  const n=cur();if(!n){alert('Select a well first.');return;}
  const SG=key==='cas'?['pc']:[key],RW={};
- SG.forEach(k=>{RW[k]=k==='pc'?MRG(G(n)):G(n)[k].map(r=>{const q=Object.assign({},r);if(k==='obj')q.t=OBN(q.t);return q;});if(!RW[k].length)RW[k].push(Object.assign({},SCH[k].d));});
+ SG.forEach(k=>{RW[k]=k==='pc'?MRG(G(n)):G(n)[k].map(r=>{const q=Object.assign({},r);if(k==='obj')q.t=OBN(q.t);if(k==='vol'&&q.sg==null){const w=VW(q.w);q.sg=w?+w.sg.toFixed(3):'';q.pg=w?+(w.sg*8.345).toFixed(2):'';delete q.w;}return q;});if(!RW[k].length)RW[k].push(Object.assign({},SCH[k].d));});
  let ov=$('wdg-ov');
  if(!ov){ov=document.createElement('div');ov.id='wdg-ov';document.body.appendChild(ov);}
  const tbl=sk=>{const S=SCH[sk],rows=RW[sk];
-  const OB=sk==='obj',allOn=rows.every(r=>!r.off);
-  return(SG.length>1?'<div class="cr-dl" style="font-weight:600;margin:10px 0 4px">'+S.sub+'</div>':'')+'<table style="width:100%;border-collapse:collapse"><tr>'+(OB?'<th class="cr-dl" style="text-align:left"><label title="Show / hide all" style="cursor:pointer"><input type="checkbox" data-all'+(allOn?' checked':'')+'> Show</label></th>':'')+S.h.map(h=>'<th class="cr-dl" style="text-align:left">'+HU(h)+'</th>').join('')+'<th></th></tr>'+
-  rows.map((r,i)=>'<tr>'+(OB?'<td style="padding:2px;text-align:center"><input type="checkbox" data-tg="'+i+'"'+(r.off?'':' checked')+' title="Show / hide this object"></td>':'')+S.k.map((k,j)=>{let o=S.o[j];if(typeof o==='function')o=o(r);return '<td style="padding:2px">'+(Array.isArray(o)?'<select class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'">'+o.map(x=>'<option'+(x==r[k]?' selected':'')+'>'+E(x)+'</option>').join('')+'</select>':'<input class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'" value="'+E(r[k])+'"'+(o==='x'?'':' inputmode="decimal"')+'>')+'</td>';}).join('')+'<td><button class="btn" data-s="'+sk+'" data-del="'+i+'">✕</button></td></tr>').join('')+'</table><button class="btn" data-s="'+sk+'" data-add style="margin:6px 6px 0 0">+ Add row</button><button class="btn" data-s="'+sk+'" data-copy style="margin-top:6px">Copy as Excel text</button>';};
+  const OB=sk==='obj'||sk==='vol',allOn=rows.every(r=>!r.off);
+  return(SG.length>1?'<div class="cr-dl" style="font-weight:600;margin:10px 0 4px">'+S.sub+'</div>':'')+'<table style="width:100%;border-collapse:collapse"><tr>'+(OB?'<th class="cr-dl" style="text-align:left"><label title="Show / hide all" style="cursor:pointer"><input type="checkbox" data-s="'+sk+'" data-all'+(allOn?' checked':'')+'> Show</label></th>':'')+S.h.map(h=>'<th class="cr-dl" style="text-align:left">'+HU(h)+'</th>').join('')+'<th></th></tr>'+
+  rows.map((r,i)=>'<tr>'+(OB?'<td style="padding:2px;text-align:center"><input type="checkbox" data-s="'+sk+'" data-tg="'+i+'"'+(r.off?'':' checked')+' title="Show / hide this row"></td>':'')+S.k.map((k,j)=>{let o=S.o[j];if(typeof o==='function')o=o(r);return '<td style="padding:2px">'+(Array.isArray(o)?'<select class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'">'+o.map(x=>'<option'+(x==r[k]?' selected':'')+'>'+E(x)+'</option>').join('')+'</select>':'<input class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'" value="'+E(r[k])+'"'+(o==='x'?'':' inputmode="decimal"')+'>')+'</td>';}).join('')+'<td><button class="btn" data-s="'+sk+'" data-del="'+i+'">✕</button></td></tr>').join('')+'</table><button class="btn" data-s="'+sk+'" data-add style="margin:6px 6px 0 0">+ Add row</button><button class="btn" data-s="'+sk+'" data-copy style="margin-top:6px">Copy as Excel text</button>';};
  const draw=()=>{ov.innerHTML='<div class="cr-dlg" style="width:'+SCH[SG[0]].w+'px;max-width:96vw"><div class="cr-dh">'+SCH[SG[0]].t+' – '+E(n)+'</div><div class="cr-db" style="max-height:70vh;overflow:auto">'+SG.map(tbl).join('')+'<div class="ut-hint" style="margin-top:8px;font-weight:600">* All depths to be in MDKB</div>'+'<div class="ut-hint" style="margin-top:6px">Copy cells in Excel (no header needed) and press Ctrl+V in any cell – rows and columns fill from that cell, extra rows are added automatically.</div></div><div class="cr-df"><button class="btn" data-x>Cancel</button><button class="btn btna" data-ok>OK</button></div></div>';};
  ov.style.display='flex';draw();
- ov.oninput=ov.onchange=e=>{const t=e.target;if(t.hasAttribute('data-all')){RW.obj.forEach(r=>{r.off=t.checked?0:1;});draw();return;}if(t.dataset.tg!=null){RW.obj[+t.dataset.tg].off=t.checked?0:1;draw();return;}if(!t.dataset.k)return;const sk=t.dataset.s,S=SCH[sk],q=RW[sk][+t.dataset.i];q[t.dataset.k]=t.value;if(sk==='pc'&&t.dataset.k==='t'){q.w='';if(t.value===''){q.g='';q.a='';q.b='';q.f='';q.c='';}else if(!q.g)q.g='N80';draw();}else if(t.dataset.k==='t'&&S.k.includes('w')){q.w='';if(sk==='obj'&&!/^Tubing/.test(t.value))q.g='–';draw();}};
+ ov.oninput=ov.onchange=e=>{const t=e.target;if(t.hasAttribute('data-all')&&t.dataset.s){RW[t.dataset.s].forEach(r=>{r.off=t.checked?0:1;});draw();return;}if(t.dataset.tg!=null){RW[t.dataset.s][+t.dataset.tg].off=t.checked?0:1;draw();return;}if(!t.dataset.k)return;const sk=t.dataset.s,S=SCH[sk],q=RW[sk][+t.dataset.i];q[t.dataset.k]=t.value;if(sk==='vol'&&(t.dataset.k==='sg'||t.dataset.k==='pg')){const sgF=t.dataset.k==='sg',v=parseFloat(t.value),o2=sgF?'pg':'sg',nv=isFinite(v)&&t.value.trim()!==''?(sgF?(v*8.345).toFixed(2):(v/8.345).toFixed(3)):'';q[o2]=nv;const el=ov.querySelector('input[data-s="vol"][data-i="'+t.dataset.i+'"][data-k="'+o2+'"]');if(el)el.value=nv;}
+  if(sk==='pc'&&t.dataset.k==='t'){q.w='';if(t.value===''){q.g='';q.a='';q.b='';q.f='';q.c='';}else if(!q.g)q.g='N80';draw();}else if(t.dataset.k==='t'&&S.k.includes('w')){q.w='';if(sk==='obj'&&!/^Tubing \d/.test(t.value))q.g='–';draw();}};
  ov.onpaste=e=>{const t=e.target;if(!t.dataset.k)return;const tx=e.clipboardData.getData('text').replace(/\r/g,'').replace(/\n+$/,'');if(t.tagName!=='SELECT'&&!/[\t\n]/.test(tx))return;e.preventDefault();
   const sk=t.dataset.s,S=SCH[sk],rows=RW[sk],j0=S.k.indexOf(t.dataset.k);let i0=+t.dataset.i;
   tx.split('\n').forEach(line=>{const cs=line.split('\t');
@@ -9249,7 +9261,7 @@ function dlg(key){
    while(rows.length<=i0)rows.push(Object.assign({},S.d));
    cs.forEach((c,q)=>{const k=S.k[j0+q];if(!k)return;let o=S.o[j0+q];const v=c.trim();if(typeof o==='function')o=o(rows[i0]);
     if(Array.isArray(o)){const nm=s=>(isFinite(+s)&&String(s).trim()!==''?String(+s):String(s).toLowerCase()).replace(/["”]|\s*in(ch)?$/g,'').replace(/\s+/g,' ').trim(),m=o.find(x=>nm(x)===nm(v));if(m!=null)rows[i0][k]=m;}
-    else rows[i0][k]=o==='x'?v:v.replace(/,/g,'');});i0++;});draw();};
+    else rows[i0][k]=o==='x'?v:v.replace(/,/g,'');});i0++;});if(sk==='vol')rows.forEach(r=>{const a=parseFloat(r.sg),b=parseFloat(r.pg);if(isFinite(a)&&!isFinite(b))r.pg=(a*8.345).toFixed(2);else if(isFinite(b)&&!isFinite(a))r.sg=(b/8.345).toFixed(3);});draw();};
  ov.onclick=e=>{const t=e.target,sk=t.dataset.s;
   if(t.hasAttribute('data-copy')){const S=SCH[sk],x=S.h.join('\t')+'\n'+RW[sk].map(q=>S.k.map(k=>q[k]==null?'':q[k]).join('\t')).join('\n');try{navigator.clipboard.writeText(x);}catch(_){}return;}
   if(t.hasAttribute('data-add')){RW[sk].push(Object.assign({},SCH[sk].d));draw();}
@@ -9264,7 +9276,7 @@ function dlg(key){
      g.ph=pcR.filter(okP).map((r,i)=>({v:String(r.v||'').trim()||'Phase '+(i+1),a:r.pa,b:r.pb}));
      g.cas=pcR.filter(okC).map(r=>({t:r.t,g:r.g,w:r.w,a:r.a===''?0:r.a,b:r.b,f:r.f,c:r.c}));return;}
     const out=RW[k].map(r=>{const q=Object.assign({},r);S.n.forEach(c=>{q[c]=(q[c]===''||q[c]==null||!isFinite(+q[c]))?'':+q[c];});return q;})
-     .filter(r=>k==='cas'?r.b>0:k==='ph'?(r.a!==''&&r.b!==''&&r.b>r.a):(k==='txt'||k==='age'||k==='fm')?(r.a!==''&&r.v):r.a!=='');
+     .filter(r=>k==='cas'?r.b>0:k==='vol'?(r.a!==''&&r.b!==''&&r.b>r.a&&r.t):k==='ph'?(r.a!==''&&r.b!==''&&r.b>r.a):(k==='txt'||k==='age'||k==='fm')?(r.a!==''&&r.v):r.a!=='');
     if(k!=='cas'&&k!=='obj')out.sort((x,y)=>x.a-y.a);
     if(k==='ph')out.forEach((r,i)=>{if(!String(r.v||'').trim())r.v='Phase '+(i+1);});
     G(n)[k]=out;});
@@ -9274,9 +9286,9 @@ function wdgUI(){
  const f=$('wdg-form');if(!f)return;const o=$('wdg-well'),old=o?o.value:'';
  f.innerHTML='<select id="wdg-well" class="ut-in" style="font-family:var(--font)" onchange="wdgUI()" title="Well to draw">'+(WD.length?WD.map(w=>'<option'+(w.name===old?' selected':'')+'>'+E(w.name)+'</option>').join(''):'<option value="">No wells loaded</option>')+'</select>';
  const n=cur(),g=n?G(n):null,cn=k=>g?(k==='cas'?(g.pc?g.pc.length:MRG(g).length):g[k].length):0;
- [['cas','1 · Phase / Casing / Cementation'],['lit','2 · Interpreted lithology'],['age','3 · Geological age'],['fm','4 · Geological formation'],['obj','5 · Objects'],['txt','6 · Diagram labels']].forEach(a=>{
+ [['cas','1 · Phase / Casing / Cementation'],['lit','2 · Interpreted lithology'],['age','3 · Geological age'],['fm','4 · Geological formation'],['obj','5 · Objects'],['vol','6 · Well Volume'],['txt','7 · Diagram labels']].forEach(a=>{
   f.innerHTML+='<button class="btn" type="button" style="text-align:left" onclick="wdgDlg(\''+a[0]+'\')">'+a[1]+(cn(a[0])?' <span class="ut-u">('+cn(a[0])+')</span>':'')+'</button>';});
- f.innerHTML+='<button class="btn btna" type="button" onclick="wdgGen()">Generate 3D Well Diagram</button><div class="ut-hint">Phase / Casing / Cementation is required (at least one phase or casing row); phases, lithology, age, objects and diagram labels are optional. Depths are MDKB (m). The diagram opens in the <b>3D Interface</b> tab.</div>';
+ f.innerHTML+='<button class="btn btna" type="button" onclick="wdgGen()">Generate 3D Well Diagram</button><div class="ut-hint">Phase / Casing / Cementation is required (at least one phase or casing row); phases, lithology, age, objects, well volume and diagram labels are optional. Depths are MDKB (m). The diagram opens in the <b>3D Interface</b> tab.</div>';
 }
 function wdgSync(){const o=$('wdg-well');if(o)wdgUI();}
 function wdgGen(){if(!cur()){alert('Load or create a well first.');return;}switchView('wdg',$('vb-wdg'));}
@@ -9300,8 +9312,8 @@ css.textContent=`#wdg-hud{position:absolute;left:10px;top:10px;z-index:4;display
 #wdg-cv canvas{display:block;width:100%;height:100%;cursor:default}
 #wdg-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #wdg-lb div{position:absolute;font:12px/17px "Segoe UI",system-ui,sans-serif;color:#1f2937;white-space:nowrap;background:rgba(255,255,255,.94);border:1px solid #c5cde0;border-radius:4px;padding:0 6px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-#wdg-lg{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.93);border:1px solid #c5cde0;border-radius:6px;padding:5px 9px;font:11px/1.6 var(--font);pointer-events:none;max-height:45%;overflow:hidden}
-#wdg-lg i{display:inline-block;width:11px;height:11px;border:1px solid #333;margin-right:5px;vertical-align:-1px;background-size:11px 11px}
+#wdg-lg{top:32px;right:10px;z-index:6}
+#wdg-lg i{flex:none;display:inline-block;width:11px;height:11px;border:1px solid #333;background-size:11px 11px}
 #wdg-msg{position:absolute;top:50%;left:0;right:0;text-align:center;color:var(--txt3);font-size:12px;pointer-events:none}
 /* control palette: same markup and styling as the Plotly mode bar of the 3D View */
 #wdg-pal{position:absolute;top:0;right:0;width:100%;z-index:7}
@@ -9323,19 +9335,19 @@ const det=document.createElement('details');det.className='ut-det';det.id='wdg-d
 det.innerHTML='<summary class="shdr">8 &middot; Well Diagram</summary><div class="ut-sec" id="wdg-form"></div>';$('cr-det').after(det);
 const vb=document.createElement('button');vb.className='vb';vb.id='vb-wdg';vb.textContent='3D Interface';vb.onclick=function(){switchView('wdg',this);};$('vb-corr').after(vb);
 const vw=document.createElement('div');vw.id='vwdg';
-vw.innerHTML='<div id="wdg-tb"><b id="wdg-nm"></b><label><input type="checkbox" id="wdg-cut" checked>Cut-away</label><label><input type="checkbox" id="wdg-lbs" checked>Labels</label><label><input type="checkbox" id="wdg-lit" checked title="Show / hide the lithology fill along the wellbore">Lithology</label><label>Diameter ×<input type="range" id="wdg-ex" min=".3" max="8" step=".05" value="1" style="width:110px"></label><button class="btn" id="wdg-cam" style="padding:3px 10px" title="Lower a camera down the wellbore and look around inside it">Wellbore Camera</button><span id="wdg-camc"><button class="btn" id="wdg-cp" style="padding:3px 8px" title="Play / pause the descent">▶</button><input type="range" id="wdg-cs" min="0" max="1000" step="0.5" value="0" title="Camera depth (MD)"><input id="wdg-cr" class="ut-in" type="text" inputmode="decimal" style="width:152px" title="Camera depth – type an MD (m) and press Enter" value="0.0"><span>m</span><select id="wdg-csp" class="ut-in" style="width:50px;padding:5px 2px" title="Descent speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></span></div><div id="wdg-st"><canvas id="wdg-stc" tabindex="0" style="outline:none"></canvas><div id="wdg-rm"></div></div><div id="wdg-cv"><div id="wdg-pal"></div><svg id="wdg-svg"></svg><div id="wdg-lb"></div><div id="wdg-msg"></div><div id="wdg-tip"></div><div id="wdg-hud"></div><div id="wdg-lg"></div></div>';
+vw.innerHTML='<div id="wdg-tb"><b id="wdg-nm"></b><label><input type="checkbox" id="wdg-cut" checked>Cut-away</label><label><input type="checkbox" id="wdg-lbs" checked>Labels</label><label><input type="checkbox" id="wdg-lit" checked title="Show / hide the lithology fill along the wellbore">Lithology</label><label>Diameter ×<input type="range" id="wdg-ex" min=".3" max="8" step=".05" value="1" style="width:110px"></label><button class="btn" id="wdg-cam" style="padding:3px 10px" title="Lower a camera down the wellbore and look around inside it">Wellbore Camera</button><button class="btn" id="wdg-2d" style="padding:3px 10px" title="Flat 2D version of the diagram (side-on, no perspective). Click again to return to 3D">2D View</button><span id="wdg-camc"><button class="btn" id="wdg-cp" style="padding:3px 8px" title="Play / pause the descent">▶</button><input type="range" id="wdg-cs" min="0" max="1000" step="0.5" value="0" title="Camera depth (MD)"><input id="wdg-cr" class="ut-in" type="text" inputmode="decimal" style="width:152px" title="Camera depth – type an MD (m) and press Enter" value="0.0"><span>m</span><select id="wdg-csp" class="ut-in" style="width:50px;padding:5px 2px" title="Descent speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></span></div><div id="wdg-st"><canvas id="wdg-stc" tabindex="0" style="outline:none"></canvas><div id="wdg-rm"></div></div><div id="wdg-cv"><div id="wdg-pal"></div><svg id="wdg-svg"></svg><div id="wdg-lb"></div><div id="wdg-msg"></div><div id="wdg-tip"></div><div id="wdg-hud"></div><div id="wdg-lg" class="lgd" style="display:none"></div></div>';
 $('pa').appendChild(vw);
 
 // ── 3D ──
 const BU={uTh:{value:0}};
 const CAM0=-250;let camOn=0,camMD=0,camYaw=0,camPitch=0,camPlay=0,camT=0,CL;
-let HOV=null,NM='',R,SC,CM,grp,svg,lbd,init=0,LB=[],st={d:10,tg:new V3(),dir:new V3(0,0,1),up:new V3(0,1,0)},DEF=null,SR=0,raf=0,fitD=0,lastW='',dmode='orbit',LGD=[];
+let HOV=null,NM='',R,SC,CM,grp,svg,lbd,init=0,LB=[],st={d:10,tg:new V3(),dir:new V3(0,0,1),up:new V3(0,1,0)},DEF=null,SR=0,raf=0,fitD=0,lastW='',dmode='orbit',LGD=[],m2d=0,lastM=0,pdm=null;
 const TXC={};
 const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint();});};
 // camera: free orbit (no pole clamp, like the 3D View's "Orbital rotation"); near/far hug the model so coincident layers never z-fight
 function place(orb){const h=$('wdg-cv'),W=h.clientWidth||800,H=h.clientHeight||600;CM.aspect=W/H;
  if(camOn&&HOV&&!orb)camPlace();
- else{CM.fov=35;CM.position.copy(st.tg).addScaledVector(st.dir,st.d);CM.up.copy(st.up);CM.lookAt(st.tg);
+ else{CM.fov=m2d?1:35;CM.position.copy(st.tg).addScaledVector(st.dir,st.d);CM.up.copy(st.up);CM.lookAt(st.tg);
   const sr=SR||st.d;CM.near=Math.max(st.d*.01,st.d-sr*1.25);CM.far=st.d+sr*1.25;}
  CM.updateProjectionMatrix();CM.updateMatrixWorld();return[W,H];}
 function fitCam(){
@@ -9354,17 +9366,17 @@ function setup(){
  SC=new THREE.Scene();CM=new THREE.PerspectiveCamera(35,1,.1,1e6);SC.add(CM);SC.add(new THREE.HemisphereLight(0xffffff,0xaab3c2,.62));CM.add(CL=new THREE.PointLight(0xffffff,.22,0,0));{const dl=new THREE.DirectionalLight(0xffffff,.42);dl.position.set(-1,1.2,1.5);dl.target.position.set(0,0,-10);CM.add(dl);CM.add(dl.target);}
  grp=new THREE.Group();SC.add(grp);svg=$('wdg-svg');lbd=$('wdg-lb');
  let dr=null;const c=R.domElement;
- c.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,m:camOn?'look':(e.button||e.shiftKey)?'pan':dmode};c.setPointerCapture(e.pointerId);};
+ c.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,m:camOn?'look':(e.button||e.shiftKey||(m2d&&dmode==='orbit'))?'pan':dmode};c.setPointerCapture(e.pointerId);};
  c.onpointerup=()=>dr=null;c.oncontextmenu=e=>e.preventDefault();c.ondblclick=()=>resetCam();
  c.onpointerleave=()=>{$('wdg-tip').style.display='none';if(HL){HL.material.emissive.setHex(0);HL=null;req();}};
  c.onpointermove=e=>{if(!dr){hover(e);return;}const dx=e.clientX-dr.x,dy=e.clientY-dr.y;dr.x=e.clientX;dr.y=e.clientY;
   if(dr.m==='look'){camYaw-=dx*.005;camPitch=Math.max(-1.3,Math.min(1.3,camPitch-dy*.005));}
-  else if(dr.m==='pan'){const k=st.d*.0016;st.tg.addScaledVector(new V3().setFromMatrixColumn(CM.matrix,0),-dx*k).addScaledVector(new V3().setFromMatrixColumn(CM.matrix,1),dy*k);}
+  else if(dr.m==='pan'){const k=st.d*.0016*Math.tan(CM.fov*Math.PI/360)/.3153;st.tg.addScaledVector(new V3().setFromMatrixColumn(CM.matrix,0),-dx*k).addScaledVector(new V3().setFromMatrixColumn(CM.matrix,1),dy*k);}
   else if(dr.m==='zoom')st.d*=Math.exp(dy*.006);
   else rotCam(dx,dy);req();};
  c.onwheel=e=>{e.preventDefault();if(camOn&&HOV){camPlay=0;camPlayUI();setCamMD(camMD+e.deltaY*HOV.TD*.0001);return;}st.d*=Math.exp(e.deltaY*.001);req();};
  $('wdg-cut').onchange=$('wdg-ex').onchange=$('wdg-lit').onchange=()=>build(0);$('wdg-lbs').onchange=req;$('wdg-cr').onchange=()=>{const v=parseFloat(String($('wdg-cr').value).replace(/,/g,''));if(HOV&&isFinite(v)){camPlay=0;camPlayUI();setCamMD(v);}else camSync();};
- $('wdg-cam').onclick=()=>camToggle(!camOn);$('wdg-cp').onclick=camPlayToggle;$('wdg-cs').oninput=()=>{camPlay=0;camPlayUI();setCamMD(+$('wdg-cs').value);};
+ $('wdg-cam').onclick=()=>{if(m2d&&!camOn){m2d=0;applyMode();build(1);lastM=0;}camToggle(!camOn);};$('wdg-2d').onclick=()=>{m2d=m2d?0:1;wdgView();};$('wdg-cp').onclick=camPlayToggle;$('wdg-cs').oninput=()=>{camPlay=0;camPlayUI();setCamMD(+$('wdg-cs').value);};
  palInit();stripInit();new ResizeObserver(req).observe(h);new ResizeObserver(req).observe($('wdg-st'));
 }
 let hq=0,HL=null;const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
@@ -9376,11 +9388,12 @@ function hover(e){
   if(HL!==hit.object){if(HL)HL.material.emissive.setHex(0);HL=hit.object;HL.material.emissive.setHex(0x2a3b55);req();}
   const F=HOV.F,N=HOV.N;let bi=0,bd=1e30;F.forEach((f,i)=>{const q=f.P.distanceToSquared(hit.point);if(q<bd){bd=q;bi=i;}});
   let best=1e30,md=0;[bi-1,bi].forEach(s=>{if(s<0||s>=N)return;const a=F[s].P,c=F[s+1].P,ab=c.clone().sub(a),t=Math.min(1,Math.max(0,hit.point.clone().sub(a).dot(ab)/(ab.lengthSq()||1))),d=a.clone().addScaledVector(ab,t).distanceToSquared(hit.point);if(d<best){best=d;md=(s+t)*HOV.TD/N;}});
-  const o=HOV.info(md),f2=(v,n)=>v==null?'n/a':v.toFixed(n);
+  const o=HOV.info(md),fl=HOV.fl?HOV.fl(md):null,f2=(v,n)=>v==null?'n/a':v.toFixed(n);
   tip.innerHTML='<b>'+E(hit.object.userData.nm||'')+'</b><br>MD '+f2(o.md,1)+' m · TVD '+f2(o.tv,1)+' m · TVDSS '+f2(o.ss,1)+' m<br>Inc '+f2(o.inc,2)+'° · Azi '+f2(o.azi,2)+'°'+(o.lit||o.age||o.fm?'<br>'+[o.fm&&'Formation: '+E(o.fm),o.age&&'Age: '+E(o.age),o.lit&&'Lithology: '+E(o.lit)].filter(Boolean).join(' · '):'')+
    (o.S.length?'<hr style="margin:4px 0;border:0;border-top:1px solid #d6dce8">'+o.S.map(s=>E(s.n)+' · '+E(s.g||'–')+' · '+(s.w?E(s.w)+' ppf':'– ppf')).join('<br>'):'')+
    (o.an.length?'<hr style="margin:4px 0;border:0;border-top:1px solid #d6dce8"><b>Annular volume</b><br>'+o.an.map(a=>E(a[0])+': '+a[1].toFixed(2)+' L/m ('+(a[1]/521.6).toFixed(4)+' bbl/ft)').join('<br>'):'')+
-   (o.cap!=null?'<br>Inside innermost string: '+o.cap.toFixed(2)+' L/m':'');
+   (o.cap!=null?'<br>Inside innermost string: '+o.cap.toFixed(2)+' L/m':'')+
+   (fl?'<hr style="margin:4px 0;border:0;border-top:1px solid #d6dce8"><b>Well volume</b><br>Fluid: '+E(fl.t)+'<br>Weight: '+fl.sg.toFixed(3)+' SG / '+fl.pg.toFixed(2)+' ppg<br>Pressure: '+fl.psi.toFixed(0)+' psi / '+fl.esg.toFixed(3)+' SG / '+fl.epg.toFixed(2)+' ppg':'');
   tip.style.display='block';const x=cx-b.left+14,y=cy-b.top+14;tip.style.left=Math.max(4,Math.min(x,b.width-tip.offsetWidth-4))+'px';tip.style.top=Math.max(4,Math.min(y,b.height-tip.offsetHeight-4))+'px';});
 }
 
@@ -9514,14 +9527,17 @@ function paint(){
  R.render(SC,CM);stripPaint();camHud();
  const on=$('wdg-lbs').checked&&!camOn;svg.style.display=lbd.style.display=on?'':'none';if(!on||!HOV)return;
  const pj=p=>{const q=p.clone().project(CM);return{x:(q.x+1)/2*W,y:(1-q.y)/2*H};};
+ // projected outline (silhouette) of the wellbore on each side, so a label box can be kept 15 px clear of it over its whole height
+ const sil=sd=>{const F=HOV.F,N=HOV.N,st=Math.max(1,Math.floor(N/150)),pts=[];for(let i=0;i<=N;i+=st){const f=F[i],r=HOV.BR[i];let bp=null;for(let k=0;k<12;k++){const th=k*Math.PI/6,q=pj(f.P.clone().addScaledVector(f.e1,r*Math.cos(th)).addScaledVector(f.e2,r*Math.sin(th)));if(!bp||(sd==='R'?q.x>bp.x:q.x<bp.x))bp=q;}pts.push(bp);}return pts;};
+ const edgeX=(pts,y0,y1,sd)=>{let m=sd==='R'?-1e9:1e9,hit=0;const up=x=>{hit=1;m=sd==='R'?Math.max(m,x):Math.min(m,x);};for(let i=0;i<pts.length-1;i++){const p=pts[i],q=pts[i+1],lo=Math.min(p.y,q.y),hi=Math.max(p.y,q.y);if(hi<y0||lo>y1)continue;const dy=q.y-p.y;if(dy!==0)[y0,y1].forEach(yy=>{if(yy>=lo&&yy<=hi)up(p.x+(q.x-p.x)*(yy-p.y)/dy);});if(p.y>=y0&&p.y<=y1)up(p.x);if(q.y>=y0&&q.y<=y1)up(q.x);}return hit?m:null;};
  ['L','R'].forEach(sd=>{
-  const a=LB.filter(l=>l.s===sd).map(l=>{const A=pj(l.P.clone().addScaledVector(l.e2,l.r)),B=pj(l.P.clone().addScaledVector(l.e2,-l.r));const p=(sd==='L')===(A.x<B.x)?A:B;return Object.assign(l,{px:p.x,py:p.y});}).sort((x,y)=>x.py-y.py);
-  let y=-1e9;a.forEach(l=>{l.ly=Math.max(l.py,y+18);y=l.ly;const w=l.el.offsetWidth,xe=sd==='L'?l.px-50:l.px+50,x0=sd==='L'?Math.max(4,xe-w):Math.min(W-w-4,xe);
+  const a=LB.filter(l=>l.s===sd).map(l=>{const A=pj(l.P.clone().addScaledVector(l.e2,l.r)),B=pj(l.P.clone().addScaledVector(l.e2,-l.r));const p=(sd==='L')===(A.x<B.x)?A:B,A2=pj(l.P.clone().addScaledVector(l.e2,l.rb||l.r)),B2=pj(l.P.clone().addScaledVector(l.e2,-(l.rb||l.r))),p2=(sd==='L')===(A2.x<B2.x)?A2:B2;return Object.assign(l,{px:p.x,py:p.y,bx:p2.x});}).sort((x,y)=>x.py-y.py);
+  const SIL=sil(sd);let y=-1e9;a.forEach(l=>{l.ly=Math.max(l.py,y+18);y=l.ly;const w=l.el.offsetWidth,xe=(()=>{const ex=edgeX(SIL,l.ly-10,l.ly+10,sd),bb=ex==null?l.bx:(sd==='R'?Math.max(ex,l.bx):Math.min(ex,l.bx));return sd==='L'?bb-15:bb+15;})(),x0=sd==='L'?Math.max(4,xe-w):Math.min(W-w-4,xe);
    l.el.style.top=(l.ly-9)+'px';l.el.style.left=x0+'px';l.el.style.right='auto';
    l.ln.setAttribute('x1',sd==='L'?x0+w+2:x0-2);l.ln.setAttribute('y1',l.ly);l.ln.setAttribute('x2',l.px);l.ln.setAttribute('y2',l.py);l.dt.setAttribute('cx',l.px);l.dt.setAttribute('cy',l.py);});});
 }
 function build(reset){
- HOV=null;HL=null;$('wdg-lg').innerHTML='';const n=cur(),w=crW(n),msg=$('wdg-msg');$('wdg-nm').textContent=n||'';setup();
+ HOV=null;HL=null;$('wdg-lg').innerHTML='';$('wdg-lg').style.display='none';const n=cur(),w=crW(n),msg=$('wdg-msg');$('wdg-nm').textContent=n||'';setup();
  grp.children.slice().forEach(m=>{grp.remove(m);m.geometry&&m.geometry.dispose();m.material&&m.material.dispose();});lbd.innerHTML='';svg.innerHTML='';LB=[];
  const d=n?G(n):null;
  if(!w||!w.trajectory||w.trajectory.length<2){msg.textContent='Select a well in Geoscience tools → 8 · Well Diagram.';req();return;}
@@ -9551,7 +9567,7 @@ function build(reset){
  const ci=md=>{const q=C.filter(c=>md>=c.a&&md<=c.b).map(c=>rd(c.od)/2*c.k);return q.length?Math.min(...q):hr(md);};
  d.obj.forEach(o=>{o.t=OBN(o.t);});
  const SQ=d.obj.filter(o=>!o.off&&o.t==='Cement Squeeze'&&o.b!==''&&o.b!=null).map(o=>[+o.a||0,+o.b]);
- const TB=d.obj.filter(o=>!o.off&&/^Tubing/.test(o.t)).map(o=>({t:o.t,g:o.g,w:o.w,k:idr(o.t.slice(7),o.w,1),od:fr(o.t.slice(7)),a:+o.a||0,b:o.b===''?TD:+o.b}));
+ const TB=d.obj.filter(o=>!o.off&&/^Tubing \d/.test(o.t)).map(o=>({t:o.t,g:o.g,w:o.w,k:idr(o.t.slice(7),o.w,1),od:fr(o.t.slice(7)),a:+o.a||0,b:o.b===''?TD:+o.b}));
  const tr=md=>Math.max(0,...TB.filter(t=>md>=t.a&&md<=t.b).map(t=>rd(t.od)/2));
  const full=!$('wdg-cut').checked||camOn,SL=L*.012;
  // phases = open-hole drilled intervals; their wall is erratic (rugose), seeded so it is identical on every rebuild
@@ -9563,6 +9579,7 @@ function build(reset){
   for(let k=0;k<WN.length;k++){const x=WN[k],ang=x.m*p+x.q+i*1.7,ax=x.w*md+x.p+i*2.3;t+=x.a*(k&1?Math.sin(ax)*Math.cos(ang):Math.sin(ax+ang));}
   return 1+.14*env*t;};
  const wvq=i=>(md,p)=>{let t=0;for(let k=0;k<WN.length;k++){const x=WN[k],ang=x.m*p+x.q+i*1.7,ax=x.w*md+x.p+i*2.3;t+=x.a*(k&1?Math.sin(ax)*Math.cos(ang):Math.sin(ax+ang));}return 1+.14*t;};
+ const wvI=(()=>{const q=wvq(3);return(md,p)=>Math.min(1.08,Math.max(.68,1+2.4*(q(md,p)-1)));})();   // strongly irregular inner wall of the open hole
  function sec(a,b,ri,ro,o){
   a=Math.max(0,a);b=Math.min(TD,b);if(b-a<1e-3||ro<=0||ro<=ri)return;ro*=.999;if(ri>0)ri*=1.001;
   const ns=Math.max(2,Math.ceil((b-a)/TD*N)+1),na=full?72:44,p0=full?0:Math.PI/2,p1=full?2*Math.PI:1.5*Math.PI,tl=o.tile||1e9,V=[],NR=[],UV=[],I=[],BW=[],RD=[];
@@ -9634,10 +9651,10 @@ function build(reset){
  const isOpen=m=>!C.some(c=>m>=c.a&&m<=c.b),tri=md=>Math.max(0,...TB.filter(t=>md>=t.a&&md<=t.b).map(t=>rd(t.od)/2*t.k));
  function pieces(a,b,fn){const cs=[a,b],add=x=>{if(x>a&&x<b)cs.push(x);};PH.forEach(p=>{add(p.a);add(p.b);});hs.forEach(h=>{add(h.a);add(h.b);});C.forEach(c=>{add(c.a);add(c.b);});cs.sort((x,y)=>x-y);
   for(let i=0;i<cs.length-1;i++){const x=cs[i],y=cs[i+1];if(y-x>1e-3)fn(x,y,(x+y)/2);}}
- function tunnels(a,b,col,w,reach,vary){const step=Math.max(SL*.55,(b-a)/60);let k=0;   // radial tunnels through the casing wall (perforations / cement fingers)
-  for(let md=a+step/2;md<b;md+=step,k++){const f=at(md),r0=ci(md)*.97,rO=(hasPh?hr(md):RF)*reach;
+ function tunnels(a,b,col,w,reach,vary,opt){opt=opt||{};const n=Math.max(3,Math.min(100,Math.ceil((b-a)/(SL*.25)))),step=(b-a)/n;w=Math.min(w,step*.4);let k=0;   // thin radial tunnels through the casing wall; rows scale with the interval so even a few metres show
+  for(let md=a+step/2,k=0;k<n;md+=step,k++){const f=at(md),r0=opt.r0?opt.r0(md):ci(md)*.97,rO=opt.rO?opt.rO(md):(hasPh?hr(md):RF)*reach;
    const ths=full?[0,1,2,3,4,5].map(j=>(j+(k&1)*.5)*Math.PI/3):(k&1?[.75,1.25]:[.5,1,1.5]).map(x=>x*Math.PI);
-   ths.forEach((th,j)=>{const dir=f.e1.clone().multiplyScalar(Math.cos(th)).addScaledVector(f.e2,Math.sin(th)),len=Math.max(SL*.3,rO-r0)*(vary?.7+.6*((k*7+j*13)%5)/4:1),g=new THREE.CylinderGeometry(w*.3,w,len,10),mm=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:col,shininess:30}));
+   ths.forEach((th,j)=>{const dir=f.e1.clone().multiplyScalar(Math.cos(th)).addScaledVector(f.e2,Math.sin(th)),len=Math.max(SL*.1,rO-r0)*(vary?.7+.6*((k*7+j*13)%5)/4:1),g=new THREE.CylinderGeometry(w*.3,w,len,8),mm=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:col,shininess:30}));
     mm.position.copy(f.P).addScaledVector(dir,r0+len/2);mm.quaternion.setFromUnitVectors(new V3(0,1,0),dir);mm.userData.nm=NM;grp.add(mm);});}}
  function fitSec(a,b,riF,k,o2){pieces(a,b,(x,y,m)=>{const R0=ci(m)*k;sec(x,y,typeof riF==='function'?riF(m,R0):riF,R0,Object.assign({},o2,hasPh&&isOpen(m)?{wo:wvf}:{}));});}
  // open hole: solid fill with lithology (cement below the shoe down to the phase 'To'); skipped where an object already fills the bore and in camera mode
@@ -9650,38 +9667,38 @@ function build(reset){
    if(BK.some(k=>k[2]&&m>=k[0]&&m<=k[1])){NM='Cement';sec(x,y,camOn?r*.9:0,r,{col:CEM,tex:cemTex(),tile:TLE*.6,sh:6,sp:0x080808,ln:1,lo:.55,wo});continue;}
    if(camOn)continue;
    const q=litAt(m),L=q&&q.L;if(L)usedL.set(L.id,L);else anyBlank=true;NM=L?'Formation \u00B7 '+L.name:'Formation (no lithology)';
-   sec(x,y,Math.min(tr(m),r*.82),r,{col:L?L.bg:'#ffffff',tex:L?lithTex(L.id):null,tile:TLE,sh:6,sp:0x080808,ln:1,lo:.5,wo});}}
+   sec(x,y,r*.86,r,{col:L?L.bg:'#ffffff',tex:L?lithTex(L.id):null,tile:TLE,sh:6,sp:0x080808,ln:1,lo:.5,wo,wi:wvI});}}
  d.obj.filter(o=>!o.off).forEach(o=>{NM=o.t;
   const a=+o.a||0,b=o.b===''||o.b==null?null:+o.b;
-  if(/^Tubing/.test(o.t)){const ts=o.t.slice(7),od=fr(ts),kt=idr(ts,o.w,1);pieces(a,b==null?TD:b,(x,y,m)=>{const ro=Math.min(rd(od)/2,ci(m)*(hasPh&&isOpen(m)?.82:.94));sec(x,y,ro*kt,ro,TUBE);});}
+  if(/^Tubing \d/.test(o.t)){const ts=o.t.slice(7),od=fr(ts),kt=idr(ts,o.w,1);pieces(a,b==null?TD:b,(x,y,m)=>{const ro=Math.min(rd(od)/2,ci(m)*(hasPh&&isOpen(m)?.82:.94));sec(x,y,ro*kt,ro,TUBE);});}
   else if(o.t==='Pay Zone'&&b!=null){if(hasPh)pieces(a,b,(x,y,m)=>{const r=hr(m);sec(x,y,r*1.012,r*1.02,{col:'#10b981',op:.55,sh:20,band:1,bi:1.03,bo:4.17,wi:wvf,wo:wvf});});else sec(a,b,RF,RF*1.1,{col:'#10b981',op:.55,sh:20});}
   else if(o.t==='Cement Plug'&&b!=null)fitSec(a,b,0,.995,{col:CEM,tex:cemTex(),tile:TLE*.6,sh:6,sp:0x080808,ln:1,lo:.55});
   else if(o.t==='Cement Squeeze'&&b!=null){   // cement forced through the perforations: it fills the annulus behind the casing and leaves cement fingers running out into the formation
    pieces(a,b,(x,y,m)=>{const h=hr(m);sec(x,y,h,h*1.16,{col:CEM,tex:cemTex(),tile:TLE*.6,sh:6,sp:0x080808,ln:1,lo:.55,wi:hasPh?wvf:null,wo:wvq(5)});});
-   tunnels(a,b,'#b6bbc2',SL*.2,1.38,1);}
-  else if(o.t==='Perforation'){tunnels(a,b==null?a+SL*3:b,'#111827',SL*.11,1.12,0);}   // shot holes through the casing and cement
-  else if(/Packer/.test(o.t)||o.t==='Bridge Plug'){   // length follows the From–To interval; slips, spacers and a rubber element, like a real packer / plug
-   const bp=o.t==='Bridge Plug',hyd=o.t[0]==='H',L1=b!=null&&b>a?b-a:SL*1.1,f=u=>a+L1*u,Z={red:1,ln:2,lo:.8},bore=(m,R0)=>bp?0:Math.min(R0*.9,tr(m)>0?tr(m)*.98:ci(m)*.38);
-   if(bp){fitSec(f(0),f(.1),0,.3,Object.assign({col:'#9ca3af',sh:90},Z));fitSec(f(.1),f(1),0,.55,Object.assign({col:'#4b5563',sh:70},Z));}
-   else fitSec(a,a+L1,bore,.7,Object.assign({col:hyd?'#7c2d12':'#475569',sh:70},Z));
-   const u0=bp?.1:0,seg=p=>f(u0+(1-u0)*p),sl=(p,q,k,c,sh)=>fitSec(seg(p),seg(q),bore,k,Object.assign({col:c,sh:sh||80},Z));
-   sl(0,.06,.8,'#374151',60);                                  // top sub
-   sl(.06,.3,.86,'#9ca3af',90);fitSec(seg(.1),seg(.28),(m,R0)=>R0*.88,.95,Object.assign({col:'#1f2937',sh:40},Z));   // upper slips: cone + teeth
-   sl(.3,.36,.9,hyd?'#d97706':'#6b7280',60);                    // spacer ring
-   sl(.36,.64,.985,'#0b0f14',12);                              // rubber packing element
-   sl(.64,.7,.9,hyd?'#d97706':'#6b7280',60);
-   sl(.7,.94,.86,'#9ca3af',90);fitSec(seg(.72),seg(.9),(m,R0)=>R0*.88,.95,Object.assign({col:'#1f2937',sh:40},Z));   // lower slips
-   sl(.94,1,bp?.5:.8,'#374151',60);}                           // bottom sub / nose
-  else if(o.t==='LTSA Stab'){const L1=b!=null&&b>a?b-a:SL*3,mid=a+L1/2,hasT=tr(mid)>0||tr(a)>0;   // long tubing seal assembly: tubing-size mandrel with a seal stack and locator, stabbed into the permanent packer
-   const rO=m=>{const q=tr(m)||tr(a);return q>0?q:ci(m)*.45;},kI=TB.length?TB[0].k:.8;
-   pieces(a,a+L1,(x,y,m)=>{sec(x,y,rO(m)*kI,rO(m),{col:'#0e7490',sh:80,sp:0x111111,red:1,ln:2,lo:.8});});
+   tunnels(a,b,'#b6bbc2',SL*.07,1.38,1);}
+  else if(o.t==='Tubing Puncture'){tunnels(a,b==null?a+SL:b,'#111827',SL*.04,1,0,{r0:m=>(tri(m)>0?tri(m):ci(m)*.4)*.97,rO:m=>Math.min((tr(m)>0?tr(m):ci(m)*.45)*1.3,ci(m)*.95)});}   // holes through the tubing wall
+  else if(o.t==='Perforation'){tunnels(a,b==null?a+SL:b,'#111827',SL*.04,1.12,0);}   // shot holes through the casing and cement
+  else if(/Packer/.test(o.t)||o.t==='Bridge Plug'){   // length follows the From–To interval. Built from stacked, non-overlapping solid segments (no shared faces) so colours stay clean
+   const bp=o.t==='Bridge Plug',hyd=o.t[0]==='H',mech=o.t[0]==='M',L1=b!=null&&b>a?b-a:SL*1.1,f=u=>a+L1*u,bore=(m,R0)=>bp?0:Math.min(R0*.9,tr(m)>0?tr(m)*.98:ci(m)*.38);
+   const O=c=>({col:c,sh:20,sp:0x1a1a1a,ln:2,lo:.8}),sp_=hyd?'#d97706':mech?'#16a34a':'#6b7280';
+   const part=(p,q,k,c)=>fitSec(f(p),f(q),bore,k,O(c));                                   // solid segment, bore -> k
+   const band=(p,q,k0,k1,c)=>fitSec(f(p),f(q),(m,R0)=>Math.max(bore(m,R0),R0*k0/k1),k1,O(c));   // ring sitting on top of a segment (k0 -> k1)
+   const slips=(p,q)=>{part(p,q,.78,'#9ca3af');band(p+(q-p)*.12,q-(q-p)*.12,.78,.94,'#1f2937');};
+   if(bp){part(0,.1,.3,'#9ca3af');part(.1,.16,.6,'#4b5563');slips(.16,.34);part(.34,.4,.8,sp_);part(.4,.6,.985,'#0b0f14');part(.6,.66,.8,sp_);slips(.66,.84);part(.84,1,.5,'#374151');}
+   else if(mech){part(0,.06,.8,'#374151');part(.06,.46,.985,'#0b0f14');part(.46,.52,.9,sp_);slips(.52,.9);part(.9,1,.8,'#374151');}
+   else{part(0,.06,.8,'#374151');slips(.06,.3);part(.3,.36,.9,sp_);part(.36,.64,.985,'#0b0f14');part(.64,.7,.9,sp_);slips(.7,.94);part(.94,1,.8,'#374151');}}
+  else if(o.t==='LTSA Stab'){const L1=b!=null&&b>a?b-a:SL*3,mid=a+L1/2;   // long tubing seal assembly: a sleeve wrapped around the tubing, with a seal stack and locator
+   const rO=m=>{const q=tr(m)||tr(a)||tr(mid);return q>0?q:ci(m)*.45;},kI=TB.length?TB[0].k:.8,O=c=>({col:c,sh:10,sp:0x1a1a1a,red:1,ln:2,lo:.8});
+   pieces(a,a+L1,(x,y,m)=>{sec(x,y,rO(m)*kI*.97,rO(m)*1.03,O('#0e7490'));});                           // sleeve (slightly proud of the tubing, so no surfaces coincide)
    const ns=5,SW=L1*.07,S0=a+L1*.4,GP=(L1*.5-SW)/(ns-1);
-   for(let k=0;k<ns;k++){const x=S0+k*GP;pieces(x,x+SW,(p,q,m)=>{sec(p,q,rO(m)*kI,Math.min(rO(m)*1.22,ci(m)*.97),{col:'#111827',sh:20,red:1,ln:2,lo:.8});});}   // seal rings
-   pieces(a+L1*.94,a+L1,(x,y,m)=>{sec(x,y,rO(m)*kI,Math.min(rO(m)*1.3,ci(m)*.97),{col:'#164e63',sh:60,red:1,ln:2,lo:.8});});}   // locator / no-go shoulder
-  else if(o.t==='BB Shoe'){   // like a casing shoe, wrapped around the tubing; the bottom of the symbol is at the given depth
-   pieces(a-SL,a,(x,y,m)=>{const q=tr(m)>0?tr(m):ci(m)*.45,ti=tri(m)>0?tri(m):q*.9;sec(x,y,ti*.84,Math.min(q*1.08,ci(m)*.97),{col:'#f97316',red:1,sh:60,ln:2,lo:.8});});}
-  else if(o.t==='Blind'){const t1=SL*.28;   // flat plate, same radius as the tubing
-   pieces(a,a+t1,(x,y,m)=>{const q=tr(m)>0?tr(m):ci(m)*.45;sec(x,y,0,q,{col:'#6b7280',sh:90,sp:0x555555,red:1,ln:2});sec(x,y,q*.9,q*1.02,{col:'#374151',sh:60,red:1,ln:2});});}
+   for(let k=0;k<ns;k++){const x=S0+k*GP;pieces(x,x+SW,(p,q,m)=>{sec(p,q,rO(m)*1.04,Math.min(rO(m)*1.24,ci(m)*.97),O('#111827'));});}   // seal rings
+   pieces(a+L1*.94,a+L1,(x,y,m)=>{sec(x,y,rO(m)*1.04,Math.min(rO(m)*1.32,ci(m)*.97),O('#164e63'));});}   // locator / no-go shoulder
+  else if(o.t==='BB Shoe'){const ez=b!=null?b:a;   // like a casing shoe, wrapped around the tubing; the bottom of the symbol is at the To (m) depth (From if To is blank)
+   pieces(ez-SL,ez,(x,y,m)=>{const q=tr(m)>0?tr(m):ci(m)*.45,ti=tri(m)>0?tri(m):q*.9;sec(x,y,ti*.84,Math.min(q*1.08,ci(m)*.97),{col:'#f97316',sh:20,sp:0x1a1a1a,red:1,ln:2,lo:.8});});}
+  else if(o.t==='Blind'){const t1=SL*.1;   // thin black solid plate, same radius as the innermost string
+   const LT=d.obj.filter(q=>!q.off&&q.t==='LTSA Stab').map(q=>{const qa=+q.a||0,qb=q.b===''||q.b==null?qa+SL*3:+q.b;return{a:qa,b:qb,r:tr(qa)||tr((qa+qb)/2)};});
+   const inner=m=>{const c=TB.filter(t=>m>=t.a&&m<=t.b).map(t=>rd(t.od)/2);LT.forEach(q=>{if(m>=q.a&&m<=q.b&&q.r>0)c.push(q.r);});return c.length?Math.min(...c):ci(m)*.4;};
+   pieces(a,a+t1,(x,y,m)=>{sec(x,y,0,inner(m)*1.002,{col:'#0a0a0a',sh:10,sp:0x1a1a1a,red:1,ln:2,lo:.9});});}
   else if(o.t==='GLV'){const f=at(a),cI=ci(a),tb=tr(a),r=Math.min(cI*.13,tb>0?Math.max(tb*.38,cI*.06):cI*.13);let off=(tb>0?tb:cI*.3)+r*.4;if(off+r>cI*.94)off=cI*.94-r;
    const g=new THREE.CylinderGeometry(r,r,SL*1.2,24),mm=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:'#f97316',shininess:80}));mm.position.copy(f.P).addScaledVector(f.e2,off);mm.quaternion.setFromUnitVectors(new V3(0,1,0),f.T);mm.userData.nm='GLV';grp.add(mm);}
   else if(o.t==='SRP'){const b2=b==null?a+L*.03:b,Lb=b2-a,ti=tri(a),rb=ti>0?ti*.2:ci(a)*.1,Z={red:1,ln:1};   // sucker-rod pump: a very thin rod-type assembly (rod, plunger, barrel all slender)
@@ -9693,19 +9710,58 @@ function build(reset){
    sec(b2-Lb*.12,b2,0,rb*.86,Object.assign({col:'#374151',sh:60},Z));}                            // standing valve
  });
   // labels
- const LA=(md,s,txt,k,rr)=>{const f=at(md);LB.push({s,t:txt,P:f.P,e2:f.e2,r:rr!=null?rr:(hasPh?hr(md)*1.18:RF*1.02)*(k||1)});};
- LBLS(n).forEach(l=>{const q=d.lbl[l.key]||{};if(q.off)return;const md=typeof q.md==='number'?q.md:l.md,mo=/^ob2(\d+):/.exec(l.key),ob=mo?d.obj[+mo[1]]:null;   // object labels: right side, pointing at the object itself
-  LA(md,l.s,q.t||l.t,1,ob?(/^Tubing/.test(ob.t)?rd(fr(ob.t.slice(7)))/2:ci(md)*.9):null);});
+ const LA=(md,s,txt,k,rr)=>{const f=at(md),rb=(hasPh?hr(md)*1.18:RF*1.02)*(k||1);LB.push({s,t:txt,P:f.P,e2:f.e2,r:rr!=null?rr:rb,rb});};   // r = anchor on the component, rb = wellbore boundary
+ const hh=m=>hasPh?hr(m):RF,wallR=c=>rd(c.od)/2*(1+c.k)/2;
+ const anchor=(l,md,ob)=>{   // radius that lands the leader dot on the component the label belongs to
+  if(l.key==='td2')return hh(md)*.93;
+  if(l.key.startsWith('cs:')){const c=C.find(c=>l.key.startsWith('cs:'+c.t+'@'+c.a+'-'+c.b+':'));if(!c)return null;return l.key.endsWith(':toc2')?(rd(c.od)/2+hh(md))/2:wallR(c);}
+  if(!ob)return null;const T=ob.t,a=+ob.a||0,c0=ci(md),tb=tr(md);
+  if(/^Tubing \d/.test(T))return tb>0?(tb+tri(md))/2:c0*.45;
+  if(/Packer$/.test(T)){const b0=Math.min(c0*.72,tb>0?tb*.98:c0*.38);return(b0+c0*.8)/2;}
+  if(T==='Bridge Plug')return c0*.15;
+  if(T==='Blind'){const q=TB.filter(t=>md>=t.a&&md<=t.b).map(t=>rd(t.od)/2);return(q.length?Math.min(...q):c0*.4)*.5;}
+  if(T==='GLV'){const cI=ci(a),tb0=tr(a),r=Math.min(cI*.13,tb0>0?Math.max(tb0*.38,cI*.06):cI*.13);let off=(tb0>0?tb0:cI*.3)+r*.4;if(off+r>cI*.94)off=cI*.94-r;return off;}
+  if(T==='Pay Zone')return hh(md)*1.03;
+  if(T==='Cement Plug')return c0*.5;
+  if(T==='Cement Squeeze')return hh(md)*1.08;
+  if(T==='Perforation')return(c0*.97+hh(md)*1.12)/2;
+  if(T==='Tubing Puncture')return(((tri(md)>0?tri(md):c0*.4)*.97)+Math.min((tb>0?tb:c0*.45)*1.3,c0*.95))/2;
+  if(T==='LTSA Stab')return tb>0?tb*.95:c0*.4;
+  if(T==='BB Shoe')return tb>0?tb*.98:c0*.45;
+  return tri(md)>0?tri(md)*.1:c0*.05;};
+ LBLS(n).forEach(l=>{const q=d.lbl[l.key]||{};if(q.off)return;let md=typeof q.md==='number'?q.md:l.md;const mo=/^ob2(\d+):/.exec(l.key),ob=mo?d.obj[+mo[1]]:null;
+  if(ob&&(ob.t==='BB Shoe'||ob.t==='LTSA Stab'))md=Math.max(0,md-SL*.12);   // keep the dot inside the symbol
+  LA(md,l.s,q.t||l.t,1,anchor(l,md,ob));});
  d.txt.forEach(l=>{if(!l.off)LA(l.a,'R',l.v,1);});
  LB.forEach(l=>{l.el=document.createElement('div');l.el.textContent=l.t;lbd.appendChild(l.el);l.ln=document.createElementNS('http://www.w3.org/2000/svg','line');l.ln.setAttribute('stroke','#c94c4c');l.ln.setAttribute('stroke-width','1');svg.appendChild(l.ln);l.dt=document.createElementNS('http://www.w3.org/2000/svg','circle');l.dt.setAttribute('r','2.8');l.dt.setAttribute('fill','#e11d1d');l.dt.setAttribute('stroke','#fff');svg.appendChild(l.dt);});
- if(reset!==0||!fitD){const th=Math.atan2(Sv.x,Sv.z),ph=1.45;st.dir.set(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th));st.up.set(0,1,0).sub(st.dir.clone().multiplyScalar(st.dir.y)).normalize();fitCam();DEF={tg:st.tg.clone(),d:st.d,dir:st.dir.clone(),up:st.up.clone()};fitD=1;}else{SR=new THREE.Box3().setFromObject(grp).getSize(new V3()).length()/2;}
- {const lg=[];usedL.forEach(L=>lg.push({c:L.bg,t:'Formation \u00B7 '+L.name,id:L.id}));if($('wdg-lit').checked&&(anyBlank||!usedL.size))lg.push({c:'#ffffff',t:'Formation (no lithology)'});
+ if(reset!==0||!fitD){const th=Math.atan2(Sv.x,Sv.z),ph=m2d?Math.PI/2:1.45;st.dir.set(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th));st.up.set(0,1,0).sub(st.dir.clone().multiplyScalar(st.dir.y)).normalize();fitCam();DEF={tg:st.tg.clone(),d:st.d,dir:st.dir.clone(),up:st.up.clone()};fitD=1;}else{SR=new THREE.Box3().setFromObject(grp).getSize(new V3()).length()/2;}
+ // Well volume: translucent fluid column between From and To (annulus around the tubing + inside the tubing); denser fluid = more opaque
+ const VOL=(d.vol||[]).filter(v=>!v.off&&+v.b>+v.a).map(v=>{let sg=parseFloat(v.sg);if(!isFinite(sg)&&isFinite(parseFloat(v.pg)))sg=parseFloat(v.pg)/8.345;if(!isFinite(sg)){const l=VW(v.w);sg=l?l.sg:NaN;}const w=isFinite(sg)&&sg>0?{sg}:null;return{a:+v.a,b:+v.b,t:v.t,col:FLC[v.t]||'#94a3b8',w,op:Math.max(.25,Math.min(.75,.3+((w?w.sg:1)-.8)*.3))};});
+ const wtxt=w=>w?w.sg.toFixed(3)+' SG / '+(w.sg*8.345).toFixed(2)+' ppg':'';
+ VOL.forEach(v=>{NM='Well volume \u00B7 '+v.t;const O={col:v.col,op:v.op,sh:30,ln:0};
+  if(v.t==='Gas'){   // gas = bubbles scattered through the free volume (instanced spheres)
+   const n=Math.min(3000,Math.max(80,Math.round((v.b-v.a)*.9))),im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshPhongMaterial({color:'#fff4c2',transparent:true,opacity:.72,shininess:90,specular:0xffffff,depthWrite:false}),n),mx=new THREE.Matrix4(),qi=new THREE.Quaternion(),sc=new THREE.Vector3(),ps=new THREE.Vector3();
+   let sd=(Math.floor(v.a*7+v.b*13)%2147483646)+1;const rnd=()=>(sd=sd*48271%2147483647)/2147483647;
+   for(let i=0;i<n;i++){const md=v.a+(v.b-v.a)*rnd(),f=at(md),R0=ci(md)*(isOpen(md)?.55:.985),rt=tr(md);let lo=0,hi=R0*.97;
+    if(rt>0){if(rnd()<.35)hi=Math.max(tri(md)*.96,R0*.02);else lo=rt*1.05;}
+    const br=Math.max(R0*.004,Math.min(R0*(.025+.045*rnd()),(hi-lo)*.4)),r=Math.sqrt(lo*lo+(Math.max(hi-br,lo)**2-lo*lo)*rnd()),th=full?rnd()*Math.PI*2:Math.PI/2+rnd()*Math.PI;
+    ps.copy(f.P).addScaledVector(f.e1,Math.cos(th)*r).addScaledVector(f.e2,Math.sin(th)*r);mx.compose(ps,qi,sc.setScalar(br));im.setMatrixAt(i,mx);}
+   im.userData.nm=NM;grp.add(im);return;}
+  pieces(v.a,v.b,(x,y,m)=>{const op=isOpen(m),R0=op?hr(m)*.86:ci(m)*.985,rt=tr(m);   /* open hole: fill out to the irregular inner wall of the formation sheath (same radius .86 x hole and same wvI wall function), so the fluid meets the wall */
+   const O2=op?Object.assign({},O,{wo:rt>0?(a2,p2)=>Math.max(wvI(a2,p2),rt*1.01/R0):wvI}):O;
+   if(rt>0){sec(x,y,rt*1.004,R0,O2);sec(x,y,0,tri(m)*.996,O);}else sec(x,y,0,R0,O2);});});
+ // cumulative hydrostatic pressure of the fluid columns at every frame, for the hover box (metric: psi = 1.42233 x SG x TVD in m)
+ const fAt=md=>{let r=null;VOL.forEach(v=>{if(md>=v.a&&md<=v.b)r=v;});return r;},VP=[(()=>{const r=fAt(0),t0=pp(0).tvd;return r&&r.w&&t0>0?1.42233*r.w.sg*t0:0;})()];   /* fluid already standing over any TVD above the first survey station */
+ for(let i=1;i<=N;i++){const m0=(i-1)*TD/N,m1=i*TD/N,r=fAt((m0+m1)/2);VP.push(VP[i-1]+(r&&r.w?1.42233*r.w.sg*(pp(m1).tvd-pp(m0).tvd):0));}
+ const FLH=md=>{const r=fAt(md);if(!r||!r.w)return null;const t=Math.min(N,Math.max(0,md/TD*N)),i=Math.min(N-1,Math.floor(t)),rs=fAt(((i+.5)*TD/N)),tvH=pp(md).tvd,P=VP[i]+(rs&&rs.w?1.42233*rs.w.sg*(tvH-pp(i*TD/N).tvd):0),es=tvH>1?P/(1.42233*tvH):r.w.sg;   /* SG/ppg = equivalent weight of the whole column down to the hovered depth: psi / (1.42233 x TVD m); ppg = SG x 8.345 (single full-length fluid => equals its own weight) */return{t:r.t,sg:r.w.sg,pg:r.w.sg*8.345,psi:P,esg:es,epg:es*8.345};};
+ {const lg=[];usedL.forEach(L=>lg.push({c:L.bg,t:L.name,id:L.id}));if($('wdg-lit').checked&&(anyBlank||!usedL.size))lg.push({c:'#ffffff',t:'No lithology'});
   lg.push({c:STL,t:'Casing'},{c:RED,t:'Shoe / hanger'},{c:CEM,t:'Cement'},{c:MUD,t:'Mud (uncemented)'});if(TB.length)lg.push({c:TUBC,t:'Tubing'});
-  const om={'Pay Zone':'#10b981','Bridge Plug':'#4b5563','LTSA Stab':'#0e7490','Cement Squeeze':'#9ea3a9','Perforation':'#111827','GLV':'#f97316','SRP':'#d4a017','Hydraulic Packer':'#f59e0b','Permanent Packer':'#475569','BB Shoe':'#f97316','Blind':'#1f2937'};
+  const om={'Pay Zone':'#10b981','Bridge Plug':'#4b5563','LTSA Stab':'#0e7490','Cement Squeeze':'#9ea3a9','Perforation':'#111827','Tubing Puncture':'#111827','GLV':'#f97316','SRP':'#d4a017','Hydraulic Packer':'#f59e0b','Permanent Packer':'#475569','Mechanical Packer':'#16a34a','BB Shoe':'#f97316','Blind':'#1f2937'};
   d.obj.filter(o=>!o.off).forEach(o=>{if(om[o.t]&&!lg.some(x=>x.t===o.t))lg.push({c:om[o.t],t:o.t});});
-  LGD=lg;$('wdg-lg').innerHTML=lg.map(x=>'<div><i style="background:'+(x.id?'url('+crLithURL(x.id)+') ':'')+x.c+'"></i>'+E(x.t)+'</div>').join('');}
+  VOL.forEach(v=>{const t='Fluid \u00B7 '+v.t+(v.w?' ('+v.w.sg.toFixed(2)+' SG)':'');if(!lg.some(x=>x.t===t))lg.push({c:v.col,t});});
+  LGD=lg;{const b=$('wdg-lg');b.innerHTML='<button type="button" class="lgh"><span>Legends</span><span class="chev">\u25BE</span></button><div class="lgb">'+lg.map(x=>'<div class="lgr"><i style="background:'+(x.id?'url('+crLithURL(x.id)+') ':'')+x.c+'"></i><span>'+E(x.t)+'</span></div>').join('')+'</div>';b.style.display='block';}}
  const ia=md=>{let lo=0,hi=T.length-1;if(md<=T[0].md)return[T[0].inc,T[0].azi];if(md>=T[hi].md)return[T[hi].inc,T[hi].azi];while(hi-lo>1){const m=(lo+hi)>>1;if(T[m].md<=md)lo=m;else hi=m;}const a=T[lo],b=T[hi],f=(md-a.md)/((b.md-a.md)||1);let da=((b.azi-a.azi+540)%360)-180;return[a.inc+(b.inc-a.inc)*f,(a.azi+da*f+360)%360];};
- HOV={F,N,TD,rx:RF,pp,kb:wellKB(w),info:md=>{const kb=wellKB(w),tv=pp(md).tvd,hole=holeIn(md),S=[];
+ HOV={F,N,TD,fl:FLH,BR:F.map((f,i)=>hasPh?hr(i*TD/N)*1.18:RF*1.02),rx:RF,pp,kb:wellKB(w),info:md=>{const kb=wellKB(w),tv=pp(md).tvd,hole=holeIn(md),S=[];
   C.filter(c=>md>=c.a&&md<=c.b).forEach(c=>S.push({n:'Casing '+c.t+' in',g:c.g,w:c.w,od:c.od,id:c.od*c.k}));
   TB.filter(t=>md>=t.a&&md<=t.b).forEach(t=>S.push({n:t.t,g:t.g,w:t.w,od:t.od,id:t.od*t.k}));
   S.sort((x,y)=>y.od-x.od);const an=[];let outer=hole,on=hole!=null?'Open hole '+hole.toFixed(3)+' in':'';
@@ -9713,7 +9769,13 @@ function build(reset){
   const ii=ia(md);const at=q=>{let z=null;q.forEach(x=>{if(x.a<=md)z=x.v;});return z;};return{lit:at(d.lit),age:at(d.age),fm:at(d.fm),md,tv,ss:isNaN(kb)?null:tv-kb,inc:ii[0],azi:ii[1],S,an,cap:S.length?Math.PI/4*(S[S.length-1].id*.0254)**2*1000:null};}};
  camSync();req();
 }
-function wdgView(){setup();const n=cur();build(n!==lastW?1:0);lastW=n;}
+function applyMode(){
+ if(m2d&&camOn){camOn=0;camPlay=0;camPlayUI();$('wdg-cam').classList.remove('btna');$('wdg-camc').style.display='none';$('wdg-cv').style.background='';if(CL)CL.intensity=.22;}
+ $('wdg-2d').classList.toggle('btna',!!m2d);SHOT_NAMES.wdg=m2d?'Well_Diagram_2D':'Well_Diagram';
+ const ob=document.querySelector('#wdg-pal [data-val="orbit"]'),pb=document.querySelector('#wdg-pal [data-val="pan"]');if(ob)ob.style.display=m2d?'none':'';
+ if(m2d&&dmode==='orbit'&&pb){pdm='orbit';pb.click();}else if(!m2d&&pdm==='orbit'&&ob){pdm=null;ob.click();}
+}
+function wdgView(){setup();const n=cur(),ch=lastM!==m2d;applyMode();build(n!==lastW||ch?1:0);lastW=n;lastM=m2d;}
 const _cs=window.crSync;window.crSync=function(){const r=_cs.apply(this,arguments);try{wdgSync();}catch(e){}return r;};
 wdgUI();
 })();
