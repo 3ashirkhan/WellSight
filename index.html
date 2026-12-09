@@ -9174,6 +9174,14 @@ const AGES=['Holocene','Pleistocene','Pliocene','Miocene','Oligocene','Eocene','
 let D={};try{D=JSON.parse(localStorage.getItem('wdg1')||'{}')}catch(e){}
 const sv=()=>{try{localStorage.setItem('wdg1',JSON.stringify(D))}catch(e){}};
 const cur=()=>($('wdg-well')||{}).value||'';
+const phTD=g=>{const m=Math.max(0,...((g&&g.ph)||[]).map(p=>+p.b||0));return m>0?m:null;};   // Well TD = deepest phase depth
+const nz=x=>(x===''||x==null||!isFinite(+x))?null:+x;
+const pcBad=(r,wtd)=>{const pb=nz(r.pb),b=nz(r.b),f=nz(r.f),o={b:false,f:false,pb:false};
+ o.b=pb!=null&&b!=null&&b>pb+1e-6;                                   // casing To deeper than phase To
+ o.f=f!=null&&((b!=null&&f>=b-1e-6)||(pb!=null&&f>=pb-1e-6));        // float collar at / below casing To or phase To
+ o.pb=wtd!=null&&pb!=null&&pb>wtd+1e-6;                              // phase To deeper than Well TD (warning only)
+ return o;};
+const deepR=(r,TD)=>TD!=null&&Math.max(+r.a||0,+r.b||0)>TD+1e-6;
 const G=n=>{const g=D[n]||(D[n]={cas:[],lit:[],age:[],obj:[],txt:[]});g.fm=g.fm||[];g.vol=g.vol||[];g.ph=g.ph||[];g.lbl=g.lbl||{};return g;};
 const BITS=['36','26','24','22','20','17 1/2','16','14 3/4','12 1/4','10 5/8','9 7/8','8 1/2','8 3/8','7 7/8','6 3/4','6 1/2','6 1/8','6','5 7/8','4 3/4','3 7/8'],bitN=v=>{const m=String(v==null?'':v).replace(/\s*in(ch)?$/i,'').trim(),x=/^[\d\s\/]+$/.test(m)&&m?fr(m):parseFloat(m);return isFinite(x)?x:0;},bitF=v=>{const x=bitN(v);return x>0?(BITS.find(b=>Math.abs(fr(b)-x)<1e-6)||String(v)):(v==null?'':v);},phO=q=>['']. concat(q.v&&!BITS.includes(q.v)?[q.v]:[]).concat(BITS);
 const SCH={
@@ -9239,6 +9247,7 @@ function dlgL(){
   else if(t.hasAttribute('data-x')||t===ov)ov.style.display='none';
   else if(t.hasAttribute('data-ok')){
    const L={};A.forEach(x=>{const ct=x.t!==x.def,cm=Math.abs(x.md-x.md0)>1e-9;if(!x.on||ct||cm)L[x.key]={off:x.on?0:1,t:ct?x.t:'',md:cm?x.md:null};});d.lbl=L;
+   const TDl=phTD(d),nl=Fr.filter(r=>r.a!==''&&r.a!=null&&TDl!=null&&+String(r.a).replace(/,/g,'')>TDl+1e-6).length;if(nl){for(let i=Fr.length-1;i>=0;i--){const z=+String(Fr[i].a).replace(/,/g,'');if(Fr[i].a!==''&&Fr[i].a!=null&&TDl!=null&&z>TDl+1e-6)Fr.splice(i,1);}alert(nl+' invalid label'+(nl>1?'s':'')+' deeper than Well TD ('+TDl+' m) '+(nl>1?'were':'was')+' removed.');}
    d.txt=Fr.map(r=>({a:r.a===''||r.a==null||!isFinite(+String(r.a).replace(/,/g,''))?'':+String(r.a).replace(/,/g,''),v:r.v,off:r.on?0:1})).filter(r=>r.a!==''&&r.v).sort((x,y)=>x.a-y.a);
    sv();ov.style.display='none';wdgUI();if(curView==='wdg')wdgView();}};
 }
@@ -9250,13 +9259,16 @@ function dlg(key){
  SG.forEach(k=>{RW[k]=k==='pc'?MRG(G(n)):G(n)[k].map(r=>{const q=Object.assign({},r);if(k==='obj')q.t=OBN(q.t);if(k==='vol'&&q.sg==null){const w=VW(q.w);q.sg=w?+w.sg.toFixed(3):'';q.pg=w?+(w.sg*8.345).toFixed(2):'';delete q.w;}return q;});if(!RW[k].length)RW[k].push(Object.assign({},SCH[k].d));});
  let ov=$('wdg-ov');
  if(!ov){ov=document.createElement('div');ov.id='wdg-ov';document.body.appendChild(ov);}
- const tbl=sk=>{const S=SCH[sk],rows=RW[sk];
+ const TDV=phTD(G(n)),WTD=(()=>{const w=crW(n),T=w&&w.trajectory;return T&&T.length>1?T[T.length-1].md:null;})(),
+ badTip=(sk,r,k)=>{if(sk==='pc'){const o=pcBad(r,WTD);return k==='b'&&o.b?'Invalid – casing To is deeper than phase To; the casing is ignored on OK':k==='f'&&o.f?'Invalid – float collar must be shallower than casing To and phase To; it is cleared on OK':k==='pb'&&o.pb?'Deeper than Well TD ('+(+WTD.toFixed(2))+' m MD) – kept, but check it':'';}
+  return (k==='a'||k==='b')&&TDV!=null&&+r[k]>TDV+1e-6?'Invalid – deeper than Well TD ('+TDV+' m)':'';},
+ tbl=sk=>{const S=SCH[sk],rows=RW[sk];
   const OB=sk==='obj'||sk==='vol',allOn=rows.every(r=>!r.off);
   return(SG.length>1?'<div class="cr-dl" style="font-weight:600;margin:10px 0 4px">'+S.sub+'</div>':'')+'<table style="width:100%;border-collapse:collapse"><tr>'+(OB?'<th class="cr-dl" style="text-align:left"><label title="Show / hide all" style="cursor:pointer"><input type="checkbox" data-s="'+sk+'" data-all'+(allOn?' checked':'')+'> Show</label></th>':'')+S.h.map(h=>'<th class="cr-dl" style="text-align:left">'+HU(h)+'</th>').join('')+'<th></th></tr>'+
-  rows.map((r,i)=>'<tr>'+(OB?'<td style="padding:2px;text-align:center"><input type="checkbox" data-s="'+sk+'" data-tg="'+i+'"'+(r.off?'':' checked')+' title="Show / hide this row"></td>':'')+S.k.map((k,j)=>{let o=S.o[j];if(typeof o==='function')o=o(r);return '<td style="padding:2px">'+(Array.isArray(o)?'<select class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'">'+o.map(x=>'<option'+(x==r[k]?' selected':'')+'>'+E(x)+'</option>').join('')+'</select>':'<input class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'" value="'+E(r[k])+'"'+(o==='x'?'':' inputmode="decimal"')+'>')+'</td>';}).join('')+'<td><button class="btn" data-s="'+sk+'" data-del="'+i+'">✕</button></td></tr>').join('')+'</table><button class="btn" data-s="'+sk+'" data-add style="margin:6px 6px 0 0">+ Add row</button><button class="btn" data-s="'+sk+'" data-copy style="margin-top:6px">Copy as Excel text</button>';};
- const draw=()=>{ov.innerHTML='<div class="cr-dlg" style="width:'+SCH[SG[0]].w+'px;max-width:96vw"><div class="cr-dh">'+SCH[SG[0]].t+' – '+E(n)+'</div><div class="cr-db" style="max-height:70vh;overflow:auto">'+SG.map(tbl).join('')+'<div class="ut-hint" style="margin-top:8px;font-weight:600">* All depths to be in MDKB</div>'+'<div class="ut-hint" style="margin-top:6px">Copy cells in Excel (no header needed) and press Ctrl+V in any cell – rows and columns fill from that cell, extra rows are added automatically.</div></div><div class="cr-df"><button class="btn" data-x>Cancel</button><button class="btn btna" data-ok>OK</button></div></div>';};
+  rows.map((r,i)=>'<tr>'+(OB?'<td style="padding:2px;text-align:center"><input type="checkbox" data-s="'+sk+'" data-tg="'+i+'"'+(r.off?'':' checked')+' title="Show / hide this row"></td>':'')+S.k.map((k,j)=>{let o=S.o[j];if(typeof o==='function')o=o(r);return '<td style="padding:2px">'+(Array.isArray(o)?'<select class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'">'+o.map(x=>'<option'+(x==r[k]?' selected':'')+'>'+E(x)+'</option>').join('')+'</select>':'<input class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'" value="'+E(r[k])+'"'+(o==='x'?'':' inputmode="decimal"')+((bt)=>bt?' style="border-color:#dc2626;background:#fef2f2" title="'+bt+'"':'')(badTip(sk,r,k))+'>')+'</td>';}).join('')+'<td><button class="btn" data-s="'+sk+'" data-del="'+i+'">✕</button></td></tr>').join('')+'</table><button class="btn" data-s="'+sk+'" data-add style="margin:6px 6px 0 0">+ Add row</button><button class="btn" data-s="'+sk+'" data-copy style="margin-top:6px">Copy as Excel text</button>';};
+ const draw=()=>{ov.innerHTML='<div class="cr-dlg" style="width:'+SCH[SG[0]].w+'px;max-width:96vw"><div class="cr-dh">'+SCH[SG[0]].t+' – '+E(n)+'</div><div class="cr-db" style="max-height:70vh;overflow:auto">'+SG.map(tbl).join('')+'<div class="ut-hint" style="margin-top:8px;font-weight:600">* All depths to be in MDKB'+(SG[0]==='pc'?'':TDV!=null?' · entries deeper than Well TD ('+TDV+' m) are invalid and are removed on OK':'')+'</div>'+'<div class="ut-hint" style="margin-top:6px">Copy cells in Excel (no header needed) and press Ctrl+V in any cell – rows and columns fill from that cell, extra rows are added automatically.</div></div><div class="cr-df"><button class="btn" data-x>Cancel</button><button class="btn btna" data-ok>OK</button></div></div>';};
  ov.style.display='flex';draw();
- ov.oninput=ov.onchange=e=>{const t=e.target;if(t.hasAttribute('data-all')&&t.dataset.s){RW[t.dataset.s].forEach(r=>{r.off=t.checked?0:1;});draw();return;}if(t.dataset.tg!=null){RW[t.dataset.s][+t.dataset.tg].off=t.checked?0:1;draw();return;}if(!t.dataset.k)return;const sk=t.dataset.s,S=SCH[sk],q=RW[sk][+t.dataset.i];q[t.dataset.k]=t.value;if(sk==='vol'&&(t.dataset.k==='sg'||t.dataset.k==='pg')){const sgF=t.dataset.k==='sg',v=parseFloat(t.value),o2=sgF?'pg':'sg',nv=isFinite(v)&&t.value.trim()!==''?(sgF?(v*8.345).toFixed(2):(v/8.345).toFixed(3)):'';q[o2]=nv;const el=ov.querySelector('input[data-s="vol"][data-i="'+t.dataset.i+'"][data-k="'+o2+'"]');if(el)el.value=nv;}
+ ov.oninput=ov.onchange=e=>{const t=e.target;if(t.hasAttribute('data-all')&&t.dataset.s){RW[t.dataset.s].forEach(r=>{r.off=t.checked?0:1;});draw();return;}if(t.dataset.tg!=null){RW[t.dataset.s][+t.dataset.tg].off=t.checked?0:1;draw();return;}if(!t.dataset.k)return;const sk=t.dataset.s,S=SCH[sk],q=RW[sk][+t.dataset.i];q[t.dataset.k]=t.value;ov.querySelectorAll('input[data-s="'+sk+'"][data-i="'+t.dataset.i+'"]').forEach(el=>{const bt=badTip(sk,q,el.dataset.k);el.style.borderColor=bt?'#dc2626':'';el.style.background=bt?'#fef2f2':'';if(bt)el.title=bt;else el.removeAttribute('title');});if(sk==='vol'&&(t.dataset.k==='sg'||t.dataset.k==='pg')){const sgF=t.dataset.k==='sg',v=parseFloat(t.value),o2=sgF?'pg':'sg',nv=isFinite(v)&&t.value.trim()!==''?(sgF?(v*8.345).toFixed(2):(v/8.345).toFixed(3)):'';q[o2]=nv;const el=ov.querySelector('input[data-s="vol"][data-i="'+t.dataset.i+'"][data-k="'+o2+'"]');if(el)el.value=nv;}
   if(sk==='pc'&&t.dataset.k==='t'){q.w='';if(t.value===''){q.g='';q.a='';q.b='';q.f='';q.c='';}else if(!q.g)q.g='N80';draw();}else if(t.dataset.k==='t'&&S.k.includes('w')){q.w='';if(sk==='obj'&&!/^Tubing \d/.test(t.value))q.g='–';draw();}};
  ov.onpaste=e=>{const t=e.target;if(!t.dataset.k)return;const tx=e.clipboardData.getData('text').replace(/\r/g,'').replace(/\n+$/,'');if(t.tagName!=='SELECT'&&!/[\t\n]/.test(tx))return;e.preventDefault();
   const sk=t.dataset.s,S=SCH[sk],rows=RW[sk],j0=S.k.indexOf(t.dataset.k);let i0=+t.dataset.i;
@@ -9264,7 +9276,7 @@ function dlg(key){
    if(cs.some((c,q)=>S.n.includes(S.k[j0+q])&&c.trim()!==''&&!isFinite(+c.replace(/,/g,''))))return;
    while(rows.length<=i0)rows.push(Object.assign({},S.d));
    cs.forEach((c,q)=>{const k=S.k[j0+q];if(!k)return;let o=S.o[j0+q];const v=c.trim();if(typeof o==='function')o=o(rows[i0]);
-    if(Array.isArray(o)){const nm=s=>(isFinite(+s)&&String(s).trim()!==''?String(+s):String(s).toLowerCase()).replace(/["”]|\s*in(ch)?$/g,'').replace(/\s+/g,' ').trim(),m=o.find(x=>nm(x)===nm(v));if(m!=null)rows[i0][k]=m;}
+    if(Array.isArray(o)){const nm=s=>(isFinite(+s)&&String(s).trim()!==''?String(+s):String(s).toLowerCase()).replace(/["”]|\s*in(ch)?$/g,'').replace(/\s+/g,' ').trim(),m=o.find(x=>nm(x)===nm(v));if(m!=null)rows[i0][k]=m;else if(sk==='lit')rows[i0][k]='';}
     else rows[i0][k]=o==='x'?v:v.replace(/,/g,'');});i0++;});if(sk==='vol')rows.forEach(r=>{const a=parseFloat(r.sg),b=parseFloat(r.pg);if(isFinite(a)&&!isFinite(b))r.pg=(a*8.345).toFixed(2);else if(isFinite(b)&&!isFinite(a))r.sg=(b/8.345).toFixed(3);});draw();};
  ov.onclick=e=>{const t=e.target,sk=t.dataset.s;
   if(t.hasAttribute('data-copy')){const S=SCH[sk],x=S.h.join('\t')+'\n'+RW[sk].map(q=>S.k.map(k=>q[k]==null?'':q[k]).join('\t')).join('\n');try{navigator.clipboard.writeText(x);}catch(_){}return;}
@@ -9272,8 +9284,9 @@ function dlg(key){
   else if(t.dataset.del!=null){RW[sk].splice(+t.dataset.del,1);draw();}
   else if(t.hasAttribute('data-x')||t===ov)ov.style.display='none';
   else if(t.hasAttribute('data-ok')){
-   SG.forEach(k=>{const S=SCH[k];
+   let rmv=0;const rmvT=[];SG.forEach(k=>{const S=SCH[k];
     if(k==='pc'){const R=RW.pc.map(r=>{const q=Object.assign({},r);S.n.forEach(c=>{q[c]=(q[c]===''||q[c]==null||!isFinite(+q[c]))?'':+q[c];});if(!q.t){q.g='';q.w='';q.a='';q.b='';q.f='';q.c='';}return q;});
+     R.forEach(r=>{const o=pcBad(r,null);if(o.b){r.t='';r.g='';r.w='';r.a='';r.b='';r.f='';r.c='';rmv++;rmvT.push('casing To > phase To');}else if(o.f){r.f='';rmv++;rmvT.push('float collar');}});
      const okP=r=>r.pa!==''&&r.pb!==''&&r.pb>r.pa,okC=r=>r.t&&r.b!==''&&r.b>0;
      const pcR=R.filter(r=>okP(r)||okC(r)).sort((x,y)=>(x.pa===''?(x.a===''?1e9:+x.a):x.pa)-(y.pa===''?(y.a===''?1e9:+y.a):y.pa));
      const g=G(n);g.pc=pcR;
@@ -9281,22 +9294,26 @@ function dlg(key){
      g.cas=pcR.filter(okC).map(r=>({t:r.t,g:r.g,w:r.w,a:r.a===''?0:r.a,b:r.b,f:r.f,c:r.c}));return;}
     const out=RW[k].map(r=>{const q=Object.assign({},r);S.n.forEach(c=>{q[c]=(q[c]===''||q[c]==null||!isFinite(+q[c]))?'':+q[c];});return q;})
      .filter(r=>k==='cas'?r.b>0:k==='vol'?(r.a!==''&&r.b!==''&&r.b>r.a&&r.t):k==='ph'?(r.a!==''&&r.b!==''&&r.b>r.a):(k==='txt'||k==='age'||k==='fm')?(r.a!==''&&r.v):r.a!=='');
+    const TDk=phTD(G(n)),nb=k==='cas'?0:out.length;let kept=out;if(k!=='cas'&&k!=='ph'&&TDk!=null)kept=out.filter(r=>!deepR(r,TDk));if(kept.length<nb){rmv+=nb-kept.length;out.length=0;kept.forEach(r=>out.push(r));}
     if(k!=='cas'&&k!=='obj')out.sort((x,y)=>x.a-y.a);
     if(k==='ph')out.forEach((r,i)=>{if(!String(r.v||'').trim())r.v='Phase '+(i+1);});
     G(n)[k]=out;});
+   if(rmvT.length)alert('Invalid entries cleared – '+rmvT.join(', ')+'.');
+   else if(rmv)alert(rmv+' invalid entr'+(rmv>1?'ies':'y')+' deeper than Well TD ('+phTD(G(n))+' m) '+(rmv>1?'were':'was')+' removed.');
    sv();ov.style.display='none';wdgUI();if(curView==='wdg')wdgView();}};
 }
 function wdgUI(){
  const f=$('wdg-form');if(!f)return;const o=$('wdg-well'),old=o?o.value:'';
- f.innerHTML='<select id="wdg-well" class="ut-in" style="font-family:var(--font)" onchange="wdgUI()" title="Well to draw">'+(WD.length?WD.map(w=>'<option'+(w.name===old?' selected':'')+'>'+E(w.name)+'</option>').join(''):'<option value="">No wells loaded</option>')+'</select>';
+ f.innerHTML='<div style="display:flex;align-items:center;gap:10px"><select id="wdg-well" class="ut-in" style="font-family:var(--font);width:130px;flex:none" onchange="wdgUI()" title="Well to draw">'+(WD.length?WD.map(w=>'<option'+(w.name===old?' selected':'')+'>'+E(w.name)+'</option>').join(''):'<option value="">No wells loaded</option>')+'</select><label class="wdg-sw" title="Show / hide the whole Well Diagram in the 3D Interface"><input type="checkbox" id="wdg-vis"'+(window.WDG_VIS===0?'':' checked')+' onchange="wdgVis(this.checked)"><span class="wdg-sl"></span><span class="wdg-slt">Diagram</span></label></div>';
  const n=cur(),g=n?G(n):null,cn=k=>g?(k==='cas'?(g.pc?g.pc.length:MRG(g).length):g[k].length):0;
  [['cas','1 · Phase / Casing / Cementation'],['lit','2 · Interpreted lithology'],['age','3 · Geological age'],['fm','4 · Geological formation'],['obj','5 · Objects'],['vol','6 · Well Volume'],['txt','7 · Diagram labels']].forEach(a=>{
   f.innerHTML+='<button class="btn" type="button" style="text-align:left" onclick="wdgDlg(\''+a[0]+'\')">'+a[1]+(cn(a[0])?' <span class="ut-u">('+cn(a[0])+')</span>':'')+'</button>';});
  f.innerHTML+='<div style="display:flex;gap:6px;align-items:stretch"><button class="btn btna" type="button" style="flex:1 1 0;display:flex;align-items:center;justify-content:center;padding:5px 8px" onclick="wdgPdf()" aria-label="Download pdf" title="Download pdf"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg></button><button class="btn" type="button" style="flex:1 1 0;display:flex;align-items:center;justify-content:center;padding:5px 8px" onclick="wdgImpBtn()" aria-label="Import Project" title="Import Project"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 3v12M8 11l4 4 4-4"/></svg></button><button class="btn" type="button" style="flex:1 1 0;display:flex;align-items:center;justify-content:center;padding:5px 8px" onclick="wdgExport()" aria-label="Export Project" title="Export Project"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 15V3M8 7l4-4 4 4"/></svg></button></div><input id="wdg-impf" type="file" accept=".wdgproj,.json,.gz,application/json" style="display:none" onchange="wdgImpPick(this.files)"><div class="ut-hint">View in 3D Interface Window</div>';
 }
+function wdgVis(on){window.WDG_VIS=on?1:0;const v=$('vwdg');if(v)v.classList.toggle('wdg-off',!on);if(on&&curView==='wdg'&&window.wdgView)wdgView();}
 function wdgSync(){const o=$('wdg-well');if(o)wdgUI();}
 function wdgGen(){if(!cur()){alert('Load or create a well first.');return;}switchView('wdg',$('vb-wdg'));}
-Object.assign(window,{wdgUI,wdgDlg:dlg,wdgGen,wdgView});
+Object.assign(window,{wdgUI,wdgVis,wdgDlg:dlg,wdgGen,wdgView});
 let PDFH=0,PDYO=0;
 // ── Well Diagram: PDF download · project file export / import ──────────────────────────────────────────────
 // PDF = same method as the Well Correlation PDF: the WHOLE diagram (full depth, not just what is on screen) with its depth / age / formation /
@@ -9390,13 +9407,14 @@ async function wdgImpPick(files){
  }catch(e){wdgNote('The diagram could not be imported: '+((e&&e.message)||e));}
  finally{WDGPJ.busy=0;}
 }
-async function wdgPdf(){
+async function wdgPdf(fmt){
+ const PNG=fmt==='png',KIND=PNG?'image':'PDF';
  if(WDGPJ.busy)return;
  const n=cur();if(!n){wdgNote('Load or create a well first.');return;}
- const dd=G(n);if(!dd.cas.length&&!dd.ph.length){wdgNote('Enter the Phase / Casing / Cementation details first (Well Diagram → 1), then download the PDF.');return;}
+ const dd=G(n);if(!dd.cas.length&&!dd.ph.length){wdgNote('Enter the Phase / Casing / Cementation details first (Well Diagram → 1), then download the '+(PNG?'image':'PDF')+'.');return;}
  WDGPJ.busy=1;const keep=Object.assign({},S2);let fin=null,pr0=null,cW=0,cH=0,kd=null;
  try{
-  wdgNote('Building the PDF…');
+  wdgNote(PNG?'Building the image…':'Building the PDF…');
   if(camOn)camToggle(0);
   if(curView!=='wdg')switchView('wdg',$('vb-wdg'));else wdgView();
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -9409,8 +9427,8 @@ async function wdgPdf(){
   if(m2d){   // whole well: current scale (limited so the whole departure fits and the page stays a sane size), TVD 0 just below the strip header
    const PS=HOV.PS;let s0=1e30,s1=-1e30,t0=1e30,t1=-1e30;PS.forEach(p=>{s0=Math.min(s0,p[0]);s1=Math.max(s1,p[0]);t0=Math.min(t0,p[1]);t1=Math.max(t1,p[1]);});
    const kp=Math.max(1e-4,Math.min(S2.k,(W-560)/Math.max(1,s1-s0),8000/Math.max(1,t1-t0)));
-   Hout=Math.ceil(76+(t1-t0)*kp+74);PDFH=Hout;
-   Object.assign(S2,{k:kp,sm:(s0+s1)/2,x:0,c:t0+(Hout/2-76)/kp,hm:null,ext:null});
+   Hout=Math.ceil(62+(t1-t0)*kp+74);PDFH=Hout;
+   Object.assign(S2,{k:kp,sm:(s0+s1)/2,x:0,c:t0+(Hout/2-62)/kp,hm:null,ext:null});
    const dc=document.createElement('canvas');dc.width=dc.height=8;DRAW2D(dc.getContext('2d'),W,Hout);   // pass 1: horizontal extent of the drawing (well + labels)
    const ex=S2.ext||[0,W];x0c=Math.max(0,Math.floor(ex[0]-24));Wd=Math.max(260,Math.min(W,Math.ceil(ex[1]+24))-x0c);
   }
@@ -9423,7 +9441,7 @@ async function wdgPdf(){
     return{xa,xb,ya,yb};};
    let e=ext3();
    for(let it=0;it<3&&e.yb-e.ya>8000;it++){st.d*=(e.yb-e.ya)/8000*1.02;place(1);e=ext3();}   // keep the page a sane size, like 2D
-   const oy=e.ya-76,X0=e.xa-460,Wv=Math.ceil(e.xb-e.xa+920);Hout=Math.ceil(e.yb-e.ya+76+74);PDYO=oy;
+   const oy=e.ya-62,X0=e.xa-460,Wv=Math.ceil(e.xb-e.xa+920);Hout=Math.ceil(e.yb-e.ya+62+74);PDYO=oy;
    let lxa=e.xa-X0,lxb=e.xb-X0;
    if($('wdg-lbs').checked){lbd.style.display='';svg.style.display='';lbLayout(Wv,Hout,p=>{const s=pjS(p);return{x:s.x-X0,y:s.y-oy};});
     LB.forEach(l=>{if(!l.el)return;lxa=Math.min(lxa,l.el.offsetLeft);lxb=Math.max(lxb,l.el.offsetLeft+l.el.offsetWidth);});}
@@ -9439,7 +9457,7 @@ async function wdgPdf(){
   if(m2d){
    g.save();g.translate(sw,0);g.beginPath();g.rect(0,0,Wd,Hout);g.clip();g.translate(-x0c,0);DRAW2D(g,W,Hout);g.restore();
   }else{
-   const T=Math.max(256,Math.floor(4096/r/4)*4);pr0=R.getPixelRatio();R.setPixelRatio(r);BU.uTh.value=5*2*st.d*Math.tan(CM.fov*Math.PI/360)/H;
+   const T=Math.max(256,Math.floor(4096/r/4)*4);pr0=R.getPixelRatio();R.setPixelRatio(r);BU.uTh.value=5*2*st.d*Math.tan(CM.fov*Math.PI/360)/H;BU.uThF.value=5*2*(DEF?DEF.d:st.d)*Math.tan(35*Math.PI/360)/H;BU.uThF.value=5*2*(DEF?DEF.d:st.d)*Math.tan(35*Math.PI/360)/H;
    for(let ty=0;ty<Hout;ty+=T)for(let tx=0;tx<Wd;tx+=T){const tw=Math.min(T,Wd-tx),th=Math.min(T,Hout-ty);R.setSize(tw,th,false);CM.setViewOffset(W,H,P3.X0+x0c+tx,P3.oy+ty,tw,th);CM.updateProjectionMatrix();R.render(SC,CM);g.drawImage(R.domElement,sw+tx,ty,tw,th);}   // the scene is rendered in tiles so a tall page never exceeds the GPU limit
    CM.clearViewOffset();CM.updateProjectionMatrix();st.d=kd;place(1);kd=null;
    if($('wdg-lbs').checked)LB.forEach(l=>{if(!l.el)return;if(!l.td){g.strokeStyle='#c94c4c';g.lineWidth=1;g.beginPath();g.moveTo(sw+(+l.ln.getAttribute('x1'))-x0c,+l.ln.getAttribute('y1'));g.lineTo(sw+l.px-x0c,l.py);g.stroke();
@@ -9452,6 +9470,10 @@ async function wdgPdf(){
    g.font='600 10.5px '+FN;g.fillStyle='#6b7280';g.fillText('LEGEND \u2013 '+n,X,y+8);y+=22;
    LG.forEach(q=>{const cy=y+10;lgDraw(g,q,X+3,cy-5);
     g.font='500 11px '+FN;g.fillStyle='#111827';g.textAlign='left';g.textBaseline='middle';let t=q.t;while(t.length>4&&g.measureText(t).width>PW-2*PAD-36)t=t.slice(0,-2);g.fillText(t===q.t?t:t+'\u2026',X+34,cy);y+=20;});}
+  if(PNG){   // same page as the PDF, saved as a PNG picture
+   const blob=await new Promise(res=>fin.toBlob(res,'image/png'));if(!blob)throw new Error('the picture could not be encoded');
+   const title='Well Diagram - '+n+(m2d?' (2D)':' (3D)'),fn=(wdgSafe(title)||'Well_Diagram')+'_'+wdgStamp()+'.png';wdgSave(blob,fn);
+   wdgNote('Image saved: '+fn+' ('+wdgFmtSize(blob.size)+', '+fin.width+' \u00D7 '+fin.height+' px)');return;}
   // encode (lossless Flate where available, else one JPEG) and write the PDF page
   let img,filter;
   if(typeof CompressionStream!=='undefined'&&typeof ReadableStream!=='undefined'){img=await crpdfFlate(fin);filter='FlateDecode';}
@@ -9459,7 +9481,7 @@ async function wdgPdf(){
   const u=Math.min(.75,14400/Math.max(FW,FH)),title='Well Diagram - '+n+(m2d?' (2D)':' (3D)'),blob=crpdfFile(img,filter,fin.width,fin.height,FW*u,FH*u,title,'WellSight Well Diagram');
   const fn=(wdgSafe(title)||'Well_Diagram')+'_'+wdgStamp()+'.pdf';wdgSave(blob,fn);
   wdgNote('PDF saved: '+fn+' ('+wdgFmtSize(blob.size)+', ~'+Math.round(r*72/u)+' ppi, '+M+' px margin)'+(u<.75?' – scaled down to fit the PDF page limit':''));
- }catch(e){wdgNote('The PDF could not be created: '+((e&&e.message)||e));}
+ }catch(e){wdgNote('The '+KIND+' could not be created: '+((e&&e.message)||e));}
  finally{
   if(fin){fin.width=fin.height=0;}
   if(pr0!=null&&R){R.setPixelRatio(pr0);R.setSize(cW,cH,false);}
@@ -9508,6 +9530,16 @@ css.textContent=`#wdg-hud{position:absolute;left:10px;top:10px;z-index:4;display
 #wdg-pal [data-title]:hover:before,#wdg-pal [data-title]:hover:after{display:block;opacity:1}
 #wdg-pal [data-title]:before{content:"";position:absolute;background:rgba(0,0,0,0);border:6px solid rgba(0,0,0,0);z-index:1002;margin-top:-12px;border-bottom-color:#69738a;margin-right:-6px}
 #wdg-pal [data-title]:after{content:attr(data-title);background:#69738a;color:#fff;padding:8px 10px;font-size:12px;line-height:12px;white-space:nowrap;margin-right:-18px;border-radius:2px}`;
+css.textContent+=`
+.wdg-sw{display:flex;align-items:center;gap:6px;cursor:pointer;font:11px var(--font);white-space:nowrap}
+.wdg-sw input{position:absolute;opacity:0;width:0;height:0}
+.wdg-sl{position:relative;width:32px;height:18px;border-radius:9px;background:#b6bfce;transition:background .15s;flex:none}
+.wdg-sl:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.wdg-sw input:checked+.wdg-sl{background:var(--acc,#0055bb)}
+.wdg-sw input:checked+.wdg-sl:after{left:16px}
+.wdg-sw input:focus-visible+.wdg-sl{box-shadow:0 0 0 3px rgba(0,85,187,.25)}
+#vwdg.wdg-off>*{display:none!important}
+#vwdg.wdg-off:after{content:"Well Diagram hidden \\2013 switch Diagram on in 8 \\00B7 Well Diagram to show it";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#6b7488;font:12px var(--font)}`;
 document.head.appendChild(css);
 const det=document.createElement('details');det.className='ut-det';det.id='wdg-det';det.setAttribute('ontoggle','if(this.open)wdgUI()');
 det.innerHTML='<summary class="shdr">8 &middot; Well Diagram</summary><div class="ut-sec" id="wdg-form"></div>';$('cr-det').after(det);
@@ -9522,7 +9554,7 @@ $('pa').appendChild(vw);
 {const cv=$('wdg-cv'),vg=document.createElement('div');vg.id='wdg-vig';vg.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2';cv.appendChild(vg);['v','h'].forEach(a=>{const d=document.createElement('div');d.id='wdg-sb'+a;d.className='wsb off';d.innerHTML='<i></i>';cv.appendChild(d);});}
 
 // ── 3D ──
-const BU={uTh:{value:0}};
+const BU={uTh:{value:0},uThF:{value:0}};   // uTh: 5 screen px in world units (follows the zoom); uThF: the same at the default zoom (stays fixed in the world, so it scales with the zoom)
 const CAM0=-250;let camOn=0,camMD=0,camYaw=0,camPitch=0,camPlay=0,camT=0,CL;
 let HOV=null,NM='',R,SC,CM,grp,svg,lbd,init=0,LB=[],st={d:10,tg:new V3(),dir:new V3(0,0,1),up:new V3(0,1,0)},DEF=null,SR=0,raf=0,fitD=0,lastW='',dmode='orbit',LGD=[],m2d=0,lastM=0,pdm=null;
 let DRAW2D=null,C2=null,S2={c:0,k:1,k0:1,x:0,sm:0,fit:1,hm:null,hw:100};
@@ -9543,6 +9575,12 @@ function fitCam(){
 function fit2(){if(!HOV)return;const c=$('wdg-cv'),H=c.clientHeight||600,W=c.clientWidth||900,PS=HOV.PS;let s0=1e30,s1=-1e30,t0=1e30,t1=-1e30;PS.forEach(p=>{s0=Math.min(s0,p[0]);s1=Math.max(s1,p[0]);t0=Math.min(t0,p[1]);t1=Math.max(t1,p[1]);});
  const ky=(H-100)/Math.max(1,t1-t0),kx=(W-560)/Math.max(1,s1-s0);S2.k=S2.k0=Math.max(1e-4,Math.min(ky,kx));S2.sm=(s0+s1)/2;S2.x=0;S2.c=t0+(H/2-76)/S2.k;}   // TVD 0 sits just below the 62 px header of the depth strip
 function zoom2(f,yc,xc){if(!HOV)return;const c=$('wdg-cv'),H=c.clientHeight||600,W=c.clientWidth||900;if(yc==null)yc=H/2;if(xc==null)xc=W/2;const tv=S2.c+(yc-H/2)/S2.k,sw=S2.sm+(xc-W/2-S2.x)/S2.k;S2.k=Math.max(S2.k0*.5,Math.min(60,S2.k*f));S2.c=tv-(yc-H/2)/S2.k;S2.x=xc-W/2-(sw-S2.sm)*S2.k;req();}
+function zbox(x0,y0,x1,y1){const c=$('wdg-cv'),W=c.clientWidth||900,H=c.clientHeight||600,bw=Math.abs(x1-x0),bh=Math.abs(y1-y0);if(bw<8||bh<8)return;const cx=(x0+x1)/2,cy=(y0+y1)/2,f=Math.min(W/bw,H/bh);
+ if(m2d){const tv=S2.c+(cy-H/2)/S2.k,sw=S2.sm+(cx-W/2-S2.x)/S2.k;S2.k=Math.max(S2.k0*.5,Math.min(60,S2.k*f));S2.c=tv;S2.x=-(sw-S2.sm)*S2.k;}
+ else{const pp=2*st.d*Math.tan(CM.fov*Math.PI/360)/H;st.tg.addScaledVector(new V3().setFromMatrixColumn(CM.matrix,0),(cx-W/2)*pp).addScaledVector(new V3().setFromMatrixColumn(CM.matrix,1),(H/2-cy)*pp);st.d=Math.max(st.d/f,(SR||st.d)*.02);}
+ req();}
+function zboxShow(d){let e=$('wdg-zb');if(!e){e=document.createElement('div');e.id='wdg-zb';e.style.cssText='position:absolute;z-index:6;pointer-events:none;border:1px dashed #2563eb;background:rgba(37,99,235,.12);display:none';$('wdg-cv').appendChild(e);}
+ if(!d){e.style.display='none';return;}e.style.display='block';e.style.left=Math.min(d.zx,d.zx1)+'px';e.style.top=Math.min(d.zy,d.zy1)+'px';e.style.width=Math.abs(d.zx1-d.zx)+'px';e.style.height=Math.abs(d.zy1-d.zy)+'px';}
 function resetCam(){if(m2d){fit2();req();return;}if(camOn){camYaw=camPitch=0;req();return;}if(!DEF)return;st.tg.copy(DEF.tg);st.d=DEF.d;st.dir.copy(DEF.dir);st.up.copy(DEF.up);req();}
 function rotCam(dx,dy){const k=.006;let r=new V3().setFromMatrixColumn(CM.matrixWorld,0),u=new V3().setFromMatrixColumn(CM.matrixWorld,1);
  st.dir.applyAxisAngle(u,-dx*k);st.up.applyAxisAngle(u,-dx*k);r.applyAxisAngle(u,-dx*k);st.dir.applyAxisAngle(r,-dy*k);st.up.applyAxisAngle(r,-dy*k);
@@ -9553,13 +9591,13 @@ function setup(){
  SC=new THREE.Scene();CM=new THREE.PerspectiveCamera(35,1,.1,1e6);SC.add(CM);SC.add(new THREE.HemisphereLight(0xffffff,0xaab3c2,.62));CM.add(CL=new THREE.PointLight(0xffffff,.22,0,0));{const dl=new THREE.DirectionalLight(0xffffff,.42);dl.position.set(-1,1.2,1.5);dl.target.position.set(0,0,-10);CM.add(dl);CM.add(dl.target);}
  grp=new THREE.Group();SC.add(grp);svg=$('wdg-svg');lbd=$('wdg-lb');
  let dr=null;const c=R.domElement;
- c.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,m:camOn?'look':(e.button||e.shiftKey||(m2d&&dmode==='orbit'))?'pan':dmode};c.setPointerCapture(e.pointerId);};
- c.onpointerup=()=>dr=null;c.oncontextmenu=e=>e.preventDefault();c.ondblclick=()=>resetCam();
+ c.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,m:camOn?'look':(e.button||e.shiftKey||(m2d&&dmode==='orbit'))?'pan':dmode};c.setPointerCapture(e.pointerId);if(dr.m==='zoom'){const r=c.getBoundingClientRect();dr.zx=dr.zx1=e.clientX-r.left;dr.zy=dr.zy1=e.clientY-r.top;}};
+ c.onpointerup=c.onpointercancel=()=>{if(dr&&dr.m==='zoom'){zboxShow(null);zbox(dr.zx,dr.zy,dr.zx1,dr.zy1);}dr=null;};c.oncontextmenu=e=>e.preventDefault();c.ondblclick=()=>resetCam();
  c.onpointerleave=()=>{$('wdg-tip').style.display='none';if(m2d&&S2.hm!=null){S2.hm=null;req();}if(HL){HL.material.emissive.setHex(0);HL=null;req();}};
  c.onpointermove=e=>{if(!dr){hover(e);return;}const dx=e.clientX-dr.x,dy=e.clientY-dr.y;dr.x=e.clientX;dr.y=e.clientY;
   if(dr.m==='look'){camYaw-=dx*.005;camPitch=Math.max(-1.3,Math.min(1.3,camPitch-dy*.005));}
   else if(dr.m==='pan'){if(m2d){S2.c-=dy/S2.k;S2.x+=dx;}else{const k=st.d*.0016*Math.tan(CM.fov*Math.PI/360)/.3153;st.tg.addScaledVector(new V3().setFromMatrixColumn(CM.matrix,0),-dx*k).addScaledVector(new V3().setFromMatrixColumn(CM.matrix,1),dy*k);}}
-  else if(dr.m==='zoom'){if(m2d)zoom2(Math.exp(-dy*.006));else st.d*=Math.exp(dy*.006);}
+  else if(dr.m==='zoom'){const r=c.getBoundingClientRect();dr.zx1=e.clientX-r.left;dr.zy1=e.clientY-r.top;zboxShow(dr);return;}
   else rotCam(dx,dy);req();};
  c.onwheel=e=>{e.preventDefault();if(m2d){zoom2(Math.exp(-e.deltaY*.0015),e.clientY-c.getBoundingClientRect().top,e.clientX-c.getBoundingClientRect().left);return;}if(camOn&&HOV){camPlay=0;camPlayUI();setCamMD(camMD+e.deltaY*HOV.TD*.0001);return;}st.d*=Math.exp(e.deltaY*.001);req();};
  $('wdg-cut').onchange=$('wdg-ex').onchange=$('wdg-lit').onchange=()=>build(0);$('wdg-lbs').onchange=req;$('wdg-cr').onchange=()=>{const v=parseFloat(String($('wdg-cr').value).replace(/,/g,''));if(HOV&&isFinite(v)){camPlay=0;camPlayUI();setCamMD(v);}else camSync();};
@@ -9632,7 +9670,7 @@ let refM='tvd';const TRK={d:1,a:1,f:1,l:1};SHOT_NAMES.wdg='Well_Diagram';
 // control palette: identical to the 3D View's (Plotly mode bar): same icons, order, colours, tooltips, drag modes
 const PB=[['Zoom in','zoom_plus',null,()=>{if(m2d){zoom2(1.25);return;}st.d*=.8;req();}],['Zoom out','zoom_minus',null,()=>{if(m2d){zoom2(.8);return;}st.d*=1.25;req();}],['Reset camera to default','home',null,resetCam],
  ['Pan','pan','pan',null],['Auto Scale','autoscale',null,()=>{if(m2d)fit2();else fitCam();req();}],['Zoom','zoombox','zoom',null],
- ['Screenshot \u2013 save this view with its index (legend)','camera',null,()=>shot()],['Orbital rotation','3d_rotate','orbit',null]];
+ ['snapshot (.png)','camera',null,()=>wdgPdf('png')],['Orbital rotation','3d_rotate','orbit',null]];
 function palIcon(t){const NS='http://www.w3.org/2000/svg',h=(t.height!=null&&isFinite(+t.height))?+t.height:t.ascent-t.descent,e=document.createElementNS(NS,'svg');
  e.setAttribute('viewBox',[0,0,t.width,h].join(' '));e.setAttribute('class','icon');const p=document.createElementNS(NS,'path');p.setAttribute('d',t.path);
  if(t.transform)p.setAttribute('transform',t.transform);else if(t.ascent!==undefined)p.setAttribute('transform','matrix(1 0 0 -1 0 '+t.ascent+')');e.appendChild(p);e.setAttribute('height','1em');e.setAttribute('width','1em');return e;}
@@ -9643,7 +9681,7 @@ function palInit(){
   if(b[2])a.setAttribute('data-val',b[2]);a.appendChild(palIcon(I[b[1]]));
   a.addEventListener('click',()=>{if(b[2]){dmode=b[2];pm();}else b[3]();});grpd.appendChild(a);});
  bar.appendChild(grpd);P.innerHTML='';P.appendChild(bar);
- function pm(){grpd.querySelectorAll('[data-val]').forEach(a=>a.classList.toggle('active',a.getAttribute('data-val')===dmode));R.domElement.style.cursor=dmode==='pan'?'move':dmode==='zoom'?'ns-resize':'default';}pm();
+ function pm(){grpd.querySelectorAll('[data-val]').forEach(a=>a.classList.toggle('active',a.getAttribute('data-val')===dmode));R.domElement.style.cursor=dmode==='pan'?'move':dmode==='zoom'?'crosshair':'default';}pm();
 }
 // depth -> screen y of the well axis (follows the projected trajectory)
 function dyOf(md){
@@ -9677,7 +9715,7 @@ function stripDraw(g,W,H,full){
  g.textAlign='right';g.textBaseline='middle';
  for(let m=Math.ceil(vlo/20)*20;m<=vhi;m+=20){const y=yy(Math.max(0,Math.min(TD,mdOf(m)))),M=m%500===0,h=m%100===0;if(y<HH-12||y>H+12)continue;if(!M&&!h&&px100/5<4)continue;g.strokeStyle='#222';g.lineWidth=M?1.4:.8;
   g.beginPath();g.moveTo(58,y);g.lineTo(58-(M?16:h?11:5),y);g.stroke();
-  if(m%lab===0&&(M||h)){g.fillStyle='#111';g.font=(M?'bold 11px ':'10px ')+FONT;g.fillText(String(m),58-(M?19:14),y);}}}
+  if(m%lab===0&&(M||h)){g.fillStyle='#111';g.font=(M?'bold 11px ':'10px ')+FONT;const nt=y<HH+7;if(nt)g.textBaseline='top';g.fillText(String(m),58-(M?19:14),nt?y+2:y);if(nt)g.textBaseline='middle';}}}
  g.restore();
  if(camOn){const y=yy(camMD);g.fillStyle=g.strokeStyle='#e11d1d';g.lineWidth=2;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();g.beginPath();g.moveTo(0,y-6);g.lineTo(9,y);g.lineTo(0,y+6);g.fill();}
  // headers: one consistent style – bold 11px, centred in each column, vertical text for the two narrow columns
@@ -9818,7 +9856,7 @@ function paint(){
   C2.style.cssText='position:absolute;left:0;top:0;pointer-events:none;display:block';R.domElement.style.opacity='0';
   const g2=C2.getContext('2d');g2.setTransform(r,0,0,r,0,0);DRAW2D(g2,W,H);stripPaint();camHud();svg.style.display=lbd.style.display='none';sbUpd();return;}
  if(C2)C2.style.display='none';R.domElement.style.opacity='1';
- R.setSize(W,H,false);place();BU.uTh.value=5*2*(camOn&&HOV?HOV.rx/1.22:st.d)*Math.tan(CM.fov*Math.PI/360)/H;   // 5 screen pixels in world units
+ R.setSize(W,H,false);place();BU.uTh.value=5*2*(camOn&&HOV?HOV.rx/1.22:st.d)*Math.tan(CM.fov*Math.PI/360)/H;BU.uThF.value=5*2*(DEF?DEF.d:st.d)*Math.tan(35*Math.PI/360)/H;   // 5 screen pixels in world units
  R.render(SC,CM);stripPaint();camHud();
  const on=$('wdg-lbs').checked&&!camOn;svg.style.display=lbd.style.display=on?'':'none';if(!on||!HOV){sbUpd();return;}
  const pj=p=>{const q=p.clone().project(CM);return{x:(q.x+1)/2*W,y:(1-q.y)/2*H};};
@@ -9889,7 +9927,7 @@ function build(reset){
   if(!full)[0,na].forEach(j=>{const sg=j?1:-1;grid(ns,2,(i,u)=>{const r=u?ro*wv(i,ph(j),1):ri*wv(i,ph(j),0),t=fs[i].e2.clone().multiplyScalar(ct[j]).addScaledVector(fs[i].e1,-sn[j]).multiplyScalar(sg);return[fs[i].P.clone().addScaledVector(rad(i,j),r),t,r/tl,ms[i]/tl,u,rad(i,j)];});});
   const g=new THREE.BufferGeometry(),tp=(o.op||1)<1;g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(NR,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);if(o.band){g.setAttribute('rdir',new THREE.Float32BufferAttribute(RD,3));g.setAttribute('bw',new THREE.Float32BufferAttribute(BW,1));}if(o.wi||o.wo)g.computeVertexNormals();
   const mm=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:o.tex?0xffffff:o.col,map:o.tex||null,specular:o.sp==null?0x1a1a1a:o.sp,shininess:o.sh||14,transparent:tp,opacity:o.op||1,side:tp?THREE.DoubleSide:THREE.FrontSide,depthWrite:!tp,polygonOffset:true,polygonOffsetFactor:o.red?-3:1,polygonOffsetUnits:o.red?-3:1}));mm.userData.nm=NM;
-  if(o.band){const mt=mm.material;mt.customProgramCacheKey=()=>'wsband';mt.onBeforeCompile=sh=>{sh.uniforms.uTh=BU.uTh;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rdir;attribute float bw;uniform float uTh;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=rdir*(bw*uTh);');};mm.frustumCulled=false;}
+  if(o.band){const mt=mm.material;const UN=o.bandF?'uThF':'uTh';mt.customProgramCacheKey=()=>'wsband'+(o.bandF?'F':'');mt.onBeforeCompile=sh=>{sh.uniforms[UN]=BU[UN];sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 rdir;attribute float bw;uniform float '+UN+';').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=rdir*(bw*'+UN+');');};mm.frustumCulled=false;}
   if(o.ln){const LV=[],seg=q=>{for(let k=0;k<q.length-1;k++)LV.push(q[k].x,q[k].y,q[k].z,q[k+1].x,q[k+1].y,q[k+1].z);},rs=o.band?[ri]:ri>0?[ri,ro]:[ro],lp=full?[Math.PI/2,1.5*Math.PI]:[p0,p1];
    rs.forEach(rr=>lp.forEach(p=>{const q=[];for(let i=0;i<ns;i++)q.push(pt(i,rr*wv(i,p,rr===ro),p));seg(q);}));
    if(o.ln>1)[0,ns-1].forEach(i=>{rs.forEach(rr=>{const q=[];for(let j=0;j<=na;j++)q.push(pt(i,rr*wv(i,ph(j),rr===ro),ph(j)));seg(q);});if(!full)lp.forEach(p=>seg([pt(i,ri*wv(i,p,0),p),pt(i,ro*wv(i,p,1),p)]));});
@@ -9933,7 +9971,7 @@ function build(reset){
     NM='Cement';sec(x,y,rb,hr(m),{col:CEM,tex:cemTex(),tile:TLE*.6,sh:6,sp:0x080808,ln:1,lo:.55,wi:wn,wo:hasPh?wvf:null});continue;}
    const out=Math.min(...C.filter(j=>j.od>c.od&&m>=j.a&&m<=j.b).map(j=>rd(j.od)/2*.91).concat([hr(m)]));
    const oh=out>=hr(m)-1e-9,cem=(c.c!=null&&m>=c.c)||SQ.some(q=>m>=q[0]&&m<=q[1])||(oh&&C.some(j=>j!==c&&j.c!=null&&j.b<=m+1e-6&&m>=j.c&&m<=j.cb+1e-6)),wo=hasPh&&oh?wvf:null;NM=cem?'Cement':'Mud (uncemented annulus)';sec(x,y,ro,out,Object.assign(cem?{col:CEM,tex:cemTex(),tile:TLE*.6,sh:6,sp:0x080808,ln:1,lo:.55}:{col:MUD,sh:30,sp:0x445566,ln:1,lo:.5},{wo}));}
-  NM='Casing '+c.t+' in';sec(c.a,c.b,ri,ro,STEEL);sec(c.b-SL,c.b,ri*.84,ro*1.04,{col:RED,red:1,sh:60,ln:2,lo:.8});if(c.f!=null&&c.f>c.a&&c.f<c.b)sec(c.f-SL,c.f,ri*.84,ro*1.04,{col:RED,red:1,sh:60,ln:2,lo:.8});   // float collar: drawn like a casing shoe
+  NM='Casing '+c.t+' in';sec(c.a,c.b,ri,ro,STEEL);sec(c.b-SL*.5,c.b,ri*.84,ro*1.04,{col:RED,red:1,sh:60,ln:2,lo:.8});if(c.f!=null&&c.f>c.a&&c.f<c.b)sec(c.f-SL*.3,c.f,ri*.84,ro*1.04,{col:RED,red:1,sh:60,ln:2,lo:.8});   // float collar: drawn like a casing shoe
   if(c.a>0)sec(c.a,c.a+SL*1.5,ri*.86,ro*1.08,{col:RED,red:1,sh:60,ln:2,lo:.8});
  });
  // objects: every object is cut at casing / phase boundaries and sized to the bore (casing ID) or to the erratic hole wall at that depth
@@ -9961,7 +9999,7 @@ function build(reset){
  d.obj.filter(o=>!o.off).forEach(o=>{NM=o.t;
   const a=+o.a||0,b=o.b===''||o.b==null?null:+o.b;
   if(/^Tubing \d/.test(o.t)){const ts=o.t.slice(7),od=fr(ts),kt=idr(ts,o.w,1);pieces(a,b==null?TD:b,(x,y,m)=>{const ro=Math.min(rd(od)/2,ci(m)*(hasPh&&isOpen(m)?.82:.94));sec(x,y,ro*kt,ro,TUBE);});}
-  else if(o.t==='Pay Zone'&&b!=null){if(hasPh)pieces(a,b,(x,y,m)=>{const r=hr(m);sec(x,y,r*1.012,r*1.02,{col:'#10b981',op:.55,sh:20,band:1,bi:1.03,bo:4.17,wi:wvf,wo:wvf});});else sec(a,b,RF,RF*1.1,{col:'#10b981',op:.55,sh:20});}
+  else if(o.t==='Pay Zone'&&b!=null){if(hasPh)pieces(a,b,(x,y,m)=>{const r=hr(m);sec(x,y,r,r*2,{col:'#10b981',op:.55,sh:20,wi:wvf});});else sec(a,b,RF,RF*2,{col:'#10b981',op:.55,sh:20});}
   else if(o.t==='Cement Plug'&&b!=null)fitSec(a,b,0,.995,{col:CEM,tex:cemTex(),tile:TLE*.6,sh:6,sp:0x080808,ln:1,lo:.55});
   else if(o.t==='Cement Squeeze'&&b!=null){   // cement forced through the perforations: it fills the annulus behind the casing and leaves cement fingers running out into the formation
    pieces(a,b,(x,y,m)=>{const h=hr(m);sec(x,y,h,h*1.16,{col:CEM,tex:cemTex(),tile:TLE*.6,sh:6,sp:0x080808,ln:1,lo:.55,wi:hasPh?wvf:null,wo:wvq(5)});});
@@ -9990,7 +10028,7 @@ function build(reset){
    const inner=m=>{const c=TB.filter(t=>m>=t.a&&m<=t.b).map(t=>rd(t.od)/2);LT.forEach(q=>{if(m>=q.a&&m<=q.b&&q.r>0)c.push(q.r);});return c.length?Math.min(...c):ci(m)*.4;};
    pieces(a,a+t1,(x,y,m)=>{sec(x,y,0,inner(m)*1.002,{col:'#0a0a0a',sh:10,sp:0x1a1a1a,red:1,ln:2,lo:.9});});}
   else if(o.t==='GLV'){const f=at(a),cI=ci(a),tb=tr(a),r=Math.min(cI*.13,tb>0?Math.max(tb*.38,cI*.06):cI*.13);let off=(tb>0?tb:cI*.3)+r*.4;if(off+r>cI*.94)off=cI*.94-r;
-   const g=new THREE.CylinderGeometry(r,r,SL*1.2,24),mm=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:'#f97316',shininess:80}));mm.position.copy(f.P).addScaledVector(f.e2,off);mm.quaternion.setFromUnitVectors(new V3(0,1,0),f.T);mm.userData.nm='GLV';grp.add(mm);}
+   const g=new THREE.CylinderGeometry(r,r,SL*.6,24),mm=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:'#f97316',shininess:80}));mm.position.copy(f.P).addScaledVector(f.e2,off);mm.quaternion.setFromUnitVectors(new V3(0,1,0),f.T);mm.userData.nm='GLV';grp.add(mm);}
   else if(o.t==='SRP'){const b2=b==null?a+L*.03:b,Lb=b2-a,ti=tri(a),rb=ti>0?ti*.2:ci(a)*.1,Z={red:1,ln:1};   // sucker-rod pump: a very thin rod-type assembly (rod, plunger, barrel all slender)
    sec(0,a+Lb*.04,0,rb*.3,Object.assign({col:'#9ca3af',sh:90},Z));
    sec(a,b2,rb*.86,rb,Object.assign({col:'#cbd5e1',sh:80},Z));                                   // barrel
@@ -10011,7 +10049,7 @@ function build(reset){
   if(T==='Bridge Plug')return c0*.15;
   if(T==='Blind'){const q=TB.filter(t=>md>=t.a&&md<=t.b).map(t=>rd(t.od)/2);return(q.length?Math.min(...q):c0*.4)*.5;}
   if(T==='GLV'){const cI=ci(a),tb0=tr(a),r=Math.min(cI*.13,tb0>0?Math.max(tb0*.38,cI*.06):cI*.13);let off=(tb0>0?tb0:cI*.3)+r*.4;if(off+r>cI*.94)off=cI*.94-r;return off;}
-  if(T==='Pay Zone')return hh(md)*1.03;
+  if(T==='Pay Zone')return hh(md)*2;
   if(T==='Cement Plug')return c0*.5;
   if(T==='Cement Squeeze')return hh(md)*1.08;
   if(T==='Perforation')return(c0*.97+hh(md)*1.12)/2;
@@ -10150,7 +10188,7 @@ function build(reset){
     rline(s,h,x,y,col,lw,op?[7,4]:null);pv=s*inE(h,y,s);});});
   // 5 pay zone / squeeze / cement plug
   d.obj.filter(o=>!o.off).forEach(o=>{const a=+o.a||0,b=o.b===''||o.b==null?null:+o.b;
-   if(o.t==='Pay Zone'&&b!=null){g.globalAlpha=.6;within(a,b,(x,y,m)=>{const h=edgeOf(m);[-1,1].forEach(s=>rstrip(s,mm=>inE(h,mm,s),mm=>inE(h,mm,s)+7,x,y,'#10b981'));});g.globalAlpha=1;}
+   if(o.t==='Pay Zone'&&b!=null){g.globalAlpha=1;within(a,b,(x,y,m)=>{const h=edgeOf(m);[-1,1].forEach(s=>rstrip(s,mm=>inE(h,mm,s),mm=>inE(h,mm,s)+14,x,y,'#10b981'));});g.globalAlpha=1;}
    else if(o.t==='Cement Squeeze'&&b!=null){   // as in 3D: cement forced out behind the wall (irregular outer edge) plus fingers running out through the casing into the formation
     within(a,b,(x,y,m)=>{const h=edgeOf(m),hw=hr(m)*K;[-1,1].forEach(s=>rstrip(s,mm=>inE(h,mm,s),mm=>inE(h,mm,s)+hw*.16*(.45+1.1*nz(mm*k,s,7)),x,y,CP));});
     {const mid=(a+b)/2,bb=mn(a,b,8),n=Math.max(2,Math.round((bb-a)*k/6)),r0=ci(mid)*K*.97,r1=edgeOf(mid)+LW+12;   // identical spacing (6 px) and length to the perforation fingers
@@ -10167,7 +10205,7 @@ function build(reset){
   C.forEach(c=>{const ro=rd(c.od)/2,ri=ro*c.k,wl=Math.max(2.4,(ro-ri)*K),oc=(ro+ri)/2*K;
    [-1,1].forEach(s=>line(s*oc,c.a,c.b,'#27303f',wl));
    const fe=frame(c.b);[-1,1].forEach(s=>{const xo=s*ro*K;poly([pt(fe,xo,-12),pt(fe,xo,1),pt(fe,xo+s*9,1)],RED2);});   // shoe: wedge on the outside of the casing wall
-   if(c.f!=null&&c.f>c.a&&c.f<c.b){const ff=frame(c.f);[-1,1].forEach(s=>{const hw=wl/2+3;poly([pt(ff,s*oc-hw,-4.5),pt(ff,s*oc+hw,-4.5),pt(ff,s*oc+hw,4.5),pt(ff,s*oc-hw,4.5)],RED2,'#27303f',1.2);});}   // float collar: small box on the casing line
+   if(c.f!=null&&c.f>c.a&&c.f<c.b){const ff=frame(c.f);[-1,1].forEach(s=>{const hw=(wl/2+3)*.5;poly([pt(ff,s*oc-hw,-4.5),pt(ff,s*oc+hw,-4.5),pt(ff,s*oc+hw,4.5),pt(ff,s*oc-hw,4.5)],RED2,'#27303f',1.2);});}   // float collar: small box on the casing line
    if(c.a>0){const fa=frame(c.a);[-1,1].forEach(s=>poly([pt(fa,s*ro*K,-5),pt(fa,s*ro*K+s*8,0),pt(fa,s*ro*K,5)],'#27303f'));}});
   // 7 tubing strings = lines
   TB.forEach(t=>{const ro=rd(t.od)/2,ri=ro*t.k,wl=Math.max(1.8,(ro-ri)*K),oc=(ro+ri)/2*K;[-1,1].forEach(s=>line(s*oc,t.a,t.b,'#0e7490',wl));});
@@ -10214,6 +10252,559 @@ function applyMode(){
 function wdgView(){setup();const n=cur(),ch=lastM!==m2d;applyMode();build(n!==lastW||ch?1:0);lastW=n;lastM=m2d;}
 const _cs=window.crSync;window.crSync=function(){const r=_cs.apply(this,arguments);try{wdgSync();}catch(e){}return r;};
 wdgUI();
+})();
+</script>
+<script>
+// ── Calculators › 9 · LOT Calculator: any three of MW, LOT surface pressure, TVD, EMW solve the fourth ──
+(function(){
+const PPG_PER_SG=8.3454, PSI_PER_KSC=14.2233433, K=0.1*PSI_PER_KSC;   // 1 SG = 0.1 ksc per m = 1.42233 psi per m;  EMW = MW + P / (K · TVD)
+const $=id=>document.getElementById(id);
+const css=document.createElement('style');
+css.textContent=`
+.lot-q{display:flex;flex-direction:column;gap:3px}
+.lot-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lot-c{display:flex;align-items:center;gap:5px;min-width:0}
+.lot-c .ut-in{flex:1 1 0}
+.lot-c.calc .ut-in{background:#ecfdf3;border-color:#16a34a;font-weight:700}
+.lot-msg{font-size:11px;color:var(--txt2);min-height:15px}
+.lot-msg.err{color:#dc2626}
+.calc-btn{align-self:flex-start}`;
+document.head.appendChild(css);
+const cell=(id,unit,ph,tip)=>'<label class="lot-c" id="c-'+id+'"><input class="ut-in" id="'+id+'" type="text" inputmode="decimal" placeholder="'+ph+'" title="'+tip+'"><span class="ut-u">'+unit+'</span></label>';
+const det=document.createElement('details');det.className='ut-det';det.id='calc-det';
+det.innerHTML='<summary class="shdr">9 &middot; LOT Calculator</summary><div class="ut-sec" id="calc-form">'+
+ '<div class="ut-hint">For 3 given parameters, solve for the unknown parameter.</div>'+
+ '<div class="lot-q"><span class="ut-k">Mud weight used (MW)</span><div class="lot-pair">'+cell('lot-mwsg','SG','1.20','Mud weight in the hole during the test (SG)')+cell('lot-mwpg','PPG','10.01','Mud weight in the hole during the test (PPG)')+'</div></div>'+
+ '<div class="lot-q"><span class="ut-k">LOT surface pressure</span><div class="lot-pair">'+cell('lot-psi','psi','1500','Surface pressure at leak-off (psi)')+cell('lot-ksc','ksc','105.46','Surface pressure at leak-off (ksc, kgf/cm²)')+'</div></div>'+
+ '<div class="lot-q"><span class="ut-k">LOT depth</span><div class="lot-pair">'+cell('lot-tvd','m TVD','2500','True vertical depth of the test point (m TVD)')+'<span></span></div></div>'+
+ '<div class="lot-q"><span class="ut-k">Equivalent mud weight (EMW)</span><div class="lot-pair">'+cell('lot-emsg','SG','1.622','Equivalent mud weight at the test depth (SG)')+cell('lot-empg','PPG','13.53','Equivalent mud weight at the test depth (PPG)')+'</div></div>'+
+ '<div class="lot-msg" id="lot-msg"></div>'+
+ '<button class="btn calc-btn" type="button" id="lot-clr">Clear</button>'+
+ '</div>';
+const anchor=$('wdg-det')||$('cr-det'),grp=document.createElement('div');grp.className='ut-grp';grp.textContent='Calculators';anchor.after(grp);grp.after(det);   // class heading, then the utility under it
+// quantities in canonical units: mw (SG), p (psi), z (m), e (SG)
+const Q={mw:{a:'lot-mwsg',b:'lot-mwpg',tb:v=>v*PPG_PER_SG,da:3,db:2,n:'MW'},
+         p:{a:'lot-psi',b:'lot-ksc',tb:v=>v/PSI_PER_KSC,da:1,db:2,n:'LOT pressure'},
+         z:{a:'lot-tvd',b:null,da:2,n:'LOT depth'},
+         e:{a:'lot-emsg',b:'lot-empg',tb:v=>v*PPG_PER_SG,da:3,db:2,n:'EMW'}};
+const canon={mw:{a:v=>v,b:v=>v/PPG_PER_SG},p:{a:v=>v,b:v=>v*PSI_PER_KSC},z:{a:v=>v},e:{a:v=>v,b:v=>v/PPG_PER_SG}};   // field value -> canonical
+const num=v=>{const t=String(v==null?'':v).replace(/,/g,'').trim();if(t==='')return null;const x=+t;return isFinite(x)?x:null;};
+const fx=(x,d)=>String(+x.toFixed(d));
+let ent=[],calc=null,val={};   // ent: user-entered quantities, oldest first; calc: the solved one
+const setMsg=(t,err)=>{const m=$('lot-msg');m.textContent=t||'';m.classList.toggle('err',!!err);};
+function show(k,v){   // write a canonical value into both fields of a quantity (v == null clears)
+ const q=Q[k];$(q.a).value=v==null?'':fx(v,q.da);if(q.b)$(q.b).value=v==null?'':fx(q.tb(v),q.db);}
+function mark(k,on){[Q[k].a,Q[k].b].forEach(id=>{if(id)$('c-'+id).classList.toggle('calc',!!on);});}
+function solve(){
+ if(calc){mark(calc,0);if(ent.length<3||ent.includes(calc)){show(calc,null);}calc=null;}
+ if(ent.length>3)ent=ent.slice(-3);   // a 4th entry replaces the oldest one
+ if(ent.length<3){setMsg('Enter any three values to solve the fourth.');return;}
+ const t=['mw','p','z','e'].find(k=>!ent.includes(k)),{mw,p,z,e}=val;let r,err='';
+ if(t==='e')r=mw+p/(K*z);
+ else if(t==='mw')r=e-p/(K*z);
+ else if(t==='p'){r=(e-mw)*K*z;if(e<mw)err='EMW cannot be lower than the mud weight used.';}
+ else{if(!(e>mw))err='EMW must be higher than the mud weight used to solve for depth.';else if(!(p>0))err='LOT pressure must be greater than 0 to solve for depth.';else r=p/(K*(e-mw));}
+ if(!err){if(ent.includes('mw')&&!(mw>0)||ent.includes('e')&&!(e>0))err='Mud weight and EMW must be greater than 0.';
+  if(ent.includes('z')&&!(z>0))err='TVD must be greater than 0.';if(ent.includes('p')&&p<0)err='LOT pressure cannot be negative.';}
+ if(!err&&!(r>0||(t==='p'&&r>=0)))err='These values give no valid '+Q[t].n+'.';
+ if(err){setMsg(err,1);return;}
+ calc=t;val[t]=r;show(t,r);mark(t,1);
+ setMsg('Solved for '+Q[t].n+'.');
+}
+function onEdit(k,which){
+ const q=Q[k],src=which==='a'?q.a:q.b,oth=which==='a'?q.b:q.a,v=num($(src).value);
+ if(calc===k){mark(k,0);calc=null;}   // typing over a solved value makes it an entry
+ if(v==null){delete val[k];ent=ent.filter(x=>x!==k);if(oth)$(oth).value='';}
+ else{const c=canon[k][which](v);val[k]=c;ent=ent.filter(x=>x!==k).concat(k);if(oth)$(oth).value=which==='a'?fx(q.tb(c),q.db):fx(c,q.da);}
+ solve();
+}
+Object.keys(Q).forEach(k=>['a','b'].forEach(w=>{if(Q[k][w])$(Q[k][w]).addEventListener('input',()=>onEdit(k,w));}));
+$('lot-clr').onclick=()=>{Object.keys(Q).forEach(k=>{show(k,null);mark(k,0);});ent=[];calc=null;val={};setMsg('');};
+setMsg('Enter any three values to solve the fourth.');
+})();
+</script>
+<script>
+// ── Calculators › 10 · Unit Converter: general + petroleum / geoscience (flow, production, porosity, permeability, reservoir, fluids, seismic, drilling) ──
+(function(){
+const $=id=>document.getElementById(id);
+const css=document.createElement('style');
+css.textContent=`
+.uc-grp{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);margin-bottom:-4px}
+.uc-cats{display:flex;flex-wrap:wrap;gap:4px}
+.uc-cat{padding:3px 8px;font:600 10.5px var(--font);border:1px solid var(--bdr2);border-radius:11px;background:#fff;color:var(--txt2);cursor:pointer;line-height:1.3}
+.uc-cat:hover{border-color:var(--acc);color:var(--acc)}
+.uc-cat.on{background:var(--acc);border-color:var(--acc);color:#fff}
+select.uc-q{font-family:var(--font);font-size:11.5px;font-weight:700;padding:5px 4px;cursor:pointer;color:var(--acc);border-color:var(--acc)}
+.uc-aux{display:flex;align-items:center;gap:6px}
+#uc-auxr{flex-direction:column;gap:5px}
+.uc-aux .ut-in{flex:0 0 84px;width:84px}
+.uc-aux .ut-k{flex:1;min-width:0}
+.uc-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.uc-row select.ut-in{font-family:var(--font);font-size:11.5px;padding:5px 3px;cursor:pointer}
+.uc-row .ut-in.bad,.uc-aux .ut-in.bad{border-color:#dc2626;background:#fef2f2}
+.uc-row .ut-in.res{background:#ecfdf3;border-color:#16a34a;font-weight:700}
+.uc-mid{display:flex;align-items:center;gap:6px;min-height:22px}
+.uc-mid .btn{padding:2px 8px;font-size:11px;line-height:1.3}
+.uc-eq{flex:1;min-width:0;font-size:10.5px;color:var(--txt3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uc-eq.err{color:#dc2626}
+.uc-all>summary{font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--txt2);cursor:pointer;user-select:none}
+.uc-list{margin-top:4px;max-height:138px;overflow-y:auto;border:1px solid var(--bdr);border-radius:5px}
+.uc-r{display:flex;justify-content:space-between;gap:8px;padding:2px 7px;font-size:11px;cursor:pointer;border-bottom:1px solid var(--bg3)}
+.uc-r:last-child{border-bottom:none}
+.uc-r:hover{background:#eef4ff}
+.uc-r .s{color:var(--txt2);white-space:nowrap}
+.uc-r .v{font-family:var(--mono);color:var(--txt);text-align:right;overflow:hidden;text-overflow:ellipsis}
+.uc-r.a{background:#f3f4f6;font-weight:700}
+.uc-r.b{background:#ecfdf3;font-weight:700}`;
+document.head.appendChild(css);
+
+// ── constants ──
+const FT=.3048,CF=.028316846592,GAL=.003785411784,BBL=.158987294928,LB=.45359237,PSI=6894.757293168,G0=9.80665,PI=Math.PI,RW=999.016,DY=365.25;
+// unit = {s: symbol, n: name, t: value -> base, f: base -> value}; t/f may take a 2nd argument (the auxiliary velocity)
+const U=(s,n,k)=>({s,n,t:v=>v*k,f:b=>b/k});                       // linear:  base = value · k
+const R=(s,n,k)=>({s,n,t:v=>1/(v*k),f:b=>1/(b*k)});               // reciprocal: base = 1 / (value · k)
+const F=(s,n,t,f)=>({s,n,t,f});                                    // custom
+const Qn=(k,a,b,u,o)=>Object.assign({k,a,b,u},o||{});             // quantity (a property with its unit list); a / b = default from / to symbols
+const Cg=(k,oil,tip,q)=>({k,oil,tip,q});                          // category (chip)
+const G=[U('SG','specific gravity (1 SG = 1000 kg/m³)',1000*G0),U('kg/m³','kilogram / m³',G0),U('ppg','pound / US gallon',LB/GAL*G0),U('lb/ft³','pound / cubic foot',LB/CF*G0),
+ U('psi/ft','psi per foot',PSI/FT),U('psi/m','psi per metre',PSI),U('kPa/m','kilopascal / metre',1e3),U('bar/m','bar / metre',1e5),U('bar/10m','bar / 10 m',1e4),U('ksc/m','kgf/cm² / metre',98066.5)];   // base Pa/m (ρ·g)
+const POS={v:0,s:1,hard:1,m:'Must be above zero.'};
+// ── extra constants / helpers for the energy, mud, tubular, petrophysics, rock, gas, economics and geology converters ──
+const BTU=1055.05585262,MMBTU=BTU*1e6,THERM=105480400,KWH=3.6e6,KCAL=4186.8,TOE=41.868e9,TCE=29.3076e9,BOE=5.8*MMBTU;
+const PPG=LB/GAL,W8=1000/PPG,SK=94*LB,RGAS=8.314462618,TS=288.15,TN=273.15,PS=101325;   // PPG: kg/m³ per ppg; W8: ppg of 1000 kg/m³ water; SK: kg per 94-lb sack
+const wrap=a=>((a%360)+360)%360;
+const sgApi=a=>141.5/(131.5+a);
+const S=(s,n,t,f,d,p)=>({s,n,t,f,d,p});                          // unit with a text display (d: base -> string) and/or text parser (p: string -> value)
+const AUX=(k,u,d,o)=>Object.assign({k,u,d:String(d)},o||{});     // auxiliary input; mn / mx = allowed range (default: > 0)
+const fnum=(x,n)=>String(parseFloat(x.toFixed(n)));
+// quadrant bearing  N 45° E  <->  azimuth
+const quadD=b=>{if(!isFinite(b))return null;let a=Math.round(wrap(b)*1e6)/1e6;if(a>=360)a=0;
+ if(a===0)return 'N';if(a===90)return 'E';if(a===180)return 'S';if(a===270)return 'W';
+ let l,r,d;if(a<90){l='N';r='E';d=a;}else if(a<180){l='S';r='E';d=180-a;}else if(a<270){l='S';r='W';d=a-180;}else{l='N';r='W';d=360-a;}
+ return l+' '+fnum(d,4)+'° '+r;};
+const quadP=t=>{t=String(t==null?'':t).trim().toUpperCase();if(!t)return null;
+ if(/^[NESW]$/.test(t))return {N:0,E:90,S:180,W:270}[t];
+ const m=t.match(/^([NS])\s*(\d+(?:\.\d+)?)\s*(?:°|DEG|D)?\s*([EW])$/);
+ if(!m)return num(t);                                            // a plain number is read as an azimuth
+ const d=+m[2];if(d>90)return NaN;
+ return m[1]==='N'?(m[3]==='E'?d:360-d):(m[3]==='E'?180-d:180+d);};
+const dmsD=b=>{if(!isFinite(b))return null;const a=wrap(b);let s=Math.round(a*3600*100)/100,d=Math.floor(s/3600);s-=d*3600;let m=Math.floor(s/60);s=Math.round((s-m*60)*100)/100;
+ if(s>=60){s-=60;m++;}if(m>=60){m-=60;d++;}if(d>=360)d-=360;return d+'° '+m+'′ '+fnum(s,2)+'″';};
+const dmsP=t=>{t=String(t==null?'':t).trim();if(!t)return null;const n=t.match(/\d+(?:\.\d+)?/g);if(!n||n.length>3)return NaN;
+ const sg=t[0]==='-'?-1:1,v=n.map(Number);return sg*(v[0]+(v[1]||0)/60+(v[2]||0)/3600);};
+// inch fractions  9 5/8  <->  inches
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const fracD=b=>{if(!isFinite(b))return null;const x=b/.0254,ax=Math.abs(x);let w=Math.floor(ax),n=Math.round((ax-w)*64);if(n===64){w++;n=0;}
+ const g=n?gcd(n,64):1,nn=n/g,dd=64/g,ap=Math.abs(ax-(w+n/64))>5e-4;
+ const s=nn?(w?w+' '+nn+'/'+dd:nn+'/'+dd):String(w);return(ap?'≈ ':'')+(x<0?'-':'')+s;};
+const fracP=t=>{t=String(t==null?'':t).trim().replace(/["”]|in(ch(es)?)?$/ig,'').trim();if(!t)return null;
+ const m=t.match(/^(-?\d+)?[\s-]*(\d+)\s*\/\s*(\d+)$/);
+ if(!m)return num(t);if(+m[3]===0)return NaN;
+ const w=m[1]?+m[1]:0,fr=+m[2]/+m[3];return(m[1]&&m[1][0]==='-')?w-fr:w+fr;};
+// shale volume from gamma ray (index IGR = (GR − GRmin)/(GRmax − GRmin))
+const igr=(b,mn,mx)=>mx>mn?(b-mn)/(mx-mn):NaN;
+const vshU=(s,n,toV,fromV)=>F(s,n,(v,mn,mx)=>(v>=0&&v<=1)?mn+fromV(v)*(mx-mn):NaN,(b,mn,mx)=>{const i=igr(b,mn,mx);return(i>=0&&i<=1)?toV(i):NaN;});
+// effective / nominal decline (Arps; b = 0 exponential, b = 1 harmonic)
+const dNom=(s,n,T)=>F(s,n,v=>v/100/T,b=>b*100*T);
+const dEff=(s,n,T)=>F(s,n,(v,b0)=>{const e=v/100;if(!(e>=0&&e<1))return NaN;return b0>0?(Math.pow(1-e,-b0)-1)/(b0*T):-Math.log(1-e)/T;},(D,b0)=>100*(b0>0?1-Math.pow(1+b0*D*T,-1/b0):1-Math.exp(-D*T)));
+// sedimentary / rock units
+const STRESS=[U('Pa','pascal',1),U('kPa','kilopascal',1e3),U('MPa','megapascal',1e6),U('GPa','gigapascal',1e9),U('bar','bar',1e5),U('psi','pound / sq in',PSI),U('ksi','kilo-psi',PSI*1e3),U('Mpsi','mega-psi',PSI*1e6),U('atm','standard atmosphere',101325),U('ksc','kgf/cm²',98066.5),U('N/mm²','newton / mm² (= MPa)',1e6)];
+const FORCE=[U('N','newton',1),U('daN','decanewton',10),U('kN','kilonewton',1e3),U('MN','meganewton',1e6),U('kgf','kilogram-force',G0),U('tf','tonne-force',1e3*G0),U('lbf','pound-force',4.4482216152605),U('klbf','kip (1000 lbf)',4448.2216152605),U('tonf (US)','short ton-force',8896.443230521)];
+// gas scf bases, relative to Sm³ (15 °C, 101.325 kPa):  Sm³ = V · (P/101325) · (288.15/T)
+const SB=(P,T)=>P/PS*TS/T,T60=(60-32)*5/9+TN;
+// crude volume / price helpers (API input)
+const VO=(s,n,k)=>F(s,n,(v,a)=>v*k*sgApi(a)*RW,(b,a)=>b/(k*sgApi(a)*RW));
+// emissions: gas volume (scf-based) -> kg CO2e through heating value and emission factor
+const GV=(s,n,k)=>F(s,n,(v,ef,hv)=>v*k*hv/1e6*ef,(b,ef,hv)=>b/(k*hv/1e6*ef));
+// Rw (Ω·m) <-> NaCl (ppm):  Rw75 = 0.0123 + 3647.5 / ppm^0.955,  Arps temperature correction (°F)
+const rw75=p=>0.0123+3647.5/Math.pow(p,.955),ppmRw=r=>{const d=(r-.0123)/3647.5;return d>0?Math.pow(d,-1/.955):NaN;};
+// pump / annulus
+const ann=(D,d)=>PI/4*(Math.pow(D*.0254,2)-Math.pow(d*.0254,2));
+const AV=(s,n,k)=>F(s,n,(v,D,d)=>{const A=ann(D,d);return A>0?v*k/A:NaN;},(b,D,d)=>{const A=ann(D,d);return A>0?b*A/k:NaN;});
+const CE=(s,n,k)=>F(s,n,(v,y)=>v*k*y*CF,(b,y)=>b/(k*y*CF));       // cement: sacks-based volume
+
+
+const C=[
+ // ───────── general ─────────
+ Cg('Length',0,'',[Qn('Length','m','ft',[U('µm','micrometre',1e-6),U('mm','millimetre',1e-3),U('cm','centimetre',1e-2),U('m','metre',1),U('km','kilometre',1e3),
+  U('in','inch',.0254),U('ft','foot',FT),U('ft (US)','US survey foot',1200/3937),U('yd','yard',.9144),U('mi','mile',1609.344),U('nmi','nautical mile',1852),U('fathom','fathom',1.8288),U('mil','thou (1/1000 in)',2.54e-5)])]),
+ Cg('Area',0,'',[Qn('Area','m²','ft²',[U('mm²','square millimetre',1e-6),U('cm²','square centimetre',1e-4),U('m²','square metre',1),U('ha','hectare',1e4),U('km²','square kilometre',1e6),
+  U('in²','square inch',6.4516e-4),U('ft²','square foot',.09290304),U('yd²','square yard',.83612736),U('acre','acre',4046.8564224),U('mi²','square mile',2589988.110336)])]),
+ Cg('Volume',0,'',[Qn('Volume','m³','bbl',[U('mL','millilitre',1e-6),U('cm³','cubic centimetre',1e-6),U('L','litre',1e-3),U('m³','cubic metre',1),
+  U('in³','cubic inch',1.6387064e-5),U('ft³','cubic foot',CF),U('yd³','cubic yard',.764554857984),U('fl oz','US fluid ounce',2.95735295625e-5),U('pt','US pint',4.73176473e-4),
+  U('qt','US quart',9.46352946e-4),U('gal (US)','US gallon',GAL),U('gal (UK)','imperial gallon',4.54609e-3),U('bbl','oil barrel (42 US gal)',BBL)])]),
+ Cg('Mass',0,'',[Qn('Mass','kg','lb',[U('µg','microgram',1e-9),U('mg','milligram',1e-6),U('g','gram',1e-3),U('kg','kilogram',1),U('t','tonne (metric)',1e3),
+  U('oz','ounce',.028349523125),U('lb','pound',LB),U('st','stone',6.35029318),U('ton (US)','short ton',907.18474),U('ton (UK)','long ton',1016.0469088)])]),
+ Cg('Temp',0,'Temperature',[Qn('Temperature','°C','°F',[
+  F('°C','Celsius',v=>v+273.15,b=>b-273.15),F('°F','Fahrenheit',v=>(v-32)*5/9+273.15,b=>(b-273.15)*9/5+32),F('K','Kelvin',v=>v,b=>b),F('°R','Rankine',v=>v*5/9,b=>b*9/5)],
+  {lo:{v:0,s:0,hard:0,m:'Below absolute zero.'}})]),
+ Cg('Data',0,'',[Qn('Data','GB','GiB',[U('bit','bit',.125),U('B','byte',1),U('kB','kilobyte (10³)',1e3),U('MB','megabyte (10⁶)',1e6),U('GB','gigabyte (10⁹)',1e9),U('TB','terabyte (10¹²)',1e12),U('PB','petabyte (10¹⁵)',1e15),
+  U('KiB','kibibyte (2¹⁰)',1024),U('MiB','mebibyte (2²⁰)',1048576),U('GiB','gibibyte (2³⁰)',1073741824),U('TiB','tebibyte (2⁴⁰)',1099511627776),
+  U('kbit','kilobit',125),U('Mbit','megabit',125000),U('Gbit','gigabit',1.25e8)])]),
+ Cg('Speed',0,'',[Qn('Speed','km/h','mph',[U('m/h','metre / hour',1/3600),U('ft/h','foot / hour',FT/3600),U('m/min','metre / minute',1/60),U('ft/min','foot / minute',.00508),
+  U('m/s','metre / second',1),U('ft/s','foot / second',FT),U('km/h','kilometre / hour',1/3.6),U('mph','mile / hour',.44704),U('kn','knot',1852/3600),U('Mach','Mach (sea level, 15 °C)',340.29),U('m/d','metre / day',1/86400),U('ft/d','foot / day',FT/86400),U('km/d','kilometre / day',1e3/86400),U('mi/d','mile / day',1609.344/86400),U('m/y','metre / year',1/(DY*86400)),U('mm/y','millimetre / year',1e-3/(DY*86400))])]),
+ Cg('Time',0,'',[Qn('Time','h','min',[U('ns','nanosecond',1e-9),U('µs','microsecond',1e-6),U('ms','millisecond',1e-3),U('s','second',1),U('min','minute',60),U('h','hour',3600),
+  U('day','day',86400),U('week','week',604800),U('month','month (30.4375 d)',2629800),U('year','year (365.25 d)',31557600)])]),
+ Cg('Pressure',0,'',[Qn('Pressure','psi','bar',[U('Pa','pascal',1),U('kPa','kilopascal',1e3),U('MPa','megapascal',1e6),U('mbar','millibar',100),U('bar','bar',1e5),
+  U('psi','pound / sq in',PSI),U('ksi','kilo-psi',PSI*1e3),U('atm','standard atmosphere',101325),U('ksc','kgf/cm² (technical atm)',98066.5),U('mmHg','mm of mercury (torr)',133.322387415),U('inHg','inch of mercury',3386.389)])]),
+
+ Cg('Angle',0,'',[Qn('Angle','°','rad',[U('°','degree',PI/180),U('rad','radian',1),U('mrad','milliradian',1e-3),U('grad','gradian',PI/200),U('′','arcminute',PI/10800),U('″','arcsecond',PI/648000),U('rev','revolution',2*PI),
+   U('mil','NATO mil (6400/circle)',2*PI/6400),F('% slope','grade, 100 · tan(angle)',v=>Math.atan(v/100),b=>Math.tan(b)*100)],{note:'% slope = 100·tan(angle); valid for angles within ±90°.'})]),
+
+ // ───────── petroleum & geoscience ─────────
+ Cg('Flow',1,'Flow rates',[
+  Qn('Volumetric flow','L/min','gal/min',[U('mL/min','millilitre / min',1e-6/60),U('cm³/s','cubic cm / s',1e-6),U('L/s','litre / s',1e-3),U('L/min','litre / min',1e-3/60),U('L/h','litre / hour',1e-3/3600),
+   U('m³/s','cubic metre / s',1),U('m³/min','cubic metre / min',1/60),U('m³/h','cubic metre / hour',1/3600),U('m³/d','cubic metre / day',1/86400),
+   U('gal/min','US gallon / min (gpm)',GAL/60),U('gal/h','US gallon / hour',GAL/3600),U('gal (UK)/min','imperial gallon / min',4.54609e-3/60),
+   U('bbl/min','barrel / min (bpm)',BBL/60),U('bbl/h','barrel / hour',BBL/3600),U('ft³/s','cubic foot / s',CF),U('ft³/min','cubic foot / min (cfm)',CF/60),U('ft³/h','cubic foot / hour',CF/3600),
+   U('mL/d','millilitre / day',1e-6/86400),U('L/d','litre / day',1e-3/86400),U('gal/d','US gallon / day',GAL/86400),U('gal (UK)/d','imperial gallon / day',4.54609e-3/86400),U('bbl/d','barrel / day',BBL/86400),U('ft³/d','cubic foot / day',CF/86400),U('m³/y','cubic metre / year',1/(DY*86400))]),
+  Qn('Mass flow','t/h','lb/h',[U('kg/s','kilogram / s',1),U('kg/min','kilogram / min',1/60),U('kg/h','kilogram / hour',1/3600),U('kg/d','kilogram / day',1/86400),
+   U('t/h','tonne / hour',1e3/3600),U('t/d','tonne / day',1e3/86400),U('lb/s','pound / s',LB),U('lb/min','pound / min',LB/60),U('lb/h','pound / hour',LB/3600),U('lb/d','pound / day',LB/86400),
+   U('g/s','gram / s',1e-3),U('g/min','gram / min',1e-3/60),U('g/h','gram / hour',1e-3/3600),U('g/d','gram / day',1e-3/86400),U('kg/y','kilogram / year',1/(DY*86400)),U('t/y','tonne / year',1e3/(DY*86400)),U('lb/y','pound / year',LB/(DY*86400))])]),
+
+ Cg('Prod.',1,'Oil & gas production rates',[
+  Qn('Oil / liquid rate','bbl/d','m³/d',[U('bbl/d','barrel / day (STB/d)',BBL),U('Mbbl/d','thousand bbl / day',1e3*BBL),U('MMbbl/d','million bbl / day',1e6*BBL),U('bbl/h','barrel / hour',24*BBL),
+   U('bbl/mo','barrel / month (30.4375 d)',BBL/30.4375),U('MMbbl/y','million bbl / year',1e6*BBL/DY),U('m³/d','cubic metre / day',1),U('m³/h','cubic metre / hour',24),
+   U('10³m³/d','thousand m³ / day',1e3),U('10⁶m³/y','million m³ / year',1e6/DY),U('L/min','litre / min',1.44),U('gal/min','US gallon / min',GAL*1440),U('L/d','litre / day',1e-3),U('gal/d','US gallon / day',GAL),U('bbl/y','barrel / year',BBL/DY)],
+   {note:'Standard-condition volumes; no shrinkage / P-T correction applied.'}),
+  Qn('Gas rate','MMscf/d','10⁶m³/d',[U('scf/d','standard cubic foot / day',CF),U('Mscf/d','thousand scf / day',1e3*CF),U('MMscf/d','million scf / day',1e6*CF),U('Bscf/d','billion scf / day',1e9*CF),
+   U('Tscf/y','trillion scf / year',1e12*CF/DY),U('m³/d','standard m³ / day',1),U('m³/h','standard m³ / hour',24),U('10³m³/d','thousand m³ / day',1e3),U('10⁶m³/d','million m³ / day',1e6),U('bcm/y','billion m³ / year',1e9/DY)],
+   {note:'Standard-condition volumes (scf @ 60 °F, m³ @ 15 °C); no P-T or compositional correction.'}),
+  Qn('Gas ⇄ oil equiv. (boe/d)','MMscf/d','boe/d',[U('boe/d','barrel oil equiv. / day',1),U('Mboe/d','thousand boe / day',1e3),U('MMboe/d','million boe / day',1e6),
+   U('bbl/d','oil, barrel / day',1),U('m³/d (oil)','oil, m³ / day',1/BBL),U('Mscf/d','gas, thousand scf / day',1/6),U('MMscf/d','gas, million scf / day',1e3/6),U('Bscf/d','gas, billion scf / day',1e6/6),
+   U('10³m³/d (gas)','gas, thousand m³ / day',1/(CF*6000)),U('10⁶m³/d (gas)','gas, million m³ / day',1e3/(CF*6000))],
+   {note:'Equivalence convention: 6 Mscf gas = 1 boe (energy basis, not price).'}),
+  Qn('Decline rate (nominal ⇄ effective)','nom %/yr','eff %/yr',[dNom('nom %/yr','nominal decline, % per year',1),dNom('nom %/mo','nominal decline, % per month',1/12),dNom('nom %/d','nominal decline, % per day',1/DY),
+   dEff('eff %/yr','effective decline, % per year',1),dEff('eff %/mo','effective decline, % per month',1/12),dEff('eff %/d','effective decline, % per day',1/DY)],
+   {aux:[AUX('Arps b-factor (0 = exponential, 1 = harmonic)','',0,{mn:0,mx:2})],lo:{v:0,s:0,hard:1,m:'Decline must be 0 or more.'},v:'10',
+    note:'Exponential: effective = 1 − e^(−D·t), nominal D = −ln(1 − effective)/t. With b > 0 the nominal rate is the initial (Di) rate of a hyperbolic decline.'})]),
+
+ Cg('Porosity',1,'Porosity & other fractions',[
+  Qn('Porosity / saturation','%','frac',[U('frac','fraction (v/v)',1),U('%','percent',.01),U('pu','porosity unit',.01),U('‰','per mille',1e-3),U('ppm','parts per million',1e-6)],
+   {note:'Also applies to saturation, net-to-gross, water cut, shale volume.'})]),
+
+ Cg('Perm.',1,'Permeability',[
+  Qn('Permeability','mD','µm²',[U('D','darcy',9.86923266716e-13),U('mD','millidarcy',9.86923266716e-16),U('µD','microdarcy',9.86923266716e-19),U('nD','nanodarcy',9.86923266716e-22),
+   U('m²','square metre',1),U('cm²','square centimetre',1e-4),U('µm²','square micrometre',1e-12),U('ft²','square foot',.09290304)]),
+  Qn('Perm × thickness (kh)','mD·ft','mD·m',[U('mD·ft','millidarcy-foot',9.86923266716e-16*FT),U('mD·m','millidarcy-metre',9.86923266716e-16),U('D·ft','darcy-foot',9.86923266716e-13*FT),U('D·m','darcy-metre',9.86923266716e-13)]),
+  Qn('Mobility (k/µ)','mD/cP','µm²/mPa·s',[U('mD/cP','millidarcy / centipoise',9.86923266716e-13),U('D/cP','darcy / centipoise',9.86923266716e-10),U('µm²/mPa·s','µm² / mPa·s',1e-9),U('m²/Pa·s','m² / Pa·s',1)])]),
+
+ Cg('Reservoir',1,'Reservoir properties',[
+  Qn('Pressure gradient','psi/ft','kPa/m',G),
+  Qn('Compressibility','µsip','1/kPa',[U('1/Pa','per pascal',1),U('1/kPa','per kilopascal',1e-3),U('1/MPa','per megapascal',1e-6),U('1/bar','per bar',1e-5),U('1/psi','per psi',1/PSI),
+   U('µsip','10⁻⁶ per psi (microsip)',1e-6/PSI),U('1/ksi','per kilo-psi',1/(PSI*1e3)),U('1/atm','per atmosphere',1/101325),U('1/ksc','per kgf/cm²',1/98066.5)]),
+  Qn('Formation vol. factor (Bo, Bg)','rb/Mscf','rcf/scf',[U('rb/stb','reservoir bbl / stock-tank bbl (Bo)',1),U('rm³/sm³','reservoir m³ / std m³',1),U('rcf/scf','reservoir ft³ / scf (Bg)',1),
+   U('rb/scf','reservoir bbl / scf',BBL/CF),U('rb/Mscf','reservoir bbl / thousand scf',BBL/CF/1e3),U('rb/MMscf','reservoir bbl / million scf',BBL/CF/1e6),
+   R('stb/rb','stock-tank bbl / reservoir bbl (shrinkage)',1),R('scf/rcf','scf / reservoir ft³ (expansion factor Eg)',1),R('scf/rb','scf / reservoir bbl',CF/BBL)]),
+  Qn('Gas-oil ratio (GOR, Rs)','scf/stb','m³/m³',[U('scf/stb','scf / stock-tank bbl',CF/BBL),U('Mscf/stb','thousand scf / stb',1e3*CF/BBL),U('m³/m³','std m³ / std m³',1),U('m³/bbl','std m³ / bbl',1/BBL)]),
+  Qn('Condensate-gas ratio (CGR)','bbl/MMscf','m³/10⁶m³',[U('bbl/MMscf','stb / million scf',BBL/(1e6*CF)),U('bbl/Mscf','stb / thousand scf',BBL/(1e3*CF)),U('m³/10⁶m³','m³ / million m³',1e-6),U('L/m³','litre / m³',1e-3),U('m³/m³','m³ / m³',1)]),
+  Qn('Productivity index (PI)','bbl/d/psi','m³/d/bar',[U('bbl/d/psi','stb/d per psi',BBL/PSI),U('bbl/d/bar','stb/d per bar',BBL/1e5),U('bbl/d/ksc','stb/d per kgf/cm²',BBL/98066.5),
+   U('m³/d/kPa','m³/d per kPa',1e-3),U('m³/d/bar','m³/d per bar',1e-5),U('m³/d/MPa','m³/d per MPa',1e-6),U('10³m³/d/bar','thousand m³/d per bar',1e-2),
+   U('Mscf/d/psi','Mscf/d per psi',1e3*CF/PSI),U('MMscf/d/psi','MMscf/d per psi',1e6*CF/PSI)]),
+  Qn('Volume (in-place / reserves)','MMbbl','10⁶m³',[U('bbl','barrel',BBL),U('Mbbl','thousand barrels',1e3*BBL),U('MMbbl','million barrels',1e6*BBL),U('Bbbl','billion barrels',1e9*BBL),
+   U('m³','cubic metre',1),U('10³m³','thousand m³',1e3),U('10⁶m³','million m³',1e6),U('10⁹m³','billion m³',1e9),U('acre·ft','acre-foot',1233.48183754752),U('ha·m','hectare-metre',1e4),
+   U('ft³','cubic foot (gas)',CF),U('Mscf','thousand scf',1e3*CF),U('MMscf','million scf',1e6*CF),U('Bscf','billion scf',1e9*CF),U('Tscf','trillion scf',1e12*CF)]),
+  Qn('Geothermal gradient','°F/100ft','°C/km',[U('°C/km','°C per km',1e-3),U('°C/100m','°C per 100 m',1e-2),U('°C/m','°C per metre',1),U('°F/100ft','°F per 100 ft',5/9/(100*FT)),
+   U('°F/1000ft','°F per 1000 ft',5/9/(1000*FT)),U('°F/ft','°F per foot',5/9/FT)])]),
+
+ Cg('Fluids',1,'Hydrocarbon gravity & fluid properties',[
+  Qn('Gravity / density (60 °F)','°API','SG',[
+   F('°API','API gravity',v=>141.5/(131.5+v),b=>141.5/b-131.5),F('°Bé','Baumé (liquids lighter than water)',v=>140/(130+v),b=>140/b-130),U('SG','specific gravity (60/60 °F)',1),
+   U('kg/m³','kilogram / m³',1/RW),U('g/cm³','gram / cm³',1000/RW),U('ppg','pound / US gallon',LB/GAL/RW),U('lb/ft³','pound / cubic foot',LB/CF/RW),R('bbl/t','barrels per metric tonne',BBL*RW/1000),R('m³/t','cubic metres per metric tonne',RW/1000),U('t/bbl','metric tonnes per barrel',BBL*RW/1000),U('t/m³','metric tonnes per m³',RW/1000)],
+   {lo:{v:0,s:1,hard:1,m:'Gravity must be above zero.'},note:'Densities at 60 °F (water = 999.016 kg/m³). API = 141.5/SG − 131.5.'}),
+  Qn('Viscosity (dynamic)','cP','Pa·s',[U('µPa·s','micropascal-second',1e-6),U('mPa·s','millipascal-second',1e-3),U('cP','centipoise',1e-3),U('Pa·s','pascal-second',1),U('P','poise',.1),
+   U('lb/ft·s','pound / (ft·s)',1.4881639436),U('lb/ft·h','pound / (ft·h)',4.1337887e-4),U('lbf·s/ft²','pound-force·s / ft²',47.88025898),U('kgf·s/m²','kilogram-force·s / m²',G0)]),
+  Qn('Viscosity (kinematic)','cSt','m²/s',[U('mm²/s','mm² / s',1e-6),U('cSt','centistokes',1e-6),U('cm²/s','cm² / s',1e-4),U('St','stokes',1e-4),U('m²/s','m² / s',1),
+   U('in²/s','in² / s',6.4516e-4),U('ft²/s','ft² / s',.09290304),U('ft²/h','ft² / hour',.09290304/3600),U('m²/h','m² / hour',1/3600),U('m²/d','m² / day',1/86400),U('ft²/d','ft² / day',.09290304/86400)]),
+  Qn('Surface / interfacial tension','dyn/cm','lbf/ft',[U('mN/m','millinewton / m',1e-3),U('dyn/cm','dyne / cm',1e-3),U('N/m','newton / m',1),U('lbf/ft','pound-force / ft',14.5939029372),U('lbf/in','pound-force / in',175.126835)]),
+  Qn('Concentration / salinity','lb/bbl','kg/m³',[U('ppm','parts per million',1),U('mg/L','milligram / litre',1),U('mg/kg','milligram / kg',1),U('ppb','parts per billion',1e-3),U('µg/L','microgram / litre',1e-3),
+   U('g/L','gram / litre',1e3),U('kg/m³','kilogram / m³',1e3),U('wt %','weight percent',1e4),U('gr/gal','grain / US gallon',64.79891/(GAL*1000)),U('lb/gal','pound / US gallon',LB*1e3/GAL),
+   U('lb/bbl','pound / barrel (ppb)',LB*1e3/BBL),U('lb/ft³','pound / cubic foot',LB*1e3/CF)],{note:'ppm ≈ mg/L assumes density ≈ 1 g/cm³ (dilute aqueous).'}),
+  Qn('Crude volume ⇄ mass (API input)','bbl','t',[U('kg','kilogram',1),U('t','tonne (metric)',1e3),U('kt','thousand tonnes',1e6),U('lb','pound',LB),U('ton (US)','short ton',907.18474),U('ton (UK)','long ton',1016.0469088),
+   VO('bbl','barrel (60 °F)',BBL),VO('Mbbl','thousand barrels',1e3*BBL),VO('MMbbl','million barrels',1e6*BBL),VO('m³','cubic metre',1),VO('L','litre',1e-3),VO('gal (US)','US gallon',GAL),VO('ft³','cubic foot',CF)],
+   {aux:[AUX('Crude gravity','°API',35,{mn:0})],note:'SG = 141.5 / (131.5 + API); volumes at 60 °F, water = 999.016 kg/m³. 35 °API ≈ 7.4 bbl/t.'}),
+  Qn('Water cut ⇄ BS&W ⇄ WOR','WC (%)','WOR (bbl/bbl)',[U('WC (frac)','water cut, fraction of total liquid',1),U('WC (%)','water cut, % of total liquid',.01),F('BS&W (%)','basic sediment & water, %',(v,sd)=>(v-sd)/100,(b,sd)=>b*100+sd),
+   F('WOR (bbl/bbl)','water-oil ratio',v=>v/(1+v),b=>b/(1-b)),F('OWR (bbl/bbl)','oil-water ratio',v=>1/(1+v),b=>(1-b)/b),F('Oil cut (frac)','oil fraction of total liquid',v=>1-v,b=>1-b),F('Oil cut (%)','oil, % of total liquid',v=>1-v/100,b=>(1-b)*100)],
+   {aux:[AUX('Sediment in BS&W','%',0,{mn:0,mx:100})],lo:{v:0,s:0,hard:1,m:'Water cut cannot be negative.'},hi:{v:1,s:0,hard:1,m:'Water cut cannot exceed 100 %.'},v:'50',note:'WOR = WC / (1 − WC); same ratio in bbl/bbl and m³/m³. BS&W = water + sediment (set sediment % above).'}),
+  Qn('Oil–gas ratio ⇄ GOR','scf/stb','stb/MMscf',[U('scf/stb','scf / stock-tank bbl (GOR)',CF/BBL),U('Mscf/stb','thousand scf / stb (GOR)',1e3*CF/BBL),U('m³/m³','std m³ / std m³ (GOR)',1),U('m³/bbl','std m³ / bbl (GOR)',1/BBL),
+   R('stb/MMscf','stb / million scf (OGR)',BBL/(1e6*CF)),R('stb/Mscf','stb / thousand scf (OGR)',BBL/(1e3*CF)),R('m³/10⁶m³','m³ oil / million m³ gas (OGR)',1e-6),R('L/m³','litre oil / m³ gas (OGR)',1e-3)],{lo:POS,note:'OGR = 1 / GOR (oil per unit gas). Same as the condensate-gas ratio for gas wells.'}),
+  Qn('Water–gas ratio (WGR)','bbl/MMscf','m³/10⁶m³',[U('bbl/MMscf','bbl water / million scf',BBL/(1e6*CF)),U('bbl/Mscf','bbl water / thousand scf',BBL/(1e3*CF)),U('m³/10⁶m³','m³ water / million m³',1e-6),U('L/m³','litre water / m³ gas',1e-3),U('m³/m³','m³ / m³',1)])]),
+
+ Cg('Seismic',1,'Seismic & geophysical interpretation',[
+  Qn('Time ⇄ depth','ms TWT','m',[U('m','metre',1),U('ft','foot',FT),U('km','kilometre',1e3),
+   F('ms TWT','two-way time, ms',(v,x)=>v/1e3*x/2,(b,x)=>b*2/x*1e3),F('s TWT','two-way time, s',(v,x)=>v*x/2,(b,x)=>2*b/x),F('ms OWT','one-way time, ms',(v,x)=>v/1e3*x,(b,x)=>b/x*1e3)],
+   {aux:{k:'Average velocity',u:'m/s',d:'2000'},note:'depth = velocity × time / 2 (constant average velocity).'}),
+  Qn('Frequency ⇄ wavelength','Hz','m',[U('m','metre',1),U('ft','foot',FT),U('km','kilometre',1e3),U('cm','centimetre',1e-2),
+   F('Hz','hertz',(v,x)=>x/v,(b,x)=>x/b),F('kHz','kilohertz',(v,x)=>x/(v*1e3),(b,x)=>x/b/1e3),F('MHz','megahertz',(v,x)=>x/(v*1e6),(b,x)=>x/b/1e6),F('ms','period, ms',(v,x)=>x*v/1e3,(b,x)=>b/x*1e3)],
+   {aux:{k:'Velocity',u:'m/s',d:'2000'},note:'wavelength = velocity / frequency.',lo:{v:0,s:1,hard:1,m:'Wavelength must be above zero.'}}),
+  Qn('Velocity ⇄ slowness (DT)','µs/ft','m/s',[U('m/s','metre / second',1),U('km/s','kilometre / second',1e3),U('ft/s','foot / second',FT),
+   R('µs/ft','sonic slowness, µs per foot',1e-6/FT),R('µs/m','slowness, µs per metre',1e-6),R('s/km','slowness, s per km',1e-3)],{lo:POS}),
+  Qn('Acoustic impedance','MRayl','(g/cc)(m/s)',[U('Rayl','kg / (m²·s)',1),U('kRayl','thousand Rayl',1e3),U('MRayl','million Rayl (10⁶ kg/m²s)',1e6),U('(g/cc)(m/s)','g/cm³ × m/s',1e3),U('(g/cc)(ft/s)','g/cm³ × ft/s',1e3*FT)]),
+  Qn('Amplitude ratio ⇄ dB','dB','ratio',[U('ratio','amplitude ratio',1),U('%','amplitude, % of reference',.01),F('dB','decibel (20·log₁₀ amplitude)',v=>Math.pow(10,v/20),b=>20*Math.log10(b)),
+   F('Np','neper',v=>Math.exp(v),b=>Math.log(b)),F('power ×','power ratio',v=>Math.sqrt(v),b=>b*b)],{lo:{v:0,s:1,hard:1,m:'Ratio must be above zero.'},note:'dB = 20·log₁₀(amplitude ratio) = 10·log₁₀(power ratio).'}),
+  Qn('Resistivity ⇄ conductivity','Ω·m','mS/m',[U('mΩ·m','milliohm-metre',1e-3),U('Ω·m','ohm-metre',1),U('kΩ·m','kiloohm-metre',1e3),U('Ω·cm','ohm-centimetre',1e-2),U('Ω·ft','ohm-foot',FT),
+   R('S/m','siemens / metre',1),R('mS/m','millisiemens / m (mmho/m)',1e-3),R('mS/cm','millisiemens / cm',.1),R('µS/cm','microsiemens / cm',1e-4)],{lo:POS}),
+  Qn('Gravity (acceleration)','mGal','µm/s²',[U('m/s²','metre / s²',1),U('Gal','gal (cm/s²)',1e-2),U('mGal','milligal',1e-5),U('µGal','microgal',1e-8),U('µm/s²','gravity unit (g.u.)',1e-6),U('ft/s²','foot / s²',FT),U('g','standard gravity',G0)]),
+  Qn('Magnetic field','nT','µT',[U('T','tesla',1),U('mT','millitesla',1e-3),U('µT','microtesla',1e-6),U('nT','nanotesla',1e-9),U('pT','picotesla',1e-12),U('γ','gamma (= nT)',1e-9),U('G','gauss',1e-4),U('mG','milligauss',1e-7)])]),
+
+ Cg('Drilling',1,'Drilling mechanics',[
+  Qn('Force (WOB, hookload)','klbf','kN',[U('N','newton',1),U('daN','decanewton',10),U('kN','kilonewton',1e3),U('MN','meganewton',1e6),U('kgf','kilogram-force',G0),U('tf','tonne-force',1e3*G0),
+   U('lbf','pound-force',4.4482216152605),U('klbf','kip (1000 lbf)',4448.2216152605),U('tonf (US)','short ton-force',8896.443230521),U('tonf (UK)','long ton-force',9964.01641818352)]),
+  Qn('Torque','klbf·ft','kN·m',[U('N·m','newton-metre',1),U('daN·m','decanewton-metre',10),U('kN·m','kilonewton-metre',1e3),U('kgf·m','kilogram-force metre',G0),
+   U('lbf·in','pound-force inch',.1129848290276),U('lbf·ft','pound-force foot',1.3558179483314),U('klbf·ft','kip-foot (ft-klbs)',1355.8179483314)]),
+  Qn('Power','hp','kW',[U('W','watt',1),U('kW','kilowatt',1e3),U('MW','megawatt',1e6),U('hp','mechanical horsepower',745.69987158227),U('PS','metric horsepower (CV)',735.49875),
+   U('ft·lbf/s','foot-pound-force / s',1.3558179483314),U('Btu/h','BTU / hour',.29307107017),U('kcal/h','kilocalorie / hour',1.163),
+   U('kcal/d','kilocalorie / day',1.163/24),U('Btu/d','BTU / day',.29307107017/24),U('kWh/d','kilowatt-hour / day',1e3/24),U('MWh/d','megawatt-hour / day',1e6/24),
+   U('MJ/d','megajoule / day',1e6/86400),U('GJ/d','gigajoule / day',1e9/86400),U('MMBtu/d','million BTU / day',1055055852.62/86400)]),
+  Qn('Rotary speed','rpm','rad/s',[U('rpm','revolutions / min',1/60),U('rev/s','revolutions / s (Hz)',1),U('rad/s','radians / s',1/(2*PI)),U('°/s','degrees / s',1/360),U('rev/h','revolutions / hour',1/3600),U('rev/d','revolutions / day',1/86400),U('°/min','degrees / min',1/21600),U('°/h','degrees / hour',1/1296000),U('°/d','degrees / day',1/31104000)]),
+  Qn('Rate of penetration (ROP)','ft/h','m/h',[U('m/h','metre / hour',1),U('ft/h','foot / hour',FT),U('m/min','metre / minute',60),U('ft/min','foot / minute',18.288),U('m/d','metre / day',1/24),U('ft/d','foot / day',FT/24),
+   R('min/m','minutes per metre',1/60),R('min/ft','minutes per foot',1/18.288)],{lo:POS}),
+  Qn('Dogleg severity / curvature','°/100ft','°/30m',[U('°/10m','° per 10 m',1/10),U('°/30m','° per 30 m',1/30),U('°/100m','° per 100 m',1/100),U('°/100ft','° per 100 ft',1/(100*FT)),U('°/m','° per metre',1),
+   U('°/ft','° per foot',1/FT),U('rad/m','radian / metre',180/PI),R('R (m)','radius of curvature, m',PI/180),R('R (ft)','radius of curvature, ft',FT*PI/180)],{lo:POS}),
+  Qn('Capacity / displacement','bbl/ft','L/m',[U('m³/m','m³ per metre',1),U('L/m','litre per metre',1e-3),U('bbl/m','barrel per metre',BBL),U('bbl/ft','barrel per foot',BBL/FT),U('gal/ft','US gallon per foot',GAL/FT),
+   U('ft³/ft','cubic foot per foot',.09290304),U('ft³/m','cubic foot per metre',CF),R('ft/bbl','feet per barrel',FT/BBL),R('m/m³','metres per m³',1),R('ft/gal','feet per US gallon',FT/GAL)],{lo:POS}),
+  Qn('Pipe weight (linear mass)','lb/ft','kg/m',[U('kg/m','kilogram / metre',1),U('kg/ft','kilogram / foot',1/FT),U('lb/ft','pound / foot (ppf)',1.4881639436),U('lb/yd','pound / yard',.4960546479),U('lb/in','pound / inch',17.857967323)]),
+  Qn('Azimuth ⇄ quadrant bearing','°','N/S °E/W',[F('°','azimuth, degrees from north (0–360)',v=>wrap(v),b=>b),S('N/S °E/W','quadrant bearing, e.g. N 45° E',v=>wrap(v),b=>b,quadD,quadP),S('° ′ ″','degrees-minutes-seconds',v=>wrap(v),b=>b,dmsD,dmsP),
+   F('rad','radian',v=>wrap(v*180/PI),b=>b*PI/180),F('grad','gradian (400 per circle)',v=>wrap(v*.9),b=>b/.9),F('mil','NATO mil (6400 per circle)',v=>wrap(v*360/6400),b=>b*6400/360)],
+   {v:'135',note:'Quadrant input: N 45° E, S30W, N, E … (S 45° E = azimuth 135°). A plain number is read as an azimuth.'}),
+  Qn('True / magnetic / grid north','Magnetic N','True N',[F('True N','azimuth from true north, °',v=>wrap(v),b=>b),F('Magnetic N','azimuth from magnetic north, °',(v,d)=>wrap(v+d),(b,d)=>wrap(b-d)),F('Grid N','azimuth from grid north, °',(v,d,c)=>wrap(v+c),(b,d,c)=>wrap(b-c))],
+   {aux:[AUX('Magnetic declination (+E / −W)','°',2,{mn:-90,mx:90}),AUX('Grid convergence (+E / −W)','°',1,{mn:-45,mx:45})],v:'90',note:'True = Magnetic + declination; Grid = True − convergence (both positive when east of true north).'})]),
+ // ───────── energy, mud, tubulars, petrophysics, rock, gas, economics, geology (added) ─────────
+ Cg('Energy',1,'Energy, heating value & LNG',[
+  Qn('Energy','MMBtu','GJ',[U('J','joule',1),U('kJ','kilojoule',1e3),U('MJ','megajoule',1e6),U('GJ','gigajoule',1e9),U('TJ','terajoule',1e12),U('PJ','petajoule',1e15),
+   U('kWh','kilowatt-hour',KWH),U('MWh','megawatt-hour',KWH*1e3),U('GWh','gigawatt-hour',KWH*1e6),U('TWh','terawatt-hour',KWH*1e9),
+   U('cal','calorie (thermochemical)',4.184),U('kcal','kilocalorie (IT)',KCAL),U('ft·lbf','foot-pound-force',1.3558179483314),
+   U('Btu','British thermal unit (IT)',BTU),U('MMBtu','million Btu',MMBTU),U('therm','therm (US, 10⁵ Btu)',THERM),U('quad','quadrillion Btu',BTU*1e15),
+   U('toe','tonne of oil equivalent (41.868 GJ)',TOE),U('ktoe','thousand toe',TOE*1e3),U('Mtoe','million toe',TOE*1e6),U('tce','tonne of coal equivalent (29.3076 GJ)',TCE),
+   U('boe','barrel of oil equivalent (5.8 MMBtu)',BOE),U('Mboe','thousand boe',BOE*1e3),U('MMboe','million boe',BOE*1e6)],
+   {note:'Btu = IT Btu (1055.056 J); toe = 10⁷ kcal(IT); boe = 5.8 MMBtu (≈ 6.119 GJ). Heating-value basis, not price.'}),
+  Qn('Heating value (per volume)','Btu/scf','MJ/m³',[U('J/m³','joule / m³',1),U('kJ/m³','kilojoule / m³',1e3),U('MJ/m³','megajoule / m³',1e6),U('GJ/m³','gigajoule / m³',1e9),
+   U('kWh/m³','kilowatt-hour / m³',KWH),U('kcal/m³','kilocalorie / m³',KCAL),U('Btu/scf','Btu / standard ft³',BTU/CF),U('Btu/m³','Btu / m³',BTU),U('MMBtu/Mscf','million Btu / thousand scf (= 1000 Btu/scf)',MMBTU/(1e3*CF)),
+   U('therm/Mscf','therm / thousand scf',THERM/(1e3*CF)),U('boe/Mscf','boe / thousand scf',BOE/(1e3*CF))],
+   {note:'Pure volume basis: 1 Btu/ft³ = 37.259 kJ/m³ (no correction between the scf @ 60 °F and m³ @ 15 °C bases; see Gas › volume correction).'}),
+  Qn('Heating value (per mass)','MJ/kg','Btu/lb',[U('J/kg','joule / kg',1),U('kJ/kg','kilojoule / kg',1e3),U('MJ/kg','megajoule / kg',1e6),U('GJ/t','gigajoule / tonne',1e6),U('kWh/kg','kilowatt-hour / kg',KWH),
+   U('kcal/kg','kilocalorie / kg',KCAL),U('Btu/lb','Btu / pound',BTU/LB),U('MMBtu/t','million Btu / tonne',MMBTU/1e3),U('MMBtu/ton (US)','million Btu / short ton',MMBTU/907.18474)]),
+  Qn('LNG (tonne ⇄ MMBtu ⇄ m³ ⇄ Bcf)','t','MMBtu',[U('kg','kilogram LNG',1e-3),U('t','tonne LNG',1),U('kt','thousand tonnes LNG',1e3),U('Mt','million tonnes LNG',1e6),
+   F('MMBtu','million Btu',(v,E)=>v/E,(b,E)=>b*E),F('TBtu','trillion Btu',(v,E)=>v*1e6/E,(b,E)=>b*E/1e6),F('GJ','gigajoule',(v,E)=>v/1.05505585262/E,(b,E)=>b*E*1.05505585262),
+   F('m³ (LNG)','cubic metre of liquid LNG',(v,E,d)=>v*d/1e3,(b,E,d)=>b*1e3/d),F('bbl (LNG)','barrel of liquid LNG',(v,E,d)=>v*BBL*d/1e3,(b,E,d)=>b*1e3/(BBL*d)),
+   F('Mscf (regas)','thousand scf of regasified gas',(v,E,d,h)=>v*h/1e3/E,(b,E,d,h)=>b*E*1e3/h),F('MMscf (regas)','million scf of regasified gas',(v,E,d,h)=>v*h/E,(b,E,d,h)=>b*E/h),
+   F('Bcf (regas)','billion ft³ of regasified gas',(v,E,d,h)=>v*h*1e3/E,(b,E,d,h)=>b*E/(h*1e3)),F('Sm³ (regas)','standard m³ of regasified gas',(v,E,d,h)=>v/CF*h/1e6/E,(b,E,d,h)=>b*E*1e6*CF/h)],
+   {aux:[AUX('LNG energy content (GHV)','MMBtu/t',52),AUX('LNG liquid density','kg/m³',450),AUX('Regas heating value','Btu/scf',1050)],
+    note:'Typical LNG: 52 MMBtu/t, 430–470 kg/m³; 1 t ≈ 48–50 Mscf regas. Edit the three inputs for your cargo / contract.'}),
+  Qn('LNG rate (Mtpa ⇄ Bcf/d)','Mtpa','Bcf/d (regas)',[U('t/y','tonne / year',1),U('kt/y','thousand tonne / year',1e3),U('Mtpa','million tonnes / year',1e6),U('t/d','tonne / day',DY),U('kt/d','thousand tonne / day',DY*1e3),
+   F('MMBtu/d','million Btu / day',(v,E)=>v/E*DY,(b,E)=>b*E/DY),F('MMscf/d (regas)','million scf / day',(v,E,h)=>v*h/E*DY,(b,E,h)=>b*E/(h*DY)),
+   F('Bcf/d (regas)','billion ft³ / day',(v,E,h)=>v*h*1e3/E*DY,(b,E,h)=>b*E/(h*1e3*DY)),F('Bcf/y (regas)','billion ft³ / year',(v,E,h)=>v*h*1e3/E,(b,E,h)=>b*E/(h*1e3))],
+   {aux:[AUX('LNG energy content (GHV)','MMBtu/t',52),AUX('Regas heating value','Btu/scf',1050)],note:'1 Mtpa ≈ 48 Bcf/y ≈ 0.13 Bcf/d at these defaults.'})]),
+
+ Cg('Mud/Cement',1,'Mud rheology, hydraulics & cementing',[
+  Qn('Mud weight / gradient','ppg','psi/ft',G,{note:'SG referenced to water = 1000 kg/m³ (1 SG = 8.3454 ppg); g = 9.80665 m/s².'}),
+  Qn('Yield point / gel / shear stress','lbf/100ft²','Pa',[U('Pa','pascal (N/m²)',1),U('kPa','kilopascal',1e3),U('lbf/100ft²','pound-force / 100 ft²',0.4788025898),U('lbf/ft²','pound-force / ft²',47.88025898),
+   U('dyn/cm²','dyne / cm²',0.1),U('kgf/m²','kilogram-force / m²',G0),U('Fann dial °','Fann 35 dial reading (5.11 dyn/cm² per degree)',0.511)],{note:'YP is usually quoted in lbf/100ft² (≈ Fann dial θ300 − PV). 1 lbf/100ft² = 0.4788 Pa.'}),
+  Qn('Fann shear rate','rpm','s⁻¹',[U('s⁻¹','reciprocal second',1),U('min⁻¹','reciprocal minute',1/60),U('rpm','Fann R1-B1 rotor speed (γ̇ = 1.703·N)',1.703)],{note:'Fann 35 with R1–B1 geometry: shear rate = 1.703 × rpm  (600 rpm = 1022 s⁻¹, 300 rpm = 511 s⁻¹).'}),
+  Qn('Pump output per stroke','bbl/stk','L/stk',[U('m³/stk','cubic metre / stroke',1),U('L/stk','litre / stroke',1e-3),U('bbl/stk','barrel / stroke',BBL),U('gal/stk','US gallon / stroke',GAL),U('ft³/stk','cubic foot / stroke',CF),
+   R('stk/bbl','strokes per barrel',BBL),R('stk/m³','strokes per m³',1),R('stk/L','strokes per litre',1e-3),R('stk/gal','strokes per US gallon',GAL)],{lo:POS}),
+  Qn('Pump rate (stk/min ⇄ flow)','stk/min','gal/min',[F('stk/min','strokes / minute',(v,o)=>v*o*BBL/60,(b,o)=>b*60/(o*BBL)),U('m³/s','cubic metre / s',1),U('m³/min','cubic metre / min',1/60),U('m³/h','cubic metre / hour',1/3600),
+   U('L/min','litre / min',1e-3/60),U('gal/min','US gallon / min (gpm)',GAL/60),U('bbl/min','barrel / min (bpm)',BBL/60),U('bbl/h','barrel / hour',BBL/3600),U('bbl/d','barrel / day',BBL/86400)],
+   {aux:[AUX('Output per stroke (at efficiency)','bbl/stk',0.1)],note:'Output per stroke should already include volumetric efficiency.'}),
+  Qn('Annular velocity','ft/min','m/min',[U('m/s','metre / second',1),U('m/min','metre / minute',1/60),U('m/h','metre / hour',1/3600),U('ft/s','foot / second',FT),U('ft/min','foot / minute',FT/60),U('ft/h','foot / hour',FT/3600),
+   AV('gal/min','flow, US gallon / min',GAL/60),AV('bbl/min','flow, barrel / min',BBL/60),AV('L/min','flow, litre / min',1e-3/60),AV('m³/min','flow, m³ / min',1/60)],
+   {aux:[AUX('Hole / casing ID','in',8.5),AUX('Pipe OD (0 = open)','in',5,{mn:0})],note:'v = Q / (π/4·(D² − d²)). Velocity ↔ flow units use the two diameters; velocity ↔ velocity ignore them.'}),
+  Qn('Cement: sacks ⇄ slurry volume','sk','bbl',[CE('sk','sack of cement (94 lb)',1),CE('Msk','thousand sacks',1e3),F('kg (dry cement)','kilogram of dry cement',(v,y)=>v/SK*y*CF,(b,y)=>b*SK/(y*CF)),F('t (dry cement)','tonne of dry cement',(v,y)=>v*1e3/SK*y*CF,(b,y)=>b*SK/(1e3*y*CF)),
+   F('lb (dry cement)','pound of dry cement',(v,y)=>v/94*y*CF,(b,y)=>b*94/(y*CF)),U('ft³','slurry, cubic foot',CF),U('bbl','slurry, barrel',BBL),U('gal','slurry, US gallon',GAL),U('m³','slurry, cubic metre',1),U('L','slurry, litre',1e-3)],
+   {aux:[AUX('Slurry yield','ft³/sk',1.15)],note:'1 sack = 94 lb = 42.64 kg. Yield = slurry volume per sack of dry cement (neat class G ≈ 1.15 ft³/sk @ 15.8 ppg).'}),
+  Qn('Cement slurry yield','ft³/sk','L/sk',[U('ft³/sk','cubic foot / sack',CF),U('L/sk','litre / sack',1e-3),U('m³/sk','m³ / sack',1),U('gal/sk','US gallon / sack',GAL),U('bbl/sk','barrel / sack',BBL),U('m³/t','m³ / tonne of cement (= L/kg)',SK/1e3)],{lo:POS}),
+  Qn('Slurry density','ppg','SG',[U('ppg','pound / US gallon',PPG),U('SG','specific gravity',1000),U('kg/m³','kilogram / m³',1),U('kg/L','kilogram / litre',1000),U('g/cm³','gram / cm³',1000),U('lb/ft³','pound / cubic foot',LB/CF)],{lo:POS}),
+  Qn('Slurry density ⇄ yield ⇄ mix water','ppg','ft³/sk (yield)',[U('ppg','slurry density, pound / US gallon',1),F('SG','slurry density, specific gravity',v=>v*W8,b=>b/W8),F('kg/m³','slurry density, kg / m³',v=>v/PPG,b=>b*PPG),F('lb/ft³','slurry density, lb / ft³',v=>v/7.48051948,b=>b*7.48051948),
+   F('ft³/sk (yield)','slurry yield, ft³ per sack',(v,s)=>{const V0=94/(s*W8),w=v*7.48051948-V0;return w>=0?(94+W8*w)/(V0+w):NaN;},(b,s)=>{const V0=94/(s*W8),w=(94-V0*b)/(b-W8);return w>=0?(V0+w)/7.48051948:NaN;}),
+   F('L/sk (yield)','slurry yield, litre per sack',(v,s)=>{const V0=94/(s*W8),w=v/(GAL*1e3)-V0;return w>=0?(94+W8*w)/(V0+w):NaN;},(b,s)=>{const V0=94/(s*W8),w=(94-V0*b)/(b-W8);return w>=0?(V0+w)*GAL*1e3:NaN;}),
+   F('gal/sk (water)','mix water, US gallon per sack',(v,s)=>{const V0=94/(s*W8);return v>=0?(94+W8*v)/(V0+v):NaN;},(b,s)=>{const V0=94/(s*W8),w=(94-V0*b)/(b-W8);return w>=0?w:NaN;}),
+   F('L/sk (water)','mix water, litre per sack',(v,s)=>{const V0=94/(s*W8),w=v/(GAL*1e3);return v>=0?(94+W8*w)/(V0+w):NaN;},(b,s)=>{const V0=94/(s*W8),w=(94-V0*b)/(b-W8);return w>=0?w*GAL*1e3:NaN;}),
+   F('% BWOC','mix water, % by weight of cement',(v,s)=>{const V0=94/(s*W8),w=v/100*94/W8;return v>=0?(94+W8*w)/(V0+w):NaN;},(b,s)=>{const V0=94/(s*W8),w=(94-V0*b)/(b-W8);return w>=0?w*W8/94*100:NaN;})],
+   {aux:[AUX('Cement specific gravity','SG',3.14)],v:'15.8',lo:{v:W8,s:1,hard:1,m:'Neat slurry must be denser than water (8.345 ppg).'},note:'Neat cement + water only (absolute-volume method, no additives): ρ = (94 + 8.345·W) / (V₀ + W), V₀ = 94/(SG·8.345) gal.'})]),
+
+ Cg('Tubulars',1,'Tubulars & casing',[
+  Qn('Diameter (inch fractions ⇄ mm)','in (frac.)','mm',[S('in (frac.)','inch as a fraction, e.g. 9 5/8',v=>v*.0254,b=>b/.0254,fracD,fracP),U('in','inch (decimal)',.0254),U('mm','millimetre',1e-3),U('cm','centimetre',1e-2),U('m','metre',1),U('ft','foot',FT),U('mil','thou (1/1000 in)',2.54e-5),U('1/64 in','sixty-fourth of an inch',.0254/64)],
+   {v:'9 5/8',note:'Type fractions as 9 5/8, 13-3/8, 5/8 or decimals. Fraction output is rounded to 1/64 in ("≈" when not exact).'}),
+  Qn('Nominal weight ⇄ kg/m','lb/ft','kg/m',[U('kg/m','kilogram / metre',1),U('kg/ft','kilogram / foot',1/FT),U('lb/ft','pound / foot (ppf, nominal weight)',1.4881639436),U('lb/yd','pound / yard',.4960546479),U('lb/in','pound / inch',17.857967323),
+   U('N/m','weight force / metre',1/G0),U('kN/m','weight force / metre (kN)',1e3/G0)]),
+  Qn('Burst / collapse / tensile strength','psi','MPa',STRESS,{note:'Same units for burst, collapse, yield and ultimate tensile strength (API grade yield: N80 = 80 ksi = 552 MPa).'}),
+  Qn('Tensile load (body yield, joint)','klbf','kN',FORCE.slice())]),
+
+ Cg('Petrophys.',1,'Petrophysics: log units',[
+  Qn('Gamma ray (API) ⇄ shale volume','gAPI','Vsh Larionov (Tertiary)',[U('gAPI','gamma ray, API units',1),F('IGR (frac)','gamma-ray index, fraction',(v,mn,mx)=>mn+v*(mx-mn),(b,mn,mx)=>igr(b,mn,mx)),F('IGR (%)','gamma-ray index, %',(v,mn,mx)=>mn+v/100*(mx-mn),(b,mn,mx)=>igr(b,mn,mx)*100),
+   vshU('Vsh linear','Vsh = IGR',i=>i,i=>i),vshU('Vsh Larionov (Tertiary)','Vsh = 0.083·(2^(3.7·IGR) − 1)',i=>.083*(Math.pow(2,3.7*i)-1),v=>Math.log2(1+v/.083)/3.7),
+   vshU('Vsh Larionov (older)','Vsh = 0.33·(2^(2·IGR) − 1)',i=>.33*(Math.pow(2,2*i)-1),v=>Math.log2(1+v/.33)/2),vshU('Vsh Clavier','Vsh = 1.7 − √(3.38 − (IGR + 0.7)²)',i=>1.7-Math.sqrt(3.38-Math.pow(i+.7,2)),v=>Math.sqrt(3.38-Math.pow(1.7-v,2))-.7),
+   vshU('Vsh Steiber','Vsh = IGR / (3 − 2·IGR)',i=>i/(3-2*i),v=>3*v/(1+2*v))],
+   {aux:[AUX('GR clean sand (min)','gAPI',20,{mn:0}),AUX('GR shale (max)','gAPI',120,{mn:0})],v:'60',note:'IGR = (GR − GRmin)/(GRmax − GRmin). Vsh formulas take / return fractions (0–1).'}),
+  Qn('Neutron porosity','pu','frac',[U('pu','porosity unit (log scale)',.01),U('%','percent',.01),U('frac','fraction (v/v)',1),U('‰','per mille',1e-3)],{note:'Log scale (limestone / sandstone / dolomite) is not converted; 1 pu = 1 % = 0.01 v/v.'}),
+  Qn('Density ⇄ porosity','g/cm³','φ (%)',[U('g/cm³','bulk density',1),U('kg/m³','bulk density',1e-3),U('lb/ft³','bulk density',LB/CF/1000),U('SG','bulk density, specific gravity',1),
+   F('φ (frac)','density porosity, fraction',(v,ma,fl)=>ma-v*(ma-fl),(b,ma,fl)=>ma===fl?NaN:(ma-b)/(ma-fl)),F('φ (%)','density porosity, %',(v,ma,fl)=>ma-v/100*(ma-fl),(b,ma,fl)=>ma===fl?NaN:(ma-b)/(ma-fl)*100)],
+   {aux:[AUX('Matrix density','g/cm³',2.65),AUX('Fluid density','g/cm³',1)],v:'2.3',note:'φ = (ρma − ρb)/(ρma − ρfl). Matrix: sandstone 2.65, limestone 2.71, dolomite 2.87 g/cm³; fluid: fresh 1.0, brine ≈ 1.1.'}),
+  Qn('Sonic DT ⇄ porosity','µs/ft','φ Wyllie (%)',[U('µs/ft','sonic transit time',1),U('µs/m','transit time, µs / m',FT),
+   F('φ Wyllie (frac)','Wyllie time-average, fraction',(v,m,f)=>m+v*(f-m),(b,m,f)=>f===m?NaN:(b-m)/(f-m)),F('φ Wyllie (%)','Wyllie time-average, %',(v,m,f)=>m+v/100*(f-m),(b,m,f)=>f===m?NaN:(b-m)/(f-m)*100),
+   F('φ RHG (frac)','Raymer-Hunt-Gardner, fraction',(v,m,f)=>1/(Math.pow(1-v,2)/m+v/f),(b,m,f)=>{const s=1/b,k=1/f*1/f-4/m*(1/f-s);if(k<0)return NaN;return 1-(1/f+Math.sqrt(k))/(2/m);}),
+   F('φ RHG (%)','Raymer-Hunt-Gardner, %',(v,m,f)=>1/(Math.pow(1-v/100,2)/m+v/100/f),(b,m,f)=>{const s=1/b,k=1/f*1/f-4/m*(1/f-s);if(k<0)return NaN;return(1-(1/f+Math.sqrt(k))/(2/m))*100;})],
+   {aux:[AUX('Matrix slowness (Δtma)','µs/ft',55.5),AUX('Fluid slowness (Δtf)','µs/ft',189)],lo:POS,v:'80',note:'Δtma: sandstone 55.5, limestone 47.5, dolomite 43.5 µs/ft; fluid ≈ 189 µs/ft (fresh water). No compaction correction.'}),
+  Qn('Rw ⇄ NaCl salinity ⇄ temperature','Rw @ T','ppm',[U('ppm','NaCl, ppm (≈ mg/L)',1),U('kppm','NaCl, thousand ppm',1e3),U('g/L','NaCl, g/L (≈ kppm)',1e3),U('wt %','NaCl, weight percent',1e4),
+   F('Rw @ T','water resistivity at the temperature below, Ω·m',(v,T)=>ppmRw(v*(T+6.77)/81.77),(b,T)=>rw75(b)*81.77/(T+6.77)),F('Rw @ 75 °F','water resistivity at 75 °F, Ω·m',v=>ppmRw(v),b=>rw75(b)),
+   F('σw @ T (S/m)','water conductivity at T, S/m',(v,T)=>ppmRw(1/v*(T+6.77)/81.77),(b,T)=>1/(rw75(b)*81.77/(T+6.77))),F('σw @ T (mS/cm)','water conductivity at T, mS/cm',(v,T)=>ppmRw(10/v*(T+6.77)/81.77),(b,T)=>10/(rw75(b)*81.77/(T+6.77)))],
+   {aux:[AUX('Formation temperature','°F',150,{mn:-6})],lo:POS,v:'0.05',note:'Rw₇₅ = 0.0123 + 3647.5 / ppm^0.955 (empirical NaCl fit) and Arps: Rw₂ = Rw₁·(T₁ + 6.77)/(T₂ + 6.77), T in °F. Approximate vs. chart Gen-9.'})]),
+
+ Cg('Rock mech.',1,'Rock mechanics',[
+  Qn('Young\'s / bulk modulus','Mpsi','GPa',[U('Pa','pascal',1),U('kPa','kilopascal',1e3),U('MPa','megapascal',1e6),U('GPa','gigapascal',1e9),U('bar','bar',1e5),U('kbar','kilobar',1e8),U('psi','pound / sq in',PSI),U('ksi','kilo-psi',PSI*1e3),U('Mpsi','mega-psi (10⁶ psi)',PSI*1e6),U('ksc','kgf/cm²',98066.5)]),
+  Qn('E ⇄ K ⇄ G (Poisson ratio input)','E (Mpsi)','E (GPa)',[U('E (GPa)','Young\'s modulus, GPa',1e9),U('E (MPa)','Young\'s modulus, MPa',1e6),U('E (Mpsi)','Young\'s modulus, 10⁶ psi',PSI*1e6),
+   F('K (GPa)','bulk modulus, GPa',(v,n)=>3*v*1e9*(1-2*n),(b,n)=>b/(3*(1-2*n))/1e9),F('K (Mpsi)','bulk modulus, 10⁶ psi',(v,n)=>3*v*PSI*1e6*(1-2*n),(b,n)=>b/(3*(1-2*n))/(PSI*1e6)),
+   F('G (GPa)','shear modulus, GPa',(v,n)=>2*v*1e9*(1+n),(b,n)=>b/(2*(1+n))/1e9),F('G (Mpsi)','shear modulus, 10⁶ psi',(v,n)=>2*v*PSI*1e6*(1+n),(b,n)=>b/(2*(1+n))/(PSI*1e6))],
+   {aux:[AUX('Poisson\'s ratio','',0.25,{mn:-1,mx:0.5})],note:'Isotropic: K = E / 3(1 − 2ν), G = E / 2(1 + ν).'}),
+  Qn('Stress','psi','MPa',STRESS.slice()),
+  Qn('Fracture gradient','psi/ft','ppg',G,{note:'Fracture gradient as pressure gradient or equivalent mud weight. SG referenced to water = 1000 kg/m³.'}),
+  Qn('Fracture pressure ⇄ gradient (TVD)','psi/ft','psi @TVD',G.concat([F('psi @TVD','pressure at TVD, psi',(v,d)=>v*PSI/d,(b,d)=>b*d/PSI),F('MPa @TVD','pressure at TVD, MPa',(v,d)=>v*1e6/d,(b,d)=>b*d/1e6),F('bar @TVD','pressure at TVD, bar',(v,d)=>v*1e5/d,(b,d)=>b*d/1e5)]),
+   {aux:[AUX('True vertical depth','m',3000)],note:'Gradient = pressure / TVD (depth in metres; 1 ft = 0.3048 m).'}),
+  Qn('UCS (unconfined compressive strength)','MPa','psi',STRESS.slice())]),
+
+ Cg('Thermal',1,'Thermal properties',[
+  Qn('Thermal conductivity','W/m·K','Btu/h·ft·°F',[U('W/m·K','watt / (m·K)',1),U('mW/m·K','milliwatt / (m·K)',1e-3),U('W/cm·K','watt / (cm·K)',100),U('Btu/h·ft·°F','Btu / (h·ft·°F)',1.730734666),U('Btu·in/h·ft²·°F','Btu·in / (h·ft²·°F)',.14422788),
+   U('cal/s·cm·°C','calorie / (s·cm·°C)',418.4),U('mcal/s·cm·°C','millical / (s·cm·°C) (TCU)',.4184),U('kcal/h·m·°C','kilocalorie / (h·m·°C)',1.163)]),
+  Qn('Heat flow','mW/m²','HFU',[U('W/m²','watt / m²',1),U('mW/m²','milliwatt / m²',1e-3),U('HFU','heat-flow unit (µcal/cm²·s)',.04184),U('cal/cm²·s','calorie / (cm²·s)',41840),U('Btu/h·ft²','Btu / (h·ft²)',3.15459075),U('kcal/h·m²','kilocalorie / (h·m²)',1.163),U('W/ft²','watt / ft²',1/.09290304)],{note:'1 HFU = 41.84 mW/m².'}),
+  Qn('Specific heat capacity','kJ/kg·K','Btu/lb·°F',[U('J/kg·K','joule / (kg·K)',1),U('kJ/kg·K','kilojoule / (kg·K) (= J/g·K)',1e3),U('cal/g·°C','calorie / (g·°C) (= kcal/kg·°C)',4184),U('Btu/lb·°F','Btu / (lb·°F)',4186.8),U('kWh/kg·K','kilowatt-hour / (kg·K)',KWH)])]),
+
+ Cg('Gas',1,'Gas volume, gravity & trace gases',[
+  Qn('Gas volume (base P / T correction)','scf','Sm³',[U('Sm³','standard m³ (15 °C, 101.325 kPa)',1),U('Nm³','normal m³ (0 °C, 101.325 kPa)',TS/TN),U('scf','scf (60 °F, 14.696 psia)',CF*SB(14.696*PSI,T60)),U('Mscf','thousand scf (60 °F, 14.696 psia)',1e3*CF*SB(14.696*PSI,T60)),
+   U('MMscf','million scf (60 °F, 14.696 psia)',1e6*CF*SB(14.696*PSI,T60)),U('Bscf','billion scf (60 °F, 14.696 psia)',1e9*CF*SB(14.696*PSI,T60)),U('scf @14.73','scf (60 °F, 14.73 psia)',CF*SB(14.73*PSI,T60)),
+   F('m³ @ P,T','m³ at the custom P and T below',(v,P,T)=>v*SB(P*1e3,T+TN),(b,P,T)=>b/SB(P*1e3,T+TN)),F('ft³ @ P,T','ft³ at the custom P and T below',(v,P,T)=>v*CF*SB(P*1e3,T+TN),(b,P,T)=>b/(CF*SB(P*1e3,T+TN))),
+   U('kmol','kilomole (ideal gas)',RGAS*1e3*TS/PS),U('lbmol','pound-mole (ideal gas)',LB*RGAS*1e3*TS/PS)],
+   {aux:[AUX('Custom base pressure (abs)','kPa',101.325),AUX('Custom base temperature','°C',15,{mn:-273})],note:'Ideal gas (Z = 1): V₂ = V₁·(P₁/P₂)·(T₂/T₁). 1 scf = 0.02832 m³ at 60 °F, but only 0.02827 Sm³ at 15 °C.'}),
+  Qn('Gas gravity ⇄ molecular weight','γg','g/mol',[U('γg','gas gravity (air = 1)',1),U('g/mol','molecular weight',1/28.9647),U('kg/kmol','molecular weight',1/28.9647),U('lb/lbmol','molecular weight',1/28.9647),
+   F('ρ kg/m³','ideal / real-gas density at the P, T and Z below',(v,P,T,Z)=>v*Z*RGAS*(T+TN)/(P*28.9647),(b,P,T,Z)=>b*28.9647*P/(Z*RGAS*(T+TN)))],
+   {lo:POS,aux:[AUX('Pressure (abs)','kPa',101.325),AUX('Temperature','°C',15,{mn:-273}),AUX('Z factor','',1)],note:'MW = 28.9647 × γg. Density row: ρ = P·MW / (Z·R·T).'}),
+  Qn('ppm ⇄ mg/m³ (H₂S, CO₂, …)','ppmv','mg/m³',[U('ppmv','parts per million by volume',1),U('ppbv','parts per billion by volume',1e-3),U('vol %','volume percent',1e4),
+   F('mg/m³','milligram / m³ at the T and P below',(v,M,P,T)=>v*RGAS*(T+TN)/(M*P)*1,(b,M,P,T)=>b*M*P/(RGAS*(T+TN))),F('µg/m³','microgram / m³ at the T and P below',(v,M,P,T)=>v*1e-3*RGAS*(T+TN)/(M*P),(b,M,P,T)=>b*1e3*M*P/(RGAS*(T+TN))),
+   F('g/m³','gram / m³ at the T and P below',(v,M,P,T)=>v*1e3*RGAS*(T+TN)/(M*P),(b,M,P,T)=>b*1e-3*M*P/(RGAS*(T+TN))),F('gr/100 ft³','grain / 100 ft³ at the T and P below',(v,M,P,T)=>v*64.79891/(100*CF)*RGAS*(T+TN)/(M*P),(b,M,P,T)=>b*M*P/(RGAS*(T+TN))*100*CF/64.79891)],
+   {aux:[AUX('Molecular weight','g/mol',34.08),AUX('Pressure (abs)','kPa',101.325),AUX('Temperature','°C',15,{mn:-273})],note:'H₂S 34.08, CO₂ 44.01, CH₄ 16.04, N₂ 28.01 g/mol. mg/m³ = ppmv · MW · P / (R·T) with P in kPa.'})]),
+
+ Cg('Econ./HSE',1,'Pricing & emissions',[
+  Qn('Oil price ($/bbl ⇄ $/m³ ⇄ $/t)','$/bbl','$/tonne',[U('$/m³','per cubic metre',1),U('$/bbl','per barrel',1/BBL),U('$/L','per litre',1e3),U('$/gal','per US gallon',1/GAL),
+   F('$/tonne','per metric tonne (API input)',(v,a)=>v*sgApi(a)*RW/1e3,(b,a)=>b*1e3/(sgApi(a)*RW)),F('$/kg','per kilogram (API input)',(v,a)=>v*1e3*sgApi(a)*RW/1e3,(b,a)=>b/(sgApi(a)*RW)),
+   F('$/ton (US)','per short ton (API input)',(v,a)=>v/0.90718474*sgApi(a)*RW/1e3,(b,a)=>b*1e3*0.90718474/(sgApi(a)*RW))],
+   {aux:[AUX('Crude gravity','°API',35,{mn:0})],note:'Any currency (no FX). SG = 141.5 / (131.5 + API); volumes at 60 °F.'}),
+  Qn('Gas price ($/MMBtu ⇄ $/Mscf)','$/MMBtu','$/Mscf',[U('$/MMBtu','per million Btu',1),U('$/GJ','per gigajoule',MMBTU/1e9),U('$/MWh','per megawatt-hour',MMBTU/(KWH*1e3)),U('$/kWh','per kilowatt-hour',MMBTU/KWH),U('$/therm','per therm',MMBTU/THERM),U('$/boe','per barrel of oil equivalent (5.8 MMBtu)',1/5.8),
+   F('$/Mscf','per thousand scf',(v,h)=>v*1e3/h,(b,h)=>b*h/1e3),F('$/MMscf','per million scf',(v,h)=>v*1e6/h,(b,h)=>b*h/1e6),F('$/m³','per standard m³',(v,h)=>v*1e6*CF/h,(b,h)=>b*h/(1e6*CF)),F('$/10³m³','per thousand m³',(v,h)=>v*1e3*CF/h,(b,h)=>b*h/(1e3*CF))],
+   {aux:[AUX('Heating value','Btu/scf',1037)],note:'Any currency (no FX). Mscf price = MMBtu price × heating value / 1000.'}),
+  Qn('Flared gas ⇄ CO₂e','Mscf','t CO₂e',[GV('scf','standard cubic foot flared',1),GV('Mscf','thousand scf flared',1e3),GV('MMscf','million scf flared',1e6),GV('Bscf','billion scf flared',1e9),GV('Sm³','standard m³ flared',1/CF),GV('10³m³','thousand m³ flared',1e3/CF),GV('10⁶m³','million m³ flared',1e6/CF),
+   F('MMBtu (flared)','heat content flared, MMBtu',(v,ef)=>v*ef,(b,ef)=>b/ef),U('kg CO₂e','kilogram CO₂e',1),U('t CO₂e','tonne CO₂e',1e3),U('kt CO₂e','thousand tonnes CO₂e',1e6),U('Mt CO₂e','million tonnes CO₂e',1e9),U('lb CO₂e','pound CO₂e',LB),U('ton CO₂e (US)','short ton CO₂e',907.18474)],
+   {aux:[AUX('Emission factor','kg CO₂e/MMBtu',53.06),AUX('Gas heating value','Btu/scf',1026)],note:'Complete combustion only (EPA default 53.06 kg CO₂/MMBtu natural gas). Add CH₄ / N₂O and uncombusted slip separately.'})]),
+
+ Cg('Geology',1,'Geological time & sedimentation',[
+  Qn('Geological time','Myr / Ma','yr',[U('s','second',1/31557600),U('day','day',1/365.25),U('yr','year',1),U('kyr / ka','thousand years',1e3),U('Myr / Ma','million years',1e6),U('Gyr / Ga','billion years',1e9)],{note:'ka / Ma / Ga = years before present; kyr / Myr / Gyr = durations.'}),
+  Qn('Sedimentation rate','m/Myr','cm/kyr',[U('m/Myr','metre / million years (= Bubnoff)',1e-6),U('m/kyr','metre / thousand years',1e-3),U('cm/kyr','centimetre / thousand years',1e-5),U('mm/kyr','millimetre / thousand years',1e-6),U('µm/yr','micrometre / year',1e-6),
+   U('mm/yr','millimetre / year',1e-3),U('cm/yr','centimetre / year',1e-2),U('m/yr','metre / year',1),U('ft/Myr','foot / million years',FT*1e-6),U('ft/kyr','foot / thousand years',FT*1e-3),U('B','Bubnoff unit (1 mm/kyr)',1e-6)],{note:'1 Bubnoff = 1 m/Myr = 1 mm/kyr = 1 µm/yr.'})]),
+
+ Cg('Land',1,'Land areas (section / township)',[
+  Qn('Land area','acre','ha',[U('m²','square metre',1),U('ft²','square foot',.09290304),U('ha','hectare',1e4),U('km²','square kilometre',1e6),U('acre','acre',4046.8564224),U('mi²','square mile',2589988.110336),
+   U('1/16 section','quarter-quarter section (40 acre)',4046.8564224*40),U('1/4 section','quarter section (160 acre)',4046.8564224*160),U('section','section (1 mi², 640 acre)',2589988.110336),U('township','township (36 sections, 6 × 6 mi)',2589988.110336*36)],{note:'US PLSS / Canadian DLS: 1 section = 1 mi² = 640 acre = 259.0 ha; 1 township = 36 sections.'})])
+
+];
+
+// ── UI ──
+const det=document.createElement('details');det.className='ut-det';det.id='uc-det';
+det.innerHTML='<summary class="shdr">10 &middot; Unit Converter</summary><div class="ut-sec" id="uc-form">'+
+ '<div class="uc-grp">General</div><div class="uc-cats" id="uc-cg"></div>'+
+ '<div class="uc-grp">Petroleum &amp; geoscience</div><div class="uc-cats" id="uc-co"></div>'+
+ '<select class="ut-in uc-q" id="uc-q" style="display:none" title="Property to convert"></select>'+
+ '<div id="uc-auxr" style="display:none"></div>'+
+ '<div class="uc-row"><input class="ut-in" id="uc-a" type="text" inputmode="decimal" value="1" title="Value to convert (edit either side)"><select class="ut-in" id="uc-ua" title="From unit"></select></div>'+
+ '<div class="uc-mid"><button class="btn" type="button" id="uc-sw" title="Swap units">&#8645;</button><button class="btn" type="button" id="uc-cp" title="Copy the result">Copy</button><span class="uc-eq" id="uc-eq"></span></div>'+
+ '<div class="uc-row"><input class="ut-in res" id="uc-b" type="text" inputmode="decimal" title="Result (you can also type here to convert back)"><select class="ut-in" id="uc-ub" title="To unit"></select></div>'+
+ '<div class="ut-hint" id="uc-note" style="display:none"></div>'+
+ '<details class="uc-all" open><summary>All units</summary><div class="uc-list" id="uc-list"></div></details>'+
+ '</div>';
+const host=$('calc-det');
+if(host){host.after(det);}
+else{const anchor=$('wdg-det')||$('cr-det');let grp=[...document.querySelectorAll('.ut-grp')].find(g=>g.textContent==='Calculators');
+ if(!grp){grp=document.createElement('div');grp.className='ut-grp';grp.textContent='Calculators';if(anchor)anchor.after(grp);else document.body.appendChild(grp);}
+ grp.after(det);}
+
+// ── formatting / parsing ──
+const ex=(x,s)=>x.toExponential(s-1).replace(/\.?0+e/,'e').replace('e+','e');
+const fmt=(x,s)=>{if(!isFinite(x))return '—';if(x===0)return '0';const a=Math.abs(x);return(a>=1e12||a<1e-4)?ex(x,s):String(parseFloat(x.toPrecision(s)));};
+const num=t=>{t=String(t==null?'':t).replace(/[,\s]/g,'');if(t==='')return null;const x=+t;return isFinite(x)?x:NaN;};
+
+let ci=0,qi=0,src='a';
+const A=$('uc-a'),B=$('uc-b'),UA=$('uc-ua'),UB=$('uc-ub'),QS=$('uc-q'),AXR=$('uc-auxr'),LST=$('uc-list'),EQ=$('uc-eq'),NT=$('uc-note');
+const cq=()=>C[ci].q[qi];
+const unit=sel=>cq().u[+sel.value];
+const auxs=q=>q.aux?(Array.isArray(q.aux)?q.aux:[q.aux]):[];                                   // auxiliary inputs (several allowed); each is passed to t / f after the value
+const auxOk=(a,x)=>x!=null&&isFinite(x)&&(a.mn!=null?x>=a.mn:x>0)&&(a.mx==null||x<=a.mx);
+const auxMsg=a=>'Enter '+a.k.toLowerCase()+' ('+(a.mn!=null?'≥ '+a.mn:'> 0')+(a.mx!=null?', ≤ '+a.mx:'')+').';
+const val=(u,b,xs)=>u.d?u.d(b,...xs):u.f(b,...xs);                                              // number, or text for units with a text display (quadrant bearing, inch fraction)
+const okv=r=>typeof r==='string'?r!=='':(r!=null&&isFinite(r));
+const txt=(r,s)=>typeof r==='string'?r:fmt(r,s);
+const pv=(u,t)=>u.p?u.p(t):num(t);
+
+function setQuant(j){
+ qi=j;const q=cq();src='a';
+ const opts=q.u.map((u,i)=>'<option value="'+i+'">'+u.s+' — '+u.n+'</option>').join('');
+ UA.innerHTML=opts;UB.innerHTML=opts;
+ UA.value=Math.max(0,q.u.findIndex(u=>u.s===q.a));UB.value=Math.max(0,q.u.findIndex(u=>u.s===q.b));
+ AXR.innerHTML='';const al=auxs(q);
+ al.forEach(a=>{const r=document.createElement('div');r.className='uc-aux';r.innerHTML='<span class="ut-k"></span><input class="ut-in" type="text" inputmode="decimal"><span class="ut-u"></span>';
+  r.children[0].textContent=a.k;r.children[1].value=a.d;r.children[2].textContent=a.u;AXR.appendChild(r);});
+ AXR.style.display=al.length?'flex':'none';
+ if(q.v!=null)A.value=q.v;else if(Number.isNaN(num(A.value)))A.value='1';
+ NT.style.display=q.note?'':'none';NT.textContent=q.note||'';
+ QS.value=j;compute();
+}
+function setCat(i){
+ ci=i;
+ document.querySelectorAll('#uc-form .uc-cat').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ const qs=C[i].q;
+ QS.innerHTML=qs.map((q,j)=>'<option value="'+j+'">'+q.k+'</option>').join('');
+ QS.style.display=qs.length>1?'':'none';
+ setQuant(0);
+}
+function compute(){
+ const q=cq(),ua=unit(UA),ub=unit(UB),al=auxs(q);
+ const ins=[...AXR.querySelectorAll('input')],xs=al.map((a,i)=>num(ins[i].value));
+ let bad=-1;
+ al.forEach((a,i)=>{const ok=auxOk(a,xs[i]);ins[i].classList.toggle('bad',xs[i]!=null&&!ok);if(!ok&&bad<0)bad=i;});
+ const fromA=src==='a',from=fromA?A:B,to=fromA?B:A,uf=fromA?ua:ub,ut=fromA?ub:ua;
+ const v=pv(uf,from.value);
+ from.classList.toggle('bad',Number.isNaN(v));to.classList.remove('bad');
+ let base=null,msg='',err=false;
+ if(Number.isNaN(v)){msg=uf.p?'Enter a valid value.':'Enter a valid number.';err=true;}
+ else if(bad>=0){msg=auxMsg(al[bad]);err=true;}
+ else if(v!=null){
+  base=uf.t(v,...xs);
+  if(!isFinite(base)){base=null;msg='Undefined for this value.';err=true;}
+  else if(q.lo&&(q.lo.s?base<=q.lo.v:base<q.lo.v)){msg=q.lo.m;err=true;if(q.lo.hard)base=null;}
+  else if(q.hi&&(q.hi.s?base>=q.hi.v:base>q.hi.v)){msg=q.hi.m;err=true;if(q.hi.hard)base=null;}
+ }
+ to.value='';
+ if(base!=null){const r=val(ut,base,xs);if(okv(r))to.value=txt(r,10);else{msg='Undefined for this value.';err=true;}}
+ if(!msg&&bad<0){const b1=ua.t(1,...xs),r1=isFinite(b1)?val(ub,b1,xs):NaN;if(okv(r1))msg='1 '+ua.s+' = '+txt(r1,8)+' '+ub.s;}
+ EQ.textContent=msg;EQ.title=msg;EQ.classList.toggle('err',err);
+ LST.innerHTML=q.u.map((u,i)=>{const r=base==null?NaN:val(u,base,xs);
+  return '<div class="uc-r'+(i==UA.value?' a':'')+(i==UB.value?' b':'')+'" data-i="'+i+'" title="'+u.n+' — click to set as the target unit"><span class="s">'+u.s+'</span><span class="v">'+(okv(r)?txt(r,7):'—')+'</span></div>';}).join('');
+}
+
+const chip=(c,i)=>'<button type="button" class="uc-cat" data-i="'+i+'"'+(c.tip?' title="'+c.tip+'"':'')+'>'+c.k+'</button>';
+$('uc-cg').innerHTML=C.map((c,i)=>c.oil?'':chip(c,i)).join('');
+$('uc-co').innerHTML=C.map((c,i)=>c.oil?chip(c,i):'').join('');
+det.addEventListener('click',e=>{const b=e.target.closest('.uc-cat');if(b)setCat(+b.dataset.i);});
+QS.addEventListener('change',()=>setQuant(+QS.value));
+A.addEventListener('input',()=>{src='a';compute();});
+B.addEventListener('input',()=>{src='b';compute();});
+AXR.addEventListener('input',compute);
+UA.addEventListener('change',compute);UB.addEventListener('change',compute);
+LST.addEventListener('click',e=>{const r=e.target.closest('.uc-r');if(!r)return;UB.value=r.dataset.i;compute();});
+$('uc-sw').onclick=()=>{const u=UA.value;UA.value=UB.value;UB.value=u;const t=A.value;A.value=B.value;B.value=t;compute();};
+$('uc-cp').onclick=()=>{
+ const el=src==='a'?B:A,btn=$('uc-cp'),txt=el.value;if(!txt)return;
+ const done=()=>{btn.textContent='Copied';setTimeout(()=>{btn.textContent='Copy';},900);};
+ try{navigator.clipboard.writeText(txt).then(done,()=>{el.select();document.execCommand('copy');done();});}
+ catch(_){el.select();try{document.execCommand('copy');done();}catch(__){}}
+};
+setCat(0);
 })();
 </script>
 </body>
