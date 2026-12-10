@@ -7,6 +7,8 @@
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.32.0/plotly.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
 <style>
 :root{
   --bg:#ffffff;--bg1:#f5f7fb;--bg2:#edf0f7;--bg3:#e2e6f0;
@@ -422,6 +424,17 @@ body.rzing #pa{pointer-events:none;}
 .wl-sw input:focus-visible+.wl-sl{outline:2px solid var(--acc);outline-offset:2px;}
 #cr-wn-tp{width:100%;box-sizing:border-box;font:11px ui-monospace,Menlo,Consolas,monospace;border:1px solid #c9d1de;border-radius:5px;padding:5px 6px;resize:vertical;}
 .tcp{padding:4px 10px;font-size:10.5px;}
+.ut-cp:empty::before,.cpi:empty::before{content:'';display:inline-block;width:12px;height:12px;vertical-align:-2px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='8' height='8.5' rx='1.2'/%3E%3Cpath d='M10.5 3.5V2.7A1.2 1.2 0 0 0 9.3 1.5H3.2A1.2 1.2 0 0 0 2 2.7V10a1.2 1.2 0 0 0 1.2 1.2h.3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='8' height='8.5' rx='1.2'/%3E%3Cpath d='M10.5 3.5V2.7A1.2 1.2 0 0 0 9.3 1.5H3.2A1.2 1.2 0 0 0 2 2.7V10a1.2 1.2 0 0 0 1.2 1.2h.3'/%3E%3C/svg%3E") center/contain no-repeat;}
+.ut-cp:empty,.cpi:empty{padding:3px 6px;min-width:26px;}
+.hn-ib{flex:none;box-sizing:border-box;border:1px solid var(--bdr2);background:#fff;color:var(--txt2);border-radius:4px;padding:3px 6px;min-width:26px;height:22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.hn-ib::before{content:'';width:12px;height:12px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;}
+.hn-ib:hover{border-color:var(--acc);color:var(--acc);background:#eef4ff;}
+#hn-oh,#gg-oh,#vr-oh{justify-content:flex-start;gap:4px;margin:2px 0 0;}#hn-oh>span,#gg-oh>span,#vr-oh>span{margin-right:auto;}
+.ut-cp:empty{box-sizing:border-box;height:22px;}
+#hn-plot .modebar-container,#gg-plot .modebar-container,.vr-pl .modebar-container{pointer-events:none;}#hn-plot .modebar-group,#gg-plot .modebar-group,.vr-pl .modebar-group{pointer-events:auto;}
+.plugin-editable.editable{box-sizing:content-box;font-weight:700!important;font-size:14px!important;font-family:var(--font),Arial,sans-serif!important;color:#111!important;text-align:center;white-space:nowrap;min-width:90px;padding:1px 6px!important;margin:-2px -7px;background:#fff;border:1px solid var(--acc);border-radius:3px;outline:0;box-shadow:0 0 0 2px #cfe0ff;z-index:5;}
+#hn-msg:empty,#gg-msg:empty,.vr-m:empty{display:none;}#hn-msg{min-height:0;}
+.hn-add{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E")}.hn-rst{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8a5.5 5.5 0 1 0 1.8-4.1'/%3E%3Cpath d='M2.5 2.5v3h3'/%3E%3C/svg%3E")}.hn-del{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E")}
 .ut-cp:hover{border-color:var(--acc);color:var(--acc);background:#eef4ff;}
 .ac-wrap{position:relative;}
 .ac-pop{display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1px solid var(--bdr2);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-height:260px;overflow:auto;padding:4px 6px;font-size:11px;}
@@ -729,7 +742,7 @@ details.ut-det>summary:hover{color:var(--acc);}
       <button class="tb"    onclick="switchTab('utils',this)">Utilities</button>
     </div>
     <div id="tc-tbl" class="tc on">
-      <div class="tbar"><div class="tstep"><label for="tstep">Survey step</label><select id="tstep" onchange="tblStepChange()" title="Stations shown in the table: the surveyed stations (default), or Custom = one row every N metres of MD (values are interpolated by minimum curvature; KOP / TD / key points are always kept)"><option value="svy" selected>Survey Stations</option><option value="custom">Custom</option></select><input id="tstep-c" type="number" min="0.5" step="any" placeholder="m" style="display:none" onchange="tblStepChange()" title="MD interval in metres (minimum 0.5)"><span id="tstep-n"></span></div><button class="ut-cp tcp" type="button" onclick="copyTable(this)" title="Copy the entire survey table (as currently sorted) to the clipboard">Copy table</button></div>
+      <div class="tbar"><div class="tstep"><label for="tstep">Survey step</label><select id="tstep" onchange="tblStepChange()" title="Stations shown in the table: the surveyed stations (default), or Custom = one row every N metres of MD (values are interpolated by minimum curvature; KOP / TD / key points are always kept)"><option value="svy" selected>Survey Stations</option><option value="custom">Custom</option></select><input id="tstep-c" type="number" min="0.5" step="any" placeholder="m" style="display:none" onchange="tblStepChange()" title="MD interval in metres (minimum 0.5)"><span id="tstep-n"></span></div><button class="ut-cp tcp" type="button" onclick="copyTable(this)" title="Copy the entire survey table (as currently sorted) to the clipboard"></button></div>
       <div id="tmeta" class="tmeta"></div>
       <div class="tw"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
     </div>
@@ -2364,7 +2377,7 @@ function copyTable(btn){
   const tsv = (meta.length ? meta.map(r => r.join('\t')).join('\n') + '\n\n' : '') + data.map(r => r.join('\t')).join('\n');
   const html = (meta.length ? '<table border="1" cellspacing="0" cellpadding="3">' + meta.map(r => '<tr><th align="left">' + escH(r[0]) + '</th><td>' + escH(r[1]) + '</td></tr>').join('') + '</table><br>' : '') +
     '<table border="1" cellspacing="0" cellpadding="3">' + data.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + escH(c) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
-  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = o; }, 1200); };
+  const done = () => { const o = btn.textContent; btn.textContent = '✓'; setTimeout(() => { btn.textContent = o; }, 1200); };
   const fb = () => {
     const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = 'position:fixed;left:-9999px;top:0';
     document.body.appendChild(d); const rg = document.createRange(); rg.selectNodeContents(d);
@@ -4174,12 +4187,12 @@ function utRead(p){
 }
 function utReadSafe(p){ try { return utRead(p); } catch (e) { return { err: e.message || String(e) }; } }
 
-const utRow = (l, v) => '<div class="ut-o"><span class="ut-ol">' + l + '</span><b class="ut-ov">' + escH(v) + '</b><button class="ut-cp" type="button" data-v="' + encodeURIComponent(v) + '" onclick="utCopy(this)" title="Copy to clipboard">Copy</button></div>';
+const utRow = (l, v) => '<div class="ut-o"><span class="ut-ol">' + l + '</span><b class="ut-ov">' + escH(v) + '</b><button class="ut-cp" type="button" data-v="' + encodeURIComponent(v) + '" onclick="utCopy(this)" title="Copy to clipboard"></button></div>';
 const utRowN = (l, v) => '<div class="ut-o"><span class="ut-ol ut-ol2">' + escH(l) + '</span><b class="ut-ov">' + escH(v) + '</b></div>';
 const utHead = t => '<div class="ut-ot">' + t + '</div>';
 function utCopy(btn){
   const t = decodeURIComponent(btn.dataset.v);
-  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = o; }, 900); };
+  const done = () => { const o = btn.textContent; btn.textContent = '✓'; setTimeout(() => { btn.textContent = o; }, 900); };
   const fb = () => { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } ta.remove(); done(); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
 }
@@ -4330,14 +4343,14 @@ function utPlanRun(){
   if (P.extLen > 1e-9) summary.push(['Target to TD length (MD)', f(P.extLen, 2) + ' m']);
   summary.push([(type === 'S' ? 'Build / Drop radius' : type === 'H' ? 'Build / Landing radius' : 'Build radius') + ' (curve radius, horizontal)',
     P.vertical ? 'n/a' : (type === 'S' || type === 'H') ? f(P.R, 1) + ' / ' + f(P.R2, 1) + ' m' : f(P.R, 1) + ' m']);
-  let h = '<div class="ut-ot ut-oth"><span>Plan summary</span><button class="ut-cp" type="button" onclick="utPlanCopy(this)" title="Copy the whole plan summary as a 2-column table">Copy table</button></div>' +
+  let h = '<div class="ut-ot ut-oth"><span>Plan summary</span><button class="ut-cp" type="button" onclick="utPlanCopy(this)" title="Copy the whole plan summary as a 2-column table"></button></div>' +
     summary.map(r => utRowN(r[0], r[1])).join('');
   h += '<div class="ut-hint" style="margin-top:6px">Check: the planned trajectory (minimum curvature) passes ' + f(miss3, 3) + ' m from the target.</div>';
   if (type !== 'H' && P.I > 90) h += '<div class="ut-warn">Inclination exceeds 90° – check the KOP / DLS / target.</div>';
   else if (type !== 'H' && P.I > 60) h += '<div class="ut-warn">High inclination (' + f(P.I, 1) + '°) – consider a shallower KOP or a higher DLS.</div>';
   const cols = ['Pt', 'MD (m)', 'TVD (m)', 'TVDSS (m)', 'Inc (°)', 'Azi (°)', 'N/S (m)', 'E/W (m)', 'Clos. Dist (m)', 'Clos. Dir (°)', 'Vert. Short. (m)', 'X (m)', 'Y (m)', 'Lat (°)', 'Long (°)', 'DLS (°/30m)'];
   h += utDlBrief(rows.map(r => ({ md: r.md, inc: r.inc, azi: r.azi, tvd: r.tvd, northing: r.ns, easting: r.ew })), 'plan') + '<div class="ut-btns" style="margin-top:8px"><button class="btn" type="button" onclick="utPlanAC()" title="ISCWSA-style ellipsoid anti-collision check against the wells loaded in the viewer (magnetic field from the Multi-target tab)">Anti-collision check</button></div><div id="tp-ac"></div>';
-  h += '<div class="ut-ot ut-oth"><span>Planned survey (' + rows.length + ' stations)</span><button class="ut-cp" type="button" onclick="utSurveyCopy(this)" title="Copy the entire planned survey table">Copy table</button></div><div class="ut-tw"><table class="ut-tbl"><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
+  h += '<div class="ut-ot ut-oth"><span>Planned survey (' + rows.length + ' stations)</span><button class="ut-cp" type="button" onclick="utSurveyCopy(this)" title="Copy the entire planned survey table"></button></div><div class="ut-tw"><table class="ut-tbl"><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' +
     rows.map(r => '<tr' + (r.tag ? ' class="ut-key"' : '') + '><td style="text-align:left">' + r.tag + '</td><td>' + f(r.md, 2) + '</td><td>' + f(r.tvd, 2) + '</td><td>' + f(r.tvdss, 2) + '</td><td>' + f(r.inc, 2) +
       '</td><td>' + f(r.azi, 2) + '</td><td>' + f(r.ns, 2) + '</td><td>' + f(r.ew, 2) + '</td><td>' + f(r.clD, 2) + '</td><td>' + f(r.clDir, 2) + '</td><td>' + f(r.vs, 2) + '</td><td>' + f(r.x, 2) + '</td><td>' + f(r.y, 2) + '</td><td>' + f(r.lat, 6) + '</td><td>' + f(r.lon, 6) + '</td><td>' + f(r.dls, 2) + '</td></tr>').join('') +
     '</tbody></table></div>';
@@ -4357,7 +4370,7 @@ function utPlanCopy(btn){
   const rows = [['Item', 'Value']].concat(UTPLAN.summary);
   const tsv = rows.map(r => r.join('\t')).join('\n');
   const html = '<table border="1" cellspacing="0" cellpadding="3">' + rows.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + escH(c) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
-  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = o; }, 1200); };
+  const done = () => { const o = btn.textContent; btn.textContent = '✓'; setTimeout(() => { btn.textContent = o; }, 1200); };
   const fb = () => {
     const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = 'position:fixed;left:-9999px;top:0';
     document.body.appendChild(d); const rg = document.createRange(); rg.selectNodeContents(d);
@@ -4374,7 +4387,7 @@ function utSurveyCopy(btn){
   const data = [...tbl.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent.trim()));
   const tsv = data.map(r => r.join('\t')).join('\n');
   const html = '<table border="1" cellspacing="0" cellpadding="3">' + data.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + escH(c) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
-  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = o; }, 1200); };
+  const done = () => { const o = btn.textContent; btn.textContent = '✓'; setTimeout(() => { btn.textContent = o; }, 1200); };
   const fb = () => {
     const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = 'position:fixed;left:-9999px;top:0';
     document.body.appendChild(d); const rg = document.createRange(); rg.selectNodeContents(d);
@@ -4722,7 +4735,7 @@ function utLandRun(){
     add(pre + 'closure distance/direction', cd(a.h));
   }
   ULAND = rows;
-  let h = '<div class="ut-ot ut-oth"><span>Results</span><button class="ut-cp" type="button" onclick="utLandCopy(this)" title="Copy the results as a 2-column table">Copy table</button></div>' +
+  let h = '<div class="ut-ot ut-oth"><span>Results</span><button class="ut-cp" type="button" onclick="utLandCopy(this)" title="Copy the results as a 2-column table"></button></div>' +
     rows.map(x => utRowN(x[0], x[1])).join('') + chk;
   if (mode !== 3){
     ULPUSH = { type, kb: kbv, td: (type === 'H' || isNaN(tdIn)) ? '' : String(tdIn), kopv: f(r.kop, 3), kop: type === 'J' ? '' : f(r.kop, 3), dls: r.dls1.toFixed(4), dls2: two ? r.dls2.toFixed(4) : '', tvd: tvdmsl, S: { lat: S.lat, lon: S.lon }, T: { lat: T.lat, lon: T.lon } };
@@ -4859,7 +4872,7 @@ function utMultiRun(){
     keys: r.pts.filter(q => q.tag !== 'Surface' && q.tag !== 'KOP' && q !== last).map(q => ({ tag: q.tag, name: q.tag, md: q.md })), rows, traj: r.st.map(q => ({ md: q.md, inc: q.inc, azi: q.azi, tvd: q.tvd, northing: q.N, easting: q.E })) };
   utPublish('multi', { name, loc: UTMULTI.loc, traj: UTMULTI.traj, path, target: UTMULTI.target, keys: UTMULTI.keys, kopMd: r.pts.find(q => q.tag === 'KOP').md,
     plan: { kind: 'multi', type1, kb: String(kb), kop: isNaN(kop) ? '' : String(kop), dls: String(dls1), dls2: document.getElementById('mt-dls2').value, S: { lat: S.lat.toFixed(10), lon: S.lon.toFixed(10) }, targets: tg.map(x => ({ lat: x.c.lat.toFixed(10), lon: x.c.lon.toFixed(10), tvd: String(num('mt-tvd' + x.i)) })) } });
-  let h = '<div class="ut-ot ut-oth"><span>Multi-target plan (' + tg.length + ' target' + (tg.length > 1 ? 's' : '') + ')</span><button class="ut-cp" type="button" onclick="utMultiCopy(this)" title="Copy the table">Copy table</button></div><div class="ut-tw"><table class="ut-tbl"><thead><tr><th>Point</th><th>MD (m)</th><th>TVD (m)</th><th>TVDSS (m)</th><th>Inc (°)</th><th>Azi (°)</th><th>Clos. Dist (m)</th></tr></thead><tbody>' +
+  let h = '<div class="ut-ot ut-oth"><span>Multi-target plan (' + tg.length + ' target' + (tg.length > 1 ? 's' : '') + ')</span><button class="ut-cp" type="button" onclick="utMultiCopy(this)" title="Copy the table"></button></div><div class="ut-tw"><table class="ut-tbl"><thead><tr><th>Point</th><th>MD (m)</th><th>TVD (m)</th><th>TVDSS (m)</th><th>Inc (°)</th><th>Azi (°)</th><th>Clos. Dist (m)</th></tr></thead><tbody>' +
     rows.map(x => '<tr class="ut-key">' + x.map((c, i) => '<td' + (i ? '' : ' style="text-align:left"') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
     '<div class="ut-hint">Total MD ' + f(r.total, 2) + ' m · max inclination ' + f(r.maxInc, 2) + '° · DLS ' + f(dls1, 2) + ' (build) / ' + f(dls2, 2) + ' (curves) °/30 m.</div>';
   if (r.uphole) h += '<div class="ut-warn">The path exceeds 90° inclination (goes up-dip) – check the target order and depths.</div>';
@@ -4926,7 +4939,7 @@ function utDlRun(){
     ['Tortuosity Index TI (mean |DLS − baseline|)', two(r.ti, 3)], ['Relative tortuosity (total / baseline dogleg)', isNaN(r.rel) ? 'n/a' : f(r.rel, 2)], ['Excess dogleg above baseline', f(r.excess, 2) + '°'],
     ['Max build / drop / turn rate (°/30 m)', f(r.build, 3) + ' / ' + f(r.drop, 3) + ' / ' + f(r.turn, 3) + ' °/30 m'], ['Arc / chord ratio (MD / straight-line distance)', isNaN(r.arc) ? 'n/a' : f(r.arc, 3)]);
   ULDL = rows;
-  out.innerHTML = '<div class="ut-ot ut-oth"><span>Results</span><button class="ut-cp" type="button" onclick="utDlCopy(this)" title="Copy the results as a 2-column table">Copy table</button></div>' + rows.map(x => utRowN(x[0], x[1])).join('') +
+  out.innerHTML = '<div class="ut-ot ut-oth"><span>Results</span><button class="ut-cp" type="button" onclick="utDlCopy(this)" title="Copy the results as a 2-column table"></button></div>' + rows.map(x => utRowN(x[0], x[1])).join('') +
     '<div class="ut-ot">Five highest-DLS courses</div><div class="ut-tw"><table class="ut-tbl"><thead><tr><th>MD to (m)</th><th>DLS (°/30m)</th><th>Dogleg (°)</th><th>Inc (°)</th><th>Azi (°)</th></tr></thead><tbody>' +
     r.worst.map(p => '<tr' + (p.dls > lim ? ' style="color:#b22;font-weight:700"' : '') + '><td>' + f(p.md, 0) + '</td><td>' + f(p.dls, 3) + '</td><td>' + f(p.dl, 3) + '</td><td>' + f(p.inc, 2) + '</td><td>' + f(p.azi, 2) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<div class="ut-hint">Method: the survey is resampled to a fixed course length, so DLS (minimum-curvature dogleg per 30 m) does not depend on station spacing. Absolute tortuosity = total curvature per unit length. The Tortuosity Index and relative tortuosity measure the dogleg in excess of a smooth baseline (the micro-tortuosity idea of Gaynor et al., SPE/IADC 67818). There is no single API/ISO-defined index, so compare wells on the same course length and baseline.</div>';
@@ -5024,7 +5037,7 @@ function utLandToMulti(){
 function utClipTable(btn, rows){
   const tsv = rows.map(r => r.join('\t')).join('\n');
   const html = '<table border="1" cellspacing="0" cellpadding="3">' + rows.map((r, i) => '<tr>' + r.map(c => (i ? '<td>' : '<th>') + escH(c) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
-  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = o; }, 1200); };
+  const done = () => { const o = btn.textContent; btn.textContent = '✓'; setTimeout(() => { btn.textContent = o; }, 1200); };
   const fb = () => {
     const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = 'position:fixed;left:-9999px;top:0';
     document.body.appendChild(d); const rg = document.createRange(); rg.selectNodeContents(d);
@@ -5626,16 +5639,16 @@ function utCopyData(h){
     n.querySelectorAll('table').forEach(tb => { if (!tb.classList.contains('pv-new')) tl.push(tb); }); if (n.tagName === 'TABLE' && !n.classList.contains('pv-new')) tl.push(n);
     if (n.classList.contains('ut-o')) sm.push(n); n.querySelectorAll('.ut-o').forEach(o => sm.push(o));
   }
-  const tx = e => (e.textContent || '').replace(/\s+/g, ' ').trim();
+  const tx = e => { const i = e.querySelector && e.querySelector('input'); return ((i ? i.value : e.textContent) || '').replace(/\s+/g, ' ').trim(); };
   if (sm.length){ rows.push(['Item', 'Value']); sm.forEach(o => { const a = o.querySelector('.ut-ol'), b = o.querySelector('.ut-ov'); rows.push([a ? tx(a) : tx(o.children[0] || o), b ? tx(b) : tx(o.children[1] || '')]); }); }
-  tl.forEach(tb => { if (rows.length) rows.push([]); tb.querySelectorAll('tr').forEach(tr => { const c = [...tr.children].map(tx); if (c.length) rows.push(c); }); });
+  tl.forEach(tb => { if (rows.length) rows.push([]); tb.querySelectorAll('tr').forEach(tr => { const c = [...tr.children].filter(x => !x.classList.contains('hn-nc')).map(tx); if (c.length) rows.push(c); }); });
   return rows;
 }
 function utAddCopyBtns(){
   const lp = document.getElementById('lp'); if (!lp) return;
   lp.querySelectorAll('.ut-ot').forEach(h => {
     if (h.querySelector('.ut-cp') || h.dataset.cp === '1') return; if (!utCopyData(h).length) return; h.dataset.cp = '1'; h.classList.add('ut-oth');
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'ut-cp'; b.textContent = 'Copy table'; b.title = 'Copy this table / summary with its headers'; b.onclick = () => { const r = utCopyData(h); if (r.length) utClipTable(b, r); }; h.appendChild(b);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ut-cp'; b.textContent = ''; b.title = 'Copy this table / summary with its headers'; b.onclick = () => { const r = utCopyData(h); if (r.length) utClipTable(b, r); }; h.appendChild(b);
   });
 }
 (function(){ let raf = 0; const go = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { try { utAddCopyBtns(); } catch (e) { /* ignore */ } }); };
@@ -9265,7 +9278,7 @@ function dlg(key){
  tbl=sk=>{const S=SCH[sk],rows=RW[sk];
   const OB=sk==='obj'||sk==='vol',allOn=rows.every(r=>!r.off);
   return(SG.length>1?'<div class="cr-dl" style="font-weight:600;margin:10px 0 4px">'+S.sub+'</div>':'')+'<table style="width:100%;border-collapse:collapse"><tr>'+(OB?'<th class="cr-dl" style="text-align:left"><label title="Show / hide all" style="cursor:pointer"><input type="checkbox" data-s="'+sk+'" data-all'+(allOn?' checked':'')+'> Show</label></th>':'')+S.h.map(h=>'<th class="cr-dl" style="text-align:left">'+HU(h)+'</th>').join('')+'<th></th></tr>'+
-  rows.map((r,i)=>'<tr>'+(OB?'<td style="padding:2px;text-align:center"><input type="checkbox" data-s="'+sk+'" data-tg="'+i+'"'+(r.off?'':' checked')+' title="Show / hide this row"></td>':'')+S.k.map((k,j)=>{let o=S.o[j];if(typeof o==='function')o=o(r);return '<td style="padding:2px">'+(Array.isArray(o)?'<select class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'">'+o.map(x=>'<option'+(x==r[k]?' selected':'')+'>'+E(x)+'</option>').join('')+'</select>':'<input class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'" value="'+E(r[k])+'"'+(o==='x'?'':' inputmode="decimal"')+((bt)=>bt?' style="border-color:#dc2626;background:#fef2f2" title="'+bt+'"':'')(badTip(sk,r,k))+'>')+'</td>';}).join('')+'<td><button class="btn" data-s="'+sk+'" data-del="'+i+'">✕</button></td></tr>').join('')+'</table><button class="btn" data-s="'+sk+'" data-add style="margin:6px 6px 0 0">+ Add row</button><button class="btn" data-s="'+sk+'" data-copy style="margin-top:6px">Copy as Excel text</button>';};
+  rows.map((r,i)=>'<tr>'+(OB?'<td style="padding:2px;text-align:center"><input type="checkbox" data-s="'+sk+'" data-tg="'+i+'"'+(r.off?'':' checked')+' title="Show / hide this row"></td>':'')+S.k.map((k,j)=>{let o=S.o[j];if(typeof o==='function')o=o(r);return '<td style="padding:2px">'+(Array.isArray(o)?'<select class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'">'+o.map(x=>'<option'+(x==r[k]?' selected':'')+'>'+E(x)+'</option>').join('')+'</select>':'<input class="ut-in" data-s="'+sk+'" data-i="'+i+'" data-k="'+k+'" value="'+E(r[k])+'"'+(o==='x'?'':' inputmode="decimal"')+((bt)=>bt?' style="border-color:#dc2626;background:#fef2f2" title="'+bt+'"':'')(badTip(sk,r,k))+'>')+'</td>';}).join('')+'<td><button class="btn" data-s="'+sk+'" data-del="'+i+'">✕</button></td></tr>').join('')+'</table><button class="btn" data-s="'+sk+'" data-add style="margin:6px 6px 0 0">+ Add row</button><button class="btn cpi" data-s="'+sk+'" data-copy title="Copy as Excel text" style="margin-top:6px"></button>';};
  const draw=()=>{ov.innerHTML='<div class="cr-dlg" style="width:'+SCH[SG[0]].w+'px;max-width:96vw"><div class="cr-dh">'+SCH[SG[0]].t+' – '+E(n)+'</div><div class="cr-db" style="max-height:70vh;overflow:auto">'+SG.map(tbl).join('')+'<div class="ut-hint" style="margin-top:8px;font-weight:600">* All depths to be in MDKB'+(SG[0]==='pc'?'':TDV!=null?' · entries deeper than Well TD ('+TDV+' m) are invalid and are removed on OK':'')+'</div>'+'<div class="ut-hint" style="margin-top:6px">Copy cells in Excel (no header needed) and press Ctrl+V in any cell – rows and columns fill from that cell, extra rows are added automatically.</div></div><div class="cr-df"><button class="btn" data-x>Cancel</button><button class="btn btna" data-ok>OK</button></div></div>';};
  ov.style.display='flex';draw();
  ov.oninput=ov.onchange=e=>{const t=e.target;if(t.hasAttribute('data-all')&&t.dataset.s){RW[t.dataset.s].forEach(r=>{r.off=t.checked?0:1;});draw();return;}if(t.dataset.tg!=null){RW[t.dataset.s][+t.dataset.tg].off=t.checked?0:1;draw();return;}if(!t.dataset.k)return;const sk=t.dataset.s,S=SCH[sk],q=RW[sk][+t.dataset.i];q[t.dataset.k]=t.value;ov.querySelectorAll('input[data-s="'+sk+'"][data-i="'+t.dataset.i+'"]').forEach(el=>{const bt=badTip(sk,q,el.dataset.k);el.style.borderColor=bt?'#dc2626':'';el.style.background=bt?'#fef2f2':'';if(bt)el.title=bt;else el.removeAttribute('title');});if(sk==='vol'&&(t.dataset.k==='sg'||t.dataset.k==='pg')){const sgF=t.dataset.k==='sg',v=parseFloat(t.value),o2=sgF?'pg':'sg',nv=isFinite(v)&&t.value.trim()!==''?(sgF?(v*8.345).toFixed(2):(v/8.345).toFixed(3)):'';q[o2]=nv;const el=ov.querySelector('input[data-s="vol"][data-i="'+t.dataset.i+'"][data-k="'+o2+'"]');if(el)el.value=nv;}
@@ -10272,7 +10285,7 @@ css.textContent=`
 document.head.appendChild(css);
 const cell=(id,unit,ph,tip)=>'<label class="lot-c" id="c-'+id+'"><input class="ut-in" id="'+id+'" type="text" inputmode="decimal" placeholder="'+ph+'" title="'+tip+'"><span class="ut-u">'+unit+'</span></label>';
 const det=document.createElement('details');det.className='ut-det';det.id='calc-det';
-det.innerHTML='<summary class="shdr">9 &middot; LOT Calculator</summary><div class="ut-sec" id="calc-form">'+
+det.innerHTML='<summary class="shdr">12 &middot; LOT Calculator</summary><div class="ut-sec" id="calc-form">'+
  '<div class="ut-hint">For 3 given parameters, solve for the unknown parameter.</div>'+
  '<div class="lot-q"><span class="ut-k">Mud weight used (MW)</span><div class="lot-pair">'+cell('lot-mwsg','SG','1.20','Mud weight in the hole during the test (SG)')+cell('lot-mwpg','PPG','10.01','Mud weight in the hole during the test (PPG)')+'</div></div>'+
  '<div class="lot-q"><span class="ut-k">LOT surface pressure</span><div class="lot-pair">'+cell('lot-psi','psi','1500','Surface pressure at leak-off (psi)')+cell('lot-ksc','ksc','105.46','Surface pressure at leak-off (ksc, kgf/cm²)')+'</div></div>'+
@@ -10707,13 +10720,13 @@ const C=[
 
 // ── UI ──
 const det=document.createElement('details');det.className='ut-det';det.id='uc-det';
-det.innerHTML='<summary class="shdr">10 &middot; Unit Converter</summary><div class="ut-sec" id="uc-form">'+
+det.innerHTML='<summary class="shdr">13 &middot; Unit Converter</summary><div class="ut-sec" id="uc-form">'+
  '<div class="uc-grp">General</div><div class="uc-cats" id="uc-cg"></div>'+
  '<div class="uc-grp">Petroleum &amp; geoscience</div><div class="uc-cats" id="uc-co"></div>'+
  '<select class="ut-in uc-q" id="uc-q" style="display:none" title="Property to convert"></select>'+
  '<div id="uc-auxr" style="display:none"></div>'+
  '<div class="uc-row"><input class="ut-in" id="uc-a" type="text" inputmode="decimal" value="1" title="Value to convert (edit either side)"><select class="ut-in" id="uc-ua" title="From unit"></select></div>'+
- '<div class="uc-mid"><button class="btn" type="button" id="uc-sw" title="Swap units">&#8645;</button><button class="btn" type="button" id="uc-cp" title="Copy the result">Copy</button><span class="uc-eq" id="uc-eq"></span></div>'+
+ '<div class="uc-mid"><button class="btn" type="button" id="uc-sw" title="Swap units">&#8645;</button><button class="btn cpi" type="button" id="uc-cp" title="Copy the result"></button><span class="uc-eq" id="uc-eq"></span></div>'+
  '<div class="uc-row"><input class="ut-in res" id="uc-b" type="text" inputmode="decimal" title="Result (you can also type here to convert back)"><select class="ut-in" id="uc-ub" title="To unit"></select></div>'+
  '<div class="ut-hint" id="uc-note" style="display:none"></div>'+
  '<details class="uc-all" open><summary>All units</summary><div class="uc-list" id="uc-list"></div></details>'+
@@ -10800,12 +10813,502 @@ LST.addEventListener('click',e=>{const r=e.target.closest('.uc-r');if(!r)return;
 $('uc-sw').onclick=()=>{const u=UA.value;UA.value=UB.value;UB.value=u;const t=A.value;A.value=B.value;B.value=t;compute();};
 $('uc-cp').onclick=()=>{
  const el=src==='a'?B:A,btn=$('uc-cp'),txt=el.value;if(!txt)return;
- const done=()=>{btn.textContent='Copied';setTimeout(()=>{btn.textContent='Copy';},900);};
+ const done=()=>{btn.textContent='✓';setTimeout(()=>{btn.textContent='';},900);};
  try{navigator.clipboard.writeText(txt).then(done,()=>{el.select();document.execCommand('copy');done();});}
  catch(_){el.select();try{document.execCommand('copy');done();}catch(__){}}
 };
 setCat(0);
 })();
 </script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const calc=[...document.querySelectorAll('.ut-grp')].find(g=>g.textContent==='Calculators');
+const grp=document.createElement('div');grp.className='ut-grp';grp.textContent='Plots';
+const det=document.createElement('details');det.className='ut-det';det.id='hn-det';
+const JUST='A Horner’s plot could not be generated, as no more than two bottom-hole temperature (BHT) readings were provided. With only two data points available, it is not possible to confirm whether they fall within the linear, late-time portion of the heat dissipation curve. This violates a key assumption of Horner’s method, which requires that data points be taken from the asymptotic region of borehole heat recovery, where temperature varies linearly with Horner time. Additionally, using only two BHT values significantly increases the potential for error in estimating the true formation temperature, as even minor inaccuracies in the BHT measurements can result in large deviations in the extrapolated temperature.';
+det.innerHTML='<summary class="shdr">9 &middot; Hörner\'s Plot</summary><div class="ut-sec" id="hn-form" style="gap:4px">'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0">'+
+'<label style="display:flex;flex-direction:column;gap:2px"><span class="ut-k">Average Depth <span style="text-transform:none">(m)</span></span><input class="ut-in" id="hn-dep" type="number" step="any" value="3000"></label>'+
+'<label style="display:flex;flex-direction:column;gap:2px"><span class="ut-k">Circulation Time, dt <span style="text-transform:none">(Hr)</span></span><input class="ut-in" id="hn-dt" type="number" step="any" value="3"></label></div>'+
+'<div class="ut-ot ut-oth" id="hn-oh"><span>Log Data</span><button class="hn-ib hn-add" type="button" id="hn-add" title="Add run" aria-label="Add run"></button><button class="hn-ib hn-rst" type="button" id="hn-clr" title="Reset to example data" aria-label="Reset"></button></div>'+
+'<div class="ut-tw"><table class="ut-tbl" style="width:100%" id="hn-tb"><thead><tr><th>Run</th><th>Description</th><th>Time since last circulation (Hr)</th><th>BHT (°F)</th><th>log(1+dt/t)</th><th class="hn-nc"></th></tr></thead><tbody id="hn-body"></tbody></table></div>'+
+'<div class="lot-msg" id="hn-msg"></div>'+
+'<div id="hn-res" style="font-size:12px;line-height:1.6"></div>'+
+'<div id="hn-plot" class="pv-ch" style="height:360px"></div></div>';
+if(calc){calc.before(grp);grp.after(det);}else{const a=$('wdg-det')||$('cr-det');if(a){a.after(grp);grp.after(det);}else{document.body.appendChild(grp);grp.after(det);}}
+let TT="Horner's Plot";const XSO=18;
+const ex=[['Run 1','',8,165],['Run 2','',15.6,168],['Run 3','',24,170]];
+let runs=ex.map(r=>r.slice());
+const st='width:100%;box-sizing:border-box;padding:2px 3px';
+function render(){
+ $('hn-body').innerHTML=runs.map((r,i)=>'<tr><td><input style="'+st+'" data-i="'+i+'" data-f="0" value="'+r[0]+'"></td><td><input style="'+st+'" data-i="'+i+'" data-f="1" value="'+r[1]+'"></td><td><input type="number" step="any" style="'+st+'" data-i="'+i+'" data-f="2" value="'+r[2]+'"></td><td><input type="number" step="any" style="'+st+'" data-i="'+i+'" data-f="3" value="'+r[3]+'"></td><td id="hn-x'+i+'" style="text-align:right"></td><td class="hn-nc" style="padding:2px 4px"><button type="button" class="hn-ib hn-del" data-del="'+i+'" title="Delete run" aria-label="Delete run"></button></td></tr>').join('');
+}
+function calcPlot(){
+ const pl=$('hn-plot'),dt=parseFloat($('hn-dt').value),msg=$('hn-msg'),res=$('hn-res');msg.textContent='';res.innerHTML='';
+ const pts=[];
+ runs.forEach((r,i)=>{const t=parseFloat(r[2]),b=parseFloat(r[3]),c=$('hn-x'+i);
+  if(dt>0&&t>0&&isFinite(b)){const x=Math.log10(1+dt/t);pts.push({x,y:b,n:String(r[0]||'').trim()});if(c)c.textContent=x.toFixed(4);}else if(c)c.textContent='–';});
+ const bad=t=>{msg.textContent=t;try{Plotly.purge('hn-plot');}catch(e){}};
+ if(!(dt>0))return bad('Circulation time must be > 0.');
+ if(pts.length<3)return bad(JUST);
+ if(new Set(pts.map(p=>p.x.toFixed(9))).size<2)return bad('Runs need different times since circulation.');
+ const n=pts.length,mx=pts.reduce((s,p)=>s+p.x,0)/n,my=pts.reduce((s,p)=>s+p.y,0)/n;
+ let sxx=0,sxy=0,syy=0;pts.forEach(p=>{sxx+=(p.x-mx)**2;sxy+=(p.x-mx)*(p.y-my);syy+=(p.y-my)**2;});
+ const m=sxy/sxx,a=my-m*mx,r2=syy>0?(sxy*sxy)/(sxx*syy):1,aC=(a-32)*5/9,dep=parseFloat($('hn-dep').value);
+ res.innerHTML='<b>True BHT After Hörner\'s Correction: '+a.toFixed(2)+' °F</b> &nbsp;/&nbsp; <b>'+aC.toFixed(2)+' °C</b>';
+ const xmax=Math.max(...pts.map(p=>p.x))*1.1,fx=[],fy=[];for(let k=0;k<=40;k++){const xx=xmax*k/40;fx.push(xx);fy.push(a+m*xx);}
+ const tr=[{x:fx,y:fy,mode:'lines',line:{color:'#111',width:2},name:'Best fit',legendgroup:'fit',showlegend:false,hovertemplate:'Slope: '+m.toFixed(3)+' °F per unit x<br>BHT: %{y:.2f} °F<br>R²: '+r2.toFixed(4)+'<extra></extra>'},
+  {x:pts.map(p=>p.x),y:pts.map(p=>p.y),mode:'markers+text',text:pts.map(p=>p.n),textposition:'top center',marker:{size:11,color:'#2a6fdb'},name:'Log Data',hovertemplate:'%{text}<br>x=%{x:.4f}<br>BHT=%{y:.1f} °F<extra></extra>'},
+  {x:[0],y:[a],mode:'markers',marker:{size:12,color:'#d62728',symbol:'diamond'},name:'True BHT',hovertemplate:'True BHT %{y:.2f} °F<extra></extra>'}];
+ tr.unshift({x:[null],y:[null],mode:'markers',legendgroup:'fit',name:'Best fit',hoverinfo:'skip',marker:{size:12,symbol:'line-ew',color:'#111',line:{color:'#111',width:2}}});
+ const ax={showline:true,mirror:true,linecolor:'#111',linewidth:1,gridcolor:'#e5e5e5'};
+ const lay={title:{text:TT,font:{size:14,weight:'bold'}},margin:{l:55,r:15,t:40,b:62},hovermode:'closest',
+  xaxis:Object.assign({title:{text:'log(1+dt/t)',standoff:XSO},rangemode:'tozero',zeroline:false},ax),yaxis:Object.assign({title:'Temp °F',zeroline:false},ax),
+  legend:{orientation:'h',x:0.5,xanchor:'center',y:-0.273,itemsizing:'constant',yanchor:'top',entrywidth:40,entrywidthmode:'pixels',font:{size:10}},paper_bgcolor:'#fff',plot_bgcolor:'#fff',
+  annotations:[{xref:'paper',yref:'paper',x:1,y:1,xanchor:'right',yanchor:'top',showarrow:false,text:'True BHT After Hörner\'s Correction: '+a.toFixed(2)+' °F ('+aC.toFixed(2)+' °C)',bordercolor:'#111',borderwidth:1,borderpad:3,bgcolor:'#fff',font:{size:11}}]};
+ Plotly.react('hn-plot',tr,lay,{displaylogo:false,responsive:true,modeBarButtonsToRemove:['select2d','lasso2d'],edits:{titleText:true},toImageButtonOptions:{format:'png',filename:'Horner_Plot',scale:2}});
+ if(!pl.dataset.ev){pl.dataset.ev='1';pl.on('plotly_relayout',ev=>{if(ev&&ev['title.text']!==undefined)TT=ev['title.text'];});}
+}
+det.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.i!==undefined)runs[+t.dataset.i][+t.dataset.f]=t.value;calcPlot();});
+det.addEventListener('toggle',()=>{if(det.open)calcPlot();});
+det.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.del!==undefined){runs.splice(+t.dataset.del,1);render();calcPlot();}
+ else if(t.id==='hn-add'){runs.push(['Run '+(runs.length+1),'','','']);render();calcPlot();}
+ else if(t.id==='hn-clr'){runs=ex.map(r=>r.slice());render();calcPlot();}});
+render();calcPlot();
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const hn=$('hn-det');
+const det=document.createElement('details');det.className='ut-det';det.id='gg-det';
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const JUST='A geothermal gradient plot could not be generated. Enter the surface temperature and at least two SBHT readings (depth and temperature) at different depths. At least three points, including the surface, are needed to fit a reliable linear trend.';
+const U=t=>'<span style="text-transform:none">'+t+'</span>';
+det.innerHTML='<summary class="shdr">10 &middot; Geothermal Gradient Plot</summary><div class="ut-sec" id="gg-form" style="gap:4px">'+
+'<div class="ut-ot ut-oth" id="gg-oh"><span>Gradient Data</span><button class="hn-ib hn-add" type="button" id="gg-add" title="Add phase" aria-label="Add phase"></button><button class="hn-ib hn-rst" type="button" id="gg-clr" title="Reset to example data" aria-label="Reset"></button></div>'+
+'<div class="ut-tw"><table class="ut-tbl" style="width:100%"><thead><tr><th>Phase</th><th>Depth '+U('(m)')+'</th><th>SBHT '+U('(°C)')+'</th><th>Gradient '+U('(°C per 100 m)')+'</th><th class="hn-nc"></th></tr></thead><tbody id="gg-body"></tbody></table></div>'+
+'<div class="lot-msg" id="gg-msg"></div>'+
+'<div id="gg-plot" class="pv-ch" style="height:480px"></div></div>';
+if(hn)hn.after(det);else{const g=[...document.querySelectorAll('.ut-grp')].find(x=>x.textContent==='Plots');if(g)g.after(det);else document.body.appendChild(det);}
+let TT='Geothermal Gradient Plot';
+const ex=()=>({sn:'At Surface',sd:'0',sfc:'25',rows:[['12¼" OH (Horner)',1545,77.6],['8½" OH (Horner)',2095,105.1]]});
+let S=ex();
+const cv=document.createElement('canvas').getContext('2d');
+function placeLabels(pts,xmax,ymax,pw,ph,x0,x1,m,c){
+ cv.font='10px "Open Sans",verdana,arial,sans-serif';
+ const P=pts.map(p=>({x:p.T/xmax*pw,y:p.d/ymax*ph,p}));
+ const segs=[];for(let i=0;i<P.length-1;i++)segs.push([P[i].x,P[i].y,P[i+1].x,P[i+1].y]);
+ segs.push([x0/xmax*pw,(m*x0+c)/ymax*ph,x1/xmax*pw,(m*x1+c)/ymax*ph]);
+ const samples=[];segs.forEach(g=>{const L=Math.hypot(g[2]-g[0],g[3]-g[1]),k=Math.max(1,Math.ceil(L/2));for(let i=0;i<=k;i++)samples.push([g[0]+(g[2]-g[0])*i/k,g[1]+(g[3]-g[1])*i/k]);});
+ const placed=[],out=[],H=14,pad=2;
+ P.forEach(q=>{
+  const nm=String(q.p.n||'').trim(),t=q.p.s?(nm?nm+': ':'')+nz(q.p.T)+'°C':(nm?nm+' at ':'At ')+nz(q.p.d)+'m: '+nz(q.p.T)+'°C';
+  const w=Math.ceil(cv.measureText(t).width)+4,px=q.x,py=q.y,opts=[];
+  const L=(d,dy)=>[px-d-w,py-H/2+dy],R=(d,dy)=>[px+d,py-H/2+dy];
+  [8,16,28].forEach(d=>[0,-10,10,-20,20].forEach(dy=>{opts.push(L(d,dy),R(d,dy));}));
+  [8,14].forEach(d=>{opts.push([px+4-w,py+d],[px-4,py+d],[px+4-w,py-d-H],[px-4,py-d-H],[px-w/2,py+d],[px-w/2,py-d-H]);});
+  let best=null,bs=1e9;
+  opts.forEach(o=>{const l=o[0],tp=o[1],r=l+w,b=tp+H;let sc=0;
+   if(l<3||r>pw-3||tp<3||b>ph-3)sc+=1000;
+   samples.forEach(z=>{if(z[0]>=l-pad&&z[0]<=r+pad&&z[1]>=tp-pad&&z[1]<=b+pad)sc++;});
+   P.forEach(z=>{if(z.x+6>=l&&z.x-6<=r&&z.y+6>=tp&&z.y-6<=b)sc+=50;});
+   placed.forEach(z=>{if(l<z[2]+2&&r>z[0]-2&&tp<z[3]+2&&b>z[1]-2)sc+=200;});
+   if(sc<bs){bs=sc;best=[l,tp,r,b];}});
+  placed.push(best);
+  out.push({x:q.p.T,y:q.p.d,xref:'x',yref:'y',text:t,showarrow:false,xanchor:'left',yanchor:'top',xshift:best[0]-px,yshift:-(best[1]-py),font:{size:10,color:'#111'},borderpad:0});
+ });
+ return out;
+}
+const st='width:100%;box-sizing:border-box;padding:2px 3px';
+function render(){
+ $('gg-body').innerHTML='<tr><td><input style="'+st+'" data-sn="1" value="'+esc(S.sn)+'"></td><td><input type="number" step="any" style="'+st+'" data-sd="1" value="'+esc(S.sd)+'"></td><td><input type="number" step="any" style="'+st+'" data-sfc="1" value="'+esc(S.sfc)+'"></td><td id="gg-g-1"></td><td class="hn-nc"></td></tr>'+
+ S.rows.map((r,i)=>'<tr><td><input style="'+st+'" data-i="'+i+'" data-f="0" value="'+esc(r[0])+'"></td><td><input type="number" step="any" style="'+st+'" data-i="'+i+'" data-f="1" value="'+esc(r[1])+'"></td><td><input type="number" step="any" style="'+st+'" data-i="'+i+'" data-f="2" value="'+esc(r[2])+'"></td><td id="gg-g'+i+'" style="text-align:right"></td><td class="hn-nc" style="padding:2px 4px"><button type="button" class="hn-ib hn-del" data-del="'+i+'" title="Delete row" aria-label="Delete row"></button></td></tr>').join('');
+}
+const nz=v=>String(+(+v).toFixed(2));
+function calc(){
+ const pl=$('gg-plot'),msg=$('gg-msg');msg.textContent='';
+ const bad=t=>{msg.textContent=t;try{Plotly.purge('gg-plot');}catch(e){}};
+ const sT=parseFloat(S.sfc),pts=[];
+ const sD=parseFloat(S.sd);let prev=isFinite(sT)&&isFinite(sD)?{d:sD,T:sT}:null;
+ S.rows.forEach((r,i)=>{const d=parseFloat(r[1]),T=parseFloat(r[2]),c=$('gg-g'+i);
+  if(isFinite(d)&&isFinite(T)){pts.push({d,T,n:r[0]});if(c)c.textContent=prev&&d!==prev.d?((T-prev.T)/(d-prev.d)*100).toFixed(2):'–';prev={d,T};}else if(c)c.textContent='–';});
+ if(!isFinite(sT)||!isFinite(sD)||pts.length<2||new Set(pts.map(p=>p.d).concat([sD])).size<pts.length+1)return bad(JUST);
+ pts.push({d:sD,T:sT,n:S.sn,s:true});pts.sort((a,b)=>a.d-b.d);
+ const n=pts.length,mx=pts.reduce((s,p)=>s+p.T,0)/n,my=pts.reduce((s,p)=>s+p.d,0)/n;
+ let sxx=0,sxy=0,syy=0;pts.forEach(p=>{sxx+=(p.T-mx)**2;sxy+=(p.T-mx)*(p.d-my);syy+=(p.d-my)**2;});
+ if(!(sxx>0))return bad('The temperatures must not all be equal.');
+ const m=sxy/sxx,c=my-m*mx,r2=syy>0?(sxy*sxy)/(sxx*syy):1;
+ const eq='y = '+m.toFixed(3)+'x '+(c<0?'- ':'+ ')+Math.abs(c).toFixed(2);
+ const tg=m!==0?100/m:NaN;
+ const xs=pts.map(p=>p.T),x0=Math.min(...xs),x1=Math.max(...xs),fx=[],fy=[];
+ for(let k=0;k<=40;k++){const xx=x0+(x1-x0)*k/40;fx.push(xx);fy.push(m*xx+c);}
+ const xmax=(Math.floor(x1/15)+1)*15,ymax=Math.max(200,Math.ceil(Math.max(...pts.map(p=>p.d))*1.15/200)*200);
+ const tr=[{x:xs,y:pts.map(p=>p.d),mode:'lines+markers',line:{color:'#e00000',width:3},marker:{size:7,color:'#3b3bd6',line:{color:'#e00000',width:1}},name:'Temperature gradient',
+   
+   customdata:pts.map(p=>p.n||''),hovertemplate:'%{customdata}<br>Depth: %{y} m<br>SBHT: %{x:.2f} °C<extra></extra>'},
+  {x:fx,y:fy,mode:'lines',line:{color:'#111',width:1.8,dash:'dash'},name:'Linear trend',hovertemplate:eq+'<br>R²: '+r2.toFixed(4)+'<br>Trend gradient: '+(isFinite(tg)?tg.toFixed(2):'n/a')+' °C per 100 m<extra></extra>'}];
+ const ax={showline:true,mirror:true,linecolor:'#111',linewidth:1,gridcolor:'#bcd0ee',zeroline:false};
+ const lay={title:{text:TT,font:{size:14,weight:'bold'},y:0.97,yanchor:'top'},margin:{l:58,r:15,t:92,b:50},hovermode:'closest',
+  xaxis:Object.assign({title:{text:'SBHT Temperature (°C)',standoff:8},side:'top',range:[0,xmax],dtick:15},ax),
+  yaxis:Object.assign({title:'Depth TVD (m)',range:[ymax,0]},ax),
+  legend:{orientation:'h',x:0.5,xanchor:'center',y:-0.03,yanchor:'top',font:{size:10}},paper_bgcolor:'#fff',plot_bgcolor:'#fff'};
+ lay.annotations=placeLabels(pts,xmax,ymax,Math.max(200,(pl.clientWidth||380)-73),480-92-50,x0,x1,m,c);
+ Plotly.react('gg-plot',tr,lay,{displaylogo:false,responsive:true,modeBarButtonsToRemove:['select2d','lasso2d'],edits:{titleText:true},toImageButtonOptions:{format:'png',filename:'Geothermal_Gradient',scale:2}});
+ if(!pl.dataset.ev){pl.dataset.ev='1';pl.on('plotly_relayout',ev=>{if(ev&&ev['title.text']!==undefined)TT=ev['title.text'];});}
+}
+det.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.sfc)S.sfc=t.value;else if(t.dataset&&t.dataset.sn)S.sn=t.value;else if(t.dataset&&t.dataset.sd)S.sd=t.value;else if(t.dataset&&t.dataset.i!==undefined)S.rows[+t.dataset.i][+t.dataset.f]=t.value;calc();});
+det.addEventListener('toggle',()=>{if(det.open)calc();});
+let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(det.open&&$('gg-plot').clientWidth)calc();},250);});
+det.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.del!==undefined){S.rows.splice(+t.dataset.del,1);render();calc();}
+ else if(t.id==='gg-add'){S.rows.push(['','','']);render();calc();}
+ else if(t.id==='gg-clr'){S=ex();render();calc();}});
+render();calc();
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const gg=$('gg-det')||$('hn-det');
+const det=document.createElement('details');det.className='ut-det';det.id='vr-det';
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+det.innerHTML='<summary class="shdr">11 &middot; Variance Bar Chart</summary><div class="ut-sec" id="vr-form" style="gap:4px">'+
+'<div class="ut-ot ut-oth" id="vr-oh"><span>Variance Data</span><button class="hn-ib hn-rst" type="button" id="vr-clr" title="Reset to example data" aria-label="Reset"></button></div>'+
+'<div class="ut-tw"><table class="ut-tbl" style="width:100%"><thead><tr><th>Parameter</th><th>Planned</th><th>Actual</th><th>Variance</th><th>Variance <span style="text-transform:none">(%)</span></th></tr></thead><tbody id="vr-body"></tbody></table></div>'+
+'<div class="lot-msg vr-m" id="vr-m0"></div><div id="vr-p0" class="pv-ch vr-pl" style="height:330px"></div>'+
+'<div class="lot-msg vr-m" id="vr-m1"></div><div id="vr-p1" class="pv-ch vr-pl" style="height:330px"></div></div>';
+
+if(gg)gg.after(det);else document.body.appendChild(det);
+const G=[0,0,0,1,1],N0=()=>['Drilling Days','Logging Days','Production Testing Days','No. of Objects','No. of Cores'];
+let N=N0();
+const ex=()=>[['30','34'],['6','5'],['12','15'],['5','4'],['0','0']];
+const SER=[['Planned','p'],['Actual','a']];
+const VS=[{p:true,a:true},{p:true,a:true}],COL=[{p:'#92d050',a:'#993366'},{p:'#92d050',a:'#993366'}];
+let D=ex();const TT=['Planned vs Actual Days','Planned vs Actual Objects & Cores'];
+const st='width:100%;box-sizing:border-box;padding:2px 3px';
+const num=v=>{const x=parseFloat(v);return isFinite(x)?x:null;};
+const nz=v=>String(+(+v).toFixed(2));
+function render(){
+ $('vr-body').innerHTML=N.map((n,i)=>'<tr><td><input style="'+st+'" data-n="'+i+'" value="'+esc(n)+'"></td><td><input type="number" min="0" step="any" style="'+st+'" data-i="'+i+'" data-f="0" value="'+esc(D[i][0])+'"></td><td><input type="number" min="0" step="any" style="'+st+'" data-i="'+i+'" data-f="1" value="'+esc(D[i][1])+'"></td><td id="vr-v'+i+'" style="text-align:right"></td><td id="vr-q'+i+'" style="text-align:right"></td></tr>').join('');
+}
+const NAMES_F=f=>N.forEach(f);
+function draw(gi){
+ const el=$('vr-p'+gi),msg=$('vr-m'+gi);msg.textContent='';
+ const bad=t=>{msg.textContent=t;try{Plotly.purge(el);}catch(e){}delete el.dataset.ev;el.innerHTML='';};
+ const it=[];let neg=false;
+ const seen={};
+ NAMES_F((n,i)=>{if(G[i]!==gi)return;const p=num(D[i][0]),a=num(D[i][1]);if((p!=null&&p<0)||(a!=null&&a<0))neg=true;if(p!=null||a!=null){let nm=String(n).trim()||'Parameter '+(i+1);while(seen[nm])nm+=' ';seen[nm]=1;it.push({n:nm,p,a});}});
+ if(neg)return bad('Values must be zero or positive.');
+ if(!it.length)return bad('Enter planned and/or actual values to plot this chart.');
+ const wrap=t=>{const w=t.trim().split(/\s+/),o=[];let c='';w.forEach(x=>{if(c&&(c+' '+x).length>12){o.push(c);c=x;}else c=c?c+' '+x:x;});if(c)o.push(c);return o;};
+ const wl=it.map(x=>wrap(x.n)),ml=Math.max(1,...wl.map(a=>a.length)),labH=10+12*ml,LG=16,bM=labH+15+LG+8;
+ const mx=Math.max(0,...it.flatMap(x=>[x.p,x.a]).filter(v=>v!=null));
+ const L=44,R=15,T=42,B=bM,pw=Math.max(150,(el.clientWidth||380)-L-R),ph=330-T-B;
+ let ymax=mx===0?(gi?4:10):Math.max(Math.ceil(mx*1.2),Math.ceil(mx)+1);
+ while(mx>0&&(ymax-mx)/ymax*ph<22)ymax+=Math.max(1,Math.ceil(ymax*0.05));
+ const tr=SER.filter(s=>VS[gi][s[1]]).map(s=>({type:'bar',name:s[0],x:it.map(x=>x.n),y:it.map(x=>x[s[1]]),marker:{color:COL[gi][s[1]],line:{color:'#333',width:1}},
+  text:it.map(x=>x[s[1]]==null?'':'<b>'+(x[s[1]]===0?'Nil':nz(x[s[1]]))+'</b>'),textposition:'outside',textangle:0,constraintext:'none',cliponaxis:false,textfont:{size:10,color:'#111'},
+  customdata:it.map(x=>{const v=x.a!=null&&x.p!=null?x.a-x.p:null;return x.n+'<br>Planned: '+(x.p==null?'n/a':nz(x.p))+'<br>Actual: '+(x.a==null?'n/a':nz(x.a))+(v==null?'':'<br>Variance: '+(v>0?'+':'')+nz(v)+(x.p>0?' ('+(v>0?'+':'')+(v/x.p*100).toFixed(1)+'%)':''));}),
+  hovertemplate:'%{customdata}<extra></extra>'}));
+ const an=[];
+ const lgY=-(labH+15),X0=-72,LW={p:42,a:36};
+ SER.forEach((s,k)=>{const k2=s[1],on=VS[gi][k2],sx=k?14:-72;
+  an.push({name:'sw-'+k2,xref:'paper',yref:'paper',x:0.5,y:0,xshift:sx,yshift:lgY,xanchor:'left',yanchor:'top',text:' ',showarrow:false,width:LG,height:LG,bgcolor:on?COL[gi][k2]:'#ddd',bordercolor:on?'#333':'#999',borderwidth:1,borderpad:0,captureevents:true,hovertext:'Click to choose colour'});
+  an.push({name:'tx-'+k2,xref:'paper',yref:'paper',x:0.5,y:0,xshift:sx+LG+6,yshift:lgY-1,xanchor:'left',yanchor:'top',text:s[0],showarrow:false,font:{size:11,color:on?'#111':'#999'},captureevents:true,hovertext:'Click to show/hide'});});
+ const ax={showline:true,mirror:true,linecolor:'#111',linewidth:1,zeroline:false};
+ const lay={title:{text:TT[gi],font:{size:14,weight:'bold'}},margin:{l:L,r:R,t:T,b:bM},barmode:'group',bargap:0.3,bargroupgap:0,hovermode:'closest',
+  xaxis:Object.assign({type:'category',tickfont:{size:10},tickangle:0,tickmode:'array',tickvals:it.map(x=>x.n),ticktext:wl.map(a=>a.join('<br>'))},ax),
+  yaxis:Object.assign({title:gi?'Count':'No. of days',range:[0,ymax],gridcolor:'#bcd0ee',tickformat:gi?'d':undefined,dtick:gi&&ymax<=10?1:undefined},ax),
+  showlegend:false,paper_bgcolor:'#fff',plot_bgcolor:'#fff',annotations:an};
+ Plotly.react(el,tr,lay,{displaylogo:false,responsive:true,modeBarButtonsToRemove:['select2d','lasso2d'],edits:{titleText:true},toImageButtonOptions:{format:'png',filename:gi?'Variance_Objects_Cores':'Variance_Days',scale:2}});
+ if(!el.dataset.ev){el.dataset.ev='1';
+  el.style.position='relative';const ci=document.createElement('input');ci.type='color';ci.style.cssText='position:absolute;left:50%;bottom:6px;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none';el.appendChild(ci);
+  ci.addEventListener('input',()=>{if(ci.dataset.k){COL[gi][ci.dataset.k]=ci.value;draw(gi);}});
+  el.on('plotly_clickannotation',ev=>{const n=ev&&ev.annotation&&ev.annotation.name;if(!n)return;const k=n.slice(3);
+   if(n.startsWith('tx-')){VS[gi][k]=!VS[gi][k];draw(gi);}
+   else if(n.startsWith('sw-')){ci.dataset.k=k;ci.value=COL[gi][k];try{ci.showPicker?ci.showPicker():ci.click();}catch(e){ci.click();}}});
+  el.on('plotly_relayout',ev=>{if(ev&&ev['title.text']!==undefined)TT[gi]=ev['title.text'];});}
+}
+function calc(){
+ NAMES_F((n,i)=>{const p=num(D[i][0]),a=num(D[i][1]),v=$('vr-v'+i),q=$('vr-q'+i);if(!v)return;
+  if(p!=null&&a!=null){const d=a-p;v.textContent=(d>0?'+':'')+nz(d);q.textContent=p>0?(d>0?'+':'')+(d/p*100).toFixed(1)+'%':'–';}else{v.textContent='–';q.textContent='–';}});
+ draw(0);draw(1);
+}
+det.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.n!==undefined)N[+t.dataset.n]=t.value;else if(t.dataset&&t.dataset.i!==undefined)D[+t.dataset.i][+t.dataset.f]=t.value;calc();});
+det.addEventListener('toggle',()=>{if(det.open)calc();});
+let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(det.open&&$('vr-p0').clientWidth)calc();},250);});
+det.addEventListener('click',e=>{const t=e.target.closest('button');if(t&&t.id==='vr-clr'){D=ex();N=N0();render();calc();}});
+render();calc();
+})();
+</script>
+<script>
+/* ===== GEOSCIENCE TOOLS · 14 · OFFSET WELL ANALYSIS (WCR PDFs → Excel) ===== */
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const anchor=$('wdg-det')||$('cr-det');if(!anchor)return;
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const W=[],NUM='\\d+(?:\\.\\d+)?',num=s=>typeof s==='string'&&/^-?\d+(\.\d+)?$/.test(s.trim())?+s:s;
+
+// ── 1 · PDF → positioned text lines (cells split on wide gaps, repeated page headers/footers dropped) ──
+async function readPdf(file){
+ const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let L=[];
+ for(let p=1;p<=pdf.numPages;p++){
+  const tc=await(await pdf.getPage(p)).getTextContent();
+  const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||10}));
+  it.sort((a,b)=>b.y-a.y);const rows=[];
+  for(const i of it){const r=rows[rows.length-1];if(r&&Math.abs(r.y-i.y)<=Math.max(2,i.h*.45))r.it.push(i);else rows.push({y:i.y,it:[i]});}
+  for(const r of rows){r.it.sort((a,b)=>a.x-b.x);const c=[];let end=null;
+   for(const i of r.it){if(end!==null&&c.length&&i.x-end<=Math.max(5,i.h*.7))c[c.length-1]+=(i.x-end>i.h*.12?' ':'')+i.s.trim();else c.push(i.s.trim());end=i.x+i.w;}
+   L.push({p,c,t:c.join(' ').replace(/\s+/g,' ').trim()});}
+ }
+ if(pdf.numPages>=3){const m={},k=l=>l.t.replace(/\d+/g,'#');L.forEach(l=>{(m[k(l)]=m[k(l)]||new Set()).add(l.p);});
+  L=L.filter(l=>!/[A-Za-z]{3}/.test(l.t)||m[k(l)].size<.6*pdf.numPages);}
+ return{n:pdf.numPages,L};
+}
+
+// ── 2 · header fields (label → value, same cell after ':' or the next cell / next line) ──
+const HF=[
+['pname',/proposed\s*(?:\/\s*release[d]?\s*)?name|well\s*name|name\s*of\s*(?:the\s*)?well|well\s*no\.?/],
+['rname',/release[d]?\s*name/],
+['llr',/lat(?:itude)?\s*\/?\s*long(?:itude)?\s*\(\s*release[d]?\s*\)/],
+['lls',/lat(?:itude)?\s*\/?\s*long(?:itude)?(?:\s*\(\s*(?:surface|staked)[^)]*\))?/],
+['spud',/date\s*of\s*spudd?ing|spud\s*date|spudded\s*on/],
+['pel',/pel\s*\/\s*ml|ml\s*\/\s*pel|pel\b/],
+['logger',/logg?er'?s?\s*depth/],
+['vsp',/vsp\s*recorded|vsp\b/],
+['mdt',/(?:mdt|rdt|sft|rft)(?:\s*\/\s*(?:mdt|rdt|sft|rft))*\s*recorded/],
+['kb',/k\.?\s*b\.?\s*(?:\/\s*g\.?\s*l\.?|elevation)|rkb|rte/],
+['prof',/well\s*(?:profile|type)/],
+['target',/target\s*depth|proposed\s*depth/],
+['drilled',/(?:drilled|final|total)\s*depth|\bt\.?d\.?\b/],
+['rig',/drilling\s*rig|rig\s*(?:name|no\.?)?/],
+['obj',/objective/]];
+const HR=h=>new RegExp('^\\s*(?:'+h[1].source+')\\s*[:\\-–=]?\\s*','i'),STOP=new RegExp('\\s+(?:'+HF.map(f=>f[1].source).join('|')+')\\s*[:=]','i');
+function kv(L,key){const f=HF.find(x=>x[0]===key),re=HR(f);
+ for(let i=0;i<L.length;i++){const c=L[i].c;
+  for(let j=0;j<c.length;j++){if(key==='lls'&&/releas/i.test(c[j]))continue;const m=c[j].match(re);if(!m)continue;
+   let v=c[j].slice(m[0].length);
+   if(!v.trim()){v=c[j+1]||'';if(!v.trim()&&L[i+1]&&L[i+1].p===L[i].p&&!HF.some(h=>HR(h).test(L[i+1].c[0]||'')))v=L[i+1].c.join(' ');}
+   const s=v.search(STOP);if(s>=0)v=v.slice(0,s);v=v.trim();if(v)return v;}}
+ return'';}
+
+// ── 3 · section headings → bodies ──
+const SEC=[['cas',/casing/],['mud',/(?:actual\s*)?mud\s*(?:parameters?|propert\w*|data|record|summary|program\w*)/],
+['fm',/formations?\s*(?:encountered|tops?|penetrated)|geological\s*tops|stratigraph\w*/],
+['core',/no\.?\s*of\s*(?:conventional\s*)?cor\w*|(?:conventional\s*)?cor(?:e|ing)\s*(?:data|details|summary|record|intervals?)/],
+['show',/(?:hydrocarbon|h\.?c\.?|oil\s*(?:&|and)\s*gas)\s*shows?/],
+['mdt',/(?:mdt|rdt|sft|rft)\b(?!.*recorded)|formation\s*pressure\s*(?:data|test\w*)|wireline\s*formation/],
+['comp',/(?:drilling\s*)?(?:complic\w*|problems|troubles?)/],
+['test',/testing\s*of\s*objects?|well\s*testing|test\s*results?|production\s*test\w*|\bdst\b/],
+['stat',/(?:present\s*|final\s*|well\s*)?status\b/]].map(([k,r])=>[k,new RegExp('^\\s*(?:\\d+[.)]?\\s*|[A-Z][.)]\\s*)?(?:'+r.source+')','i')]);
+function segs(L){const S=[];let cur=null;
+ for(const l of L){let k=null;if(l.t.length<=110)for(const[kk,r]of SEC)if(r.test(l.t)){k=kk;break;}
+  if(k){cur={k,h:l,B:[]};S.push(cur);}else if(cur)cur.B.push(l);}
+ return S;}
+const hv=s=>s.h.c.length>1?s.h.c.slice(1).join(' '):(s.h.t.includes(':')?s.h.t.replace(/^[^:]*:\s*/,''):'');
+
+// ── 4 · table parsers ──
+function pCas(B){const o=[];
+ for(const l of B){const m=l.t.match(/^\s*(\d{1,2}(?:\s+\d{1,2}\/\d{1,2}|\.\d+)?)\s*(?:"|”|in(?:ch(?:es)?)?\b)?\s*(?:csg\.?|casing)?\s+(.+)$/i);if(!m)continue;
+  const fr=m[1].match(/(\d+)\/(\d+)/),z=parseFloat(m[1])+(fr?fr[1]/fr[2]:0);if(z<2||z>42)continue;
+  let r=m[2];const rise=(r.match(/surface|up\s*to\s*\d+(?:\.\d+)?\s*m?/i)||[''])[0],lot=(r.match(/\d\.\d+\s*@\s*\d+(?:\.\d+)?\s*m?/i)||[''])[0];
+  if(rise)r=r.replace(rise,' ');if(lot)r=r.replace(lot,' ');
+  const d=r.match(/\d+(?:\.\d+)?/g)||[];if(!d.length)continue;
+  o.push([m[1].replace(/\s+/g,' '),num(d[0]),d[1]?num(d[1]):'-',rise||d[2]||'-',lot||'-']);}
+ return o;}
+function pMud(B){const o=[];
+ for(const l of B){const c=l.c,m=l.t.match(new RegExp('^\\s*('+NUM+'\\s*[-–]\\s*'+NUM+')\\s+(.*)$'));if(!m)continue;
+  if(c.length>=8&&/^\d/.test(c[0])){o.push(c.slice(0,8).map(num));continue;}
+  const t=m[2].trim().split(/\s+/);if(t.length<3)continue;
+  const r=[m[1].replace(/\s/g,'')];for(let i=0;i<7;i++)r.push(num(t[i]!=null?t[i]:'-'));o.push(r);}
+ return o;}
+function pFm(B){const o=[],re=/([A-Za-z][A-Za-z0-9 .\-\/()&']*?)\s*[:\-]?\s+(\d{2,5}(?:\.\d+)?)(?=\s|$)/g;
+ for(const l of B){let m;re.lastIndex=0;
+  while(m=re.exec(l.t)){const n=m[1].trim();if(n.length<2||n.length>40||/^(formation|depth|top|age|m|md|tvd|sl|no)\b/i.test(n))continue;o.push([n,num(m[2])]);}}
+ return o;}
+function pCore(B,h){const o=[],n0=h&&(h.t.match(/:\s*(\d+)/)||[])[1];
+ for(const l of B){const m=l.t.match(/^\s*((?:CC|SC|C|Core)\s*[#.\-]?\s*\d+)\s+(.*)$/i);
+  if(m){const r=m[2],iv=r.match(new RegExp(NUM+'\\s*[-–]\\s*'+NUM+'\\s*m?\\s*(?:\\/\\s*'+NUM+'\\s*%?)?'));
+   const rest=iv?r.replace(iv[0],' ').trim():r;let lith=rest,show='--';
+   if(l.c.length>=4&&/^(?:CC|SC|C|Core)\s*[#.\-]?\s*\d+$/i.test(l.c[0])){o.push([l.c[0],l.c[1],l.c[2],l.c.slice(3).join(' ')]);continue;}
+   const k=rest.search(/\b(?:speck|spky|pin\s?p|abn|abundant|patchy|nil|no\s*show|dull|gyf|yf)|--/i);
+   if(k>0){lith=rest.slice(0,k).trim();show=rest.slice(k).trim();}
+   o.push([m[1].replace(/\s+/g,''),iv?iv[0].trim():r,lith,show]);}
+  else if(o.length&&l.t.trim()&&l.t.length<220)o[o.length-1][3]+='\n'+l.t.trim();}
+ return{n:n0||o.length,rows:o};}
+function pShow(B){const o=[],IV='\\d{3,5}(?:\\.\\d+)?(?:\\s*[-–]\\s*\\d{3,5}(?:\\.\\d+)?)?',
+ re=new RegExp('('+IV+')\\s*m?\\s+([A-Za-z][^]*?)(?=\\s+'+IV+'\\s*m?\\s+(?!ppm|units|api|psi|gpl)[A-Za-z]|$)','g');
+ for(const l of B){let m;re.lastIndex=0;while(m=re.exec(l.t))o.push([m[1].replace(/\s/g,''),m[2].trim()]);}
+ return o;}
+function pMdt(B){const o=[];
+ for(const l of B){const t=l.t.trim().split(/\s+/),n=[];let i=0;
+  while(i<t.length&&/^-?\d+(\.\d+)?$/.test(t[i])&&n.length<5)n.push(+t[i++]);
+  if(n.length<4)continue;let r;
+  if(n.length===5)r=n;else if(Number.isInteger(n[0])&&n[0]<100&&n[1]>=100)r=[n[0],n[1],n[2],n[3],'-'];else r=[o.length+1,...n];
+  o.push([...r,t.slice(i).join(' ')]);}
+ return o;}
+function pTest(B,fm){const R=[],OB='(?:object(?:ive)?|obj\\.?|test|dst)\\s*[-–#.]?\\s*(?:[IVXL]+|\\d+)';
+ for(const l of B){if(new RegExp('^\\s*'+OB+'\\b','i').test(l.t))R.push([l]);else if(R.length&&l.t.trim())R[R.length-1].push(l);}
+ const nm=[...new Set(fm.map(x=>x[0]))].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),
+  FR=nm?new RegExp('^('+nm+')(?:\\s*\\([^)]*\\)|\\s+(?:mid|upper|lower|top|basal|main)\\s+\\w+)?','i'):null,
+  I=NUM+'\\s*[-–]\\s*'+NUM+'\\s*m?';
+ return R.map(g=>{const c0=g[0].c;let o,f='-',r;
+  if(c0.length>=3){o=c0[0];f=c0[1];r=[...c0.slice(2),...g.slice(1).map(l=>l.t)].join(' ');}
+  else{const t=g.map(l=>l.t).join(' ').replace(/\s+/g,' ').trim(),m=t.match(new RegExp('^('+OB+'\\s*[:\\-]?\\s*'+I+'(?:\\s*(?:,|&|and)\\s*'+I+')*(?:\\s*\\([^)]*\\))?)\\s*(.*)$','i'));
+   if(m){o=m[1];r=m[2];const q=FR&&r.match(FR);if(q){f=q[0];r=r.slice(q[0].length);}}else{o=t;r='';}}
+  return[o,f,r.trim()];});}
+
+function parse(L,fname){
+ const S=segs(L),g=k=>S.filter(s=>s.k===k).flatMap(s=>s.B),hdr={};
+ HF.forEach(f=>hdr[f[0]]=kv(L,f[0]));
+ const fm=pFm(g('fm')),co=pCore(g('core'),(S.find(s=>s.k==='core')||{}).h),
+  txt=(k,cap)=>S.filter(s=>s.k===k).map(s=>[hv(s),...s.B.map(l=>l.t)].filter(Boolean).join(' ')).join(' ').trim().slice(0,cap);
+ return{name:hdr.pname||hdr.rname||fname.replace(/\.pdf$/i,''),hdr,cas:pCas(g('cas')),mud:pMud(g('mud')),fm,nco:co.n,cores:co.rows,
+  shows:pShow(g('show')),mdt:pMdt(g('mdt')),comp:txt('comp',1500),tests:pTest(g('test'),fm),stat:txt('stat',900)};}
+
+// ── 5 · Excel workbook: one sheet per well, laid out like the Well Summary reference ──
+async function build(){
+ const wb=new ExcelJS.Workbook(),used=new Set(),FN='Times New Roman',T={style:'thin'},BD={top:T,left:T,bottom:T,right:T};
+ for(const w of W.filter(x=>!x.err)){
+  let nm=String(w.name||'Well').replace(/[\\\/?*\[\]:]/g,' ').trim().slice(0,31)||'Well',k=nm,n=2;
+  while(used.has(k.toLowerCase()))k=nm.slice(0,28)+' '+n++;used.add(k.toLowerCase());
+  const ws=wb.addWorksheet(k),cw=[15,13,13,13,13,13,13,13,13];cw.forEach((x,i)=>ws.getColumn(i+1).width=x);
+  let r=1,hm=0;
+  const put=(a,b,v,o)=>{o=o||{};const c=ws.getCell(r,a);if(b>a)ws.mergeCells(r,a,r,b);c.value=v===''||v==null?null:v;
+   for(let x=a;x<=b;x++){const q=ws.getCell(r,x);q.font={name:FN,size:o.sz||10,bold:!!o.b};q.alignment={horizontal:o.l?'left':'center',vertical:'middle',wrapText:true};
+    if(!o.nb)q.border=BD;if(o.g)q.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9D9D9'}};}
+   const wc=cw.slice(a-1,b).reduce((s,x)=>s+x,0)*1.05;
+   hm=Math.max(hm,String(v==null?'':v).split('\n').reduce((s,t)=>s+Math.max(1,Math.ceil(t.length/wc)),0));};
+  const end=min=>{ws.getRow(r).height=Math.max(min||15,hm*13+3);r++;hm=0;};
+  const hd=w.hdr;
+  [['Proposed/Release Name',hd.pname||w.name,'Released Name',hd.rname],['Latitude/ Longitude (Released)',hd.llr,'Latitude/ Longitude (Surface/Staked)',hd.lls],
+   ['Date of Spudding',hd.spud,'K.B. / G.L',hd.kb],['PEL/ML',hd.pel,'Well Profile',hd.prof],['Logger depth',hd.logger,'Target Depth',hd.target],
+   ['VSP Recorded',hd.vsp,'Drilled Depth',hd.drilled],['MDT/RDT/SFT Recorded',hd.mdt,'Drilling Rig',hd.rig]]
+   .forEach(h=>{put(1,2,h[0],{b:1,l:1});put(3,4,h[1],{l:1});put(5,6,h[2],{b:1,l:1});put(7,9,h[3],{l:1});end(30);});
+  put(1,9,'Objective: '+(hd.obj||''),{b:1,l:1,nb:1});end();
+  const tbl=(title,sp,hdr,rows)=>{put(1,9,title,{b:1,l:1,nb:1,sz:11});end();
+   sp.forEach((s,i)=>put(s[0],s[1],hdr[i],{b:1,g:1}));end(30);
+   (rows.length?rows:[sp.map(()=>'-')]).forEach(rw=>{sp.forEach((s,i)=>put(s[0],s[1],rw[i]==null?'':rw[i]));end(18);});};
+  const cols=(a,k)=>{const h=Math.ceil(a.length/k),o=[];for(let i=0;i<h;i++){const rw=[];for(let j=0;j<k;j++)rw.push(...(a[j*h+i]||['','']));o.push(rw);}return o;};
+  tbl('CASING DATA:',[[1,1],[2,3],[4,5],[6,7],[8,9]],['Casing Size (inch)','Casing Shoe Depth (m)','F/C Depth (m)','Cement Rise (m)','LOT EMW'],w.cas);
+  tbl('ACTUAL MUD PARAMETER:',[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,9]],['Depth (m)','Sp. Gr. (gm/cc)','Visc (Secs)','W/L (cc)','PV/YP','Gel0/10','pH','Salinity (gpl)'],w.mud);
+  tbl('FORMATION ENCOUNTERED:',[[1,2],[3,4],[5,6],[7,9]],['Formation','Depth (m)','Formation','Depth (m)'],cols(w.fm,2));
+  tbl('NO. OF CONVENTIONAL CORE: '+w.nco,[[1,1],[2,3],[4,4],[5,9]],['Core','Interval (m) / Recovery Factor (%)','Lithology','HC Show'],w.cores);
+  tbl('HYDROCARBON SHOWS:',[[1,1],[2,3],[4,4],[5,6],[7,7],[8,9]],['Interval (m)','HC Show','Interval (m)','HC Show','Interval (m)','HC Show'],cols(w.shows,3));
+  tbl('MDT/RDT/SFT DATA:',[[1,1],[2,2],[3,4],[5,6],[7,7],[8,9]],['Sl. No.','Depth (m)','Hyd. Pressure (psi)','Formation Pressure (psi)','Mobility (md/cp)','Remarks'],w.mdt);
+  r++;put(1,1,'Complications: ',{b:1,l:1,nb:1,sz:11});put(2,9,w.comp,{l:1,nb:1});end();
+  tbl('TESTING OF OBJECT:',[[1,3],[4,5],[6,9]],['Object Interval (m)','Formation','Testing Result'],w.tests);
+  r++;put(1,9,'STATUS: '+w.stat,{b:1,l:1,nb:1});end(30);
+ }
+ const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ a.download='Offset_Well_Analysis.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+
+// ── 6 · UI ──
+const css=document.createElement('style');
+css.textContent='.ow-dz{border:1.5px dashed var(--bdr2);border-radius:6px;padding:14px 8px;text-align:center;font-size:11px;color:var(--txt3);cursor:pointer;background:var(--bg1)}.ow-dz.on,.ow-dz:hover{border-color:var(--acc);background:#eef4ff;color:var(--acc)}.ow-r{display:flex;gap:6px;align-items:center}.ow-nm{font-family:var(--font)}.ow-it{display:flex;flex-direction:column;gap:2px;padding:5px 0;border-bottom:1px dashed var(--bdr)}.ow-er{color:var(--danger)}';
+document.head.appendChild(css);
+const det=document.createElement('details');det.className='ut-det';det.id='ow-det';
+det.innerHTML='<summary class="shdr">14 &middot; Offset Well Analysis</summary><div class="ut-sec" id="ow-form">'+
+ '<div class="ut-hint">Add the Well Completion Reports (PDF) of the offset wells. Each well is read into its own sheet of one Excel workbook, in the Well Summary layout.</div>'+
+ '<div class="ow-dz" id="ow-dz" title="Select several PDFs at once, or drop them here">Drop WCR PDFs here or click to choose</div>'+
+ '<input id="ow-file" type="file" accept=".pdf,application/pdf" multiple style="display:none">'+
+ '<div id="ow-list"></div>'+
+ '<div class="ut-btns"><button class="btn btna" type="button" id="ow-go" disabled title="Build the workbook, one sheet per well">Download Excel</button><button class="btn" type="button" id="ow-clr">Clear</button></div>'+
+ '<div class="ut-hint" id="ow-msg"></div></div>';
+anchor.after(det);
+const msg=t=>{$('ow-msg').textContent=t||'';},
+ cnt=w=>'Casing '+w.cas.length+' · Mud '+w.mud.length+' · Formations '+w.fm.length+' · Cores '+w.cores.length+' · Shows '+w.shows.length+' · MDT '+w.mdt.length+' · Tests '+w.tests.length;
+function draw(){
+ $('ow-list').innerHTML=W.map((w,i)=>'<div class="ow-it"><div class="ow-r"><input class="ut-in ow-nm" data-i="'+i+'" value="'+esc(w.name)+'" title="Sheet name (editable)"'+(w.err?' disabled':'')+'><button class="btn ow-x" type="button" data-i="'+i+'" title="Remove" style="padding:3px 8px">&#10005;</button></div>'+
+  '<div class="ut-hint'+(w.err?' ow-er':'')+'">'+esc(w.file)+' &middot; '+(w.err?esc(w.err):w.n+' pp &middot; '+cnt(w))+'</div></div>').join('');
+ $('ow-go').disabled=!W.some(w=>!w.err);}
+async function add(files){
+ const fs=[...files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
+ if(!fs.length){msg('Choose PDF files.');return;}
+ if(!window.pdfjsLib||!window.ExcelJS){msg('The PDF / Excel libraries did not load. Check the internet connection and reload the page.');return;}
+ for(const f of fs){msg('Reading '+f.name+' …');const base=f.name.replace(/\.pdf$/i,'');
+  try{const{n,L}=await readPdf(f);
+   if(L.reduce((s,l)=>s+l.t.length,0)<150*Math.min(n,3))W.push({file:f.name,name:base,n,err:'No text layer (scanned PDF). It needs OCR and is not included.'});
+   else{const w=parse(L,f.name);w.file=f.name;w.n=n;W.push(w);}}
+  catch(e){W.push({file:f.name,name:base,n:0,err:'Could not read this PDF: '+(e&&e.message||e)});}
+  draw();}
+ msg('Check each well\u2019s counts, then download. Review the sheets, as WCR layouts vary.');}
+$('ow-dz').onclick=()=>$('ow-file').click();
+$('ow-file').onchange=e=>{add(e.target.files);e.target.value='';};
+['dragover','dragenter'].forEach(ev=>$('ow-dz').addEventListener(ev,e=>{e.preventDefault();$('ow-dz').classList.add('on');}));
+['dragleave','drop'].forEach(ev=>$('ow-dz').addEventListener(ev,e=>{e.preventDefault();$('ow-dz').classList.remove('on');}));
+$('ow-dz').addEventListener('drop',e=>{e.stopPropagation();add(e.dataTransfer.files);});
+$('ow-list').addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null&&W[i])W[i].name=e.target.value;});
+$('ow-list').addEventListener('click',e=>{const b=e.target.closest('.ow-x');if(b){W.splice(+b.dataset.i,1);draw();}});
+$('ow-clr').onclick=()=>{W.length=0;draw();msg('');};
+$('ow-go').onclick=async()=>{try{msg('Building workbook …');await build();msg('Downloaded Offset_Well_Analysis.xlsx.');}catch(e){msg('Could not build the workbook: '+(e&&e.message||e));}};
+})();
+</script>
+<style id="ws-panel-2026">
+/* ===== 2026 LEFT-PANEL THEME (Table · Wells · Surfaces · Utilities) ===== */
+#lp{--p-line:#e4e9f2;--p-soft:#f6f8fc;--p-ink:#18223b;--p-mute:#6a7690;--p-acc:#0b5bd3;--p-ring:rgba(11,91,211,.18);
+ background:var(--p-soft);border-right:1px solid var(--p-line);font-family:'Inter','Segoe UI Variable','Segoe UI',system-ui,-apple-system,sans-serif;color:var(--p-ink);}
+#lp *{scrollbar-width:thin;scrollbar-color:#c9d2e3 transparent;}
+#lp ::-webkit-scrollbar{width:8px;height:8px}#lp ::-webkit-scrollbar-thumb{background:#c9d2e3;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+/* segmented tabs with icons */
+#lp .tabs{background:#fff;border-bottom:1px solid var(--p-line);padding:10px 12px;gap:0;}
+#lp .tabs::before{content:"";}
+#lp .tabs{display:flex;}
+#lp .tabs .tb{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:7px 4px;border:0;border-radius:8px;background:transparent;color:var(--p-mute);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;transition:background .15s,color .15s,box-shadow .15s;}
+#lp .tabs{background:#fff}
+#lp .tabs .tb::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;flex:none;}
+#lp .tabs .tb:nth-child(1){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M9 4v16'/%3E%3C/svg%3E")}
+#lp .tabs .tb:nth-child(2){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M8 7l4-4 4 4M7 21h10'/%3E%3C/svg%3E")}
+#lp .tabs .tb:nth-child(3){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5 9-5z'/%3E%3Cpath d='M3 13l9 5 9-5'/%3E%3C/svg%3E")}
+#lp .tabs .tb:nth-child(4){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h6M14 6h6M4 12h2M10 12h10M4 18h10M18 18h2'/%3E%3Ccircle cx='12' cy='6' r='2'/%3E%3Ccircle cx='8' cy='12' r='2'/%3E%3Ccircle cx='16' cy='18' r='2'/%3E%3C/svg%3E")}
+#lp .tabs .tb:hover:not(.on){background:var(--p-soft);color:var(--p-ink);}
+#lp .tabs .tb.on{background:#eaf2ff;color:var(--p-acc);border:0;box-shadow:inset 0 0 0 1px #cfe0fb;}
+/* search + controls */
+#lp .ut-in,#lp select,#lp input[type=search]{border:1px solid #d6ddea;border-radius:8px;background:#fff;padding:7px 10px;font-size:12px;color:var(--p-ink);transition:border-color .12s,box-shadow .12s;}
+#lp .ut-in:hover,#lp select:hover{border-color:#b9c5db;}
+#lp .ut-in:focus,#lp select:focus{border-color:var(--p-acc);box-shadow:0 0 0 3px var(--p-ring);outline:none;}
+#wl-q,#sl-q{padding-left:30px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a7690' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 9px center/14px no-repeat!important;}
+#lp .btn{border:1px solid #d6ddea;border-radius:8px;background:#fff;color:#2a3652;font-size:11.5px;font-weight:600;padding:6px 12px;box-shadow:0 1px 1px rgba(16,32,64,.04);transition:all .12s;}
+#lp .btn:hover{border-color:#a9bde0;background:#f3f7ff;color:var(--p-acc);}
+#lp .btn:active{transform:translateY(.5px);}
+#lp .btn.btna{background:var(--p-acc);border-color:var(--p-acc);color:#fff;box-shadow:0 1px 2px rgba(11,91,211,.35);}
+#lp .btn.btna:hover{background:#0a4fb8;border-color:#0a4fb8;color:#fff;}
+#lp .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;}
+#lp .wlbar{padding:12px 12px 0;}#lp .wlsel{padding:8px 12px 0;}#lp .wlcnt{color:var(--p-mute);font-size:11px;}
+/* cards */
+#lp .wl{padding:12px;gap:10px;}
+#lp .wcard,#lp .scard{background:#fff;border:1px solid var(--p-line);border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(16,32,64,.05);transition:box-shadow .15s,border-color .15s,transform .15s;}
+#lp .wcard:hover,#lp .scard:hover{border-color:#c4d4f0;box-shadow:0 4px 14px rgba(16,32,64,.09);}
+#lp .wcard.hidden-well,#lp .scard.hidden-surf{opacity:.55;background:#f1f4f9;box-shadow:none;}
+/* table */
+#lp .tbar,#lp .ttb{background:#fff;border-bottom:1px solid var(--p-line);padding:10px 12px;}
+#lp .tmeta{color:var(--p-mute);padding:8px 12px;}
+#lp .tw{background:#fff;}
+#lp table{font-size:11.5px;}
+#lp thead tr{background:#f6f8fc;}
+#lp th{background:#f6f8fc;color:var(--p-mute);font-size:10px;font-weight:700;letter-spacing:.05em;padding:9px 8px;border-bottom:1px solid var(--p-line);}
+#lp td{padding:6px 8px;border-bottom:1px solid #eef1f7;color:#2a3652;}
+#lp tbody tr:nth-child(even) td{background:#fff;}
+#lp tbody tr:hover td{background:#f0f6ff;color:var(--p-ink);}
+/* utilities: accordion */
+#lp .ut-grp{padding:20px 16px 8px;background:var(--p-soft);border:0;font-size:10.5px;font-weight:700;letter-spacing:.09em;color:var(--p-mute);}
+#lp .ut-grp:first-child{padding-top:14px;}
+#lp details.ut-det{background:#fff;border-bottom:1px solid var(--p-line);}
+#lp details.ut-det>summary.shdr{display:flex;align-items:center;padding:12px 16px;background:#fff;border:0;color:var(--p-ink);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;transition:background .12s,color .12s;}
+#lp details.ut-det>summary.shdr:hover{background:#f6f9ff;color:var(--p-acc);}
+#lp details.ut-det>summary::before,#lp details.ut-det:not([open])>summary::before{content:"";flex:none;width:6px;height:6px;margin:0 12px 0 2px;border-right:2px solid #8a96ae;border-bottom:2px solid #8a96ae;transform:rotate(-45deg);transition:transform .15s,border-color .15s;}
+#lp details.ut-det[open]>summary::before{transform:rotate(45deg);border-color:var(--p-acc);}
+#lp details.ut-det[open]>summary.shdr{background:#f1f6ff;color:var(--p-acc);box-shadow:inset 3px 0 0 var(--p-acc);}
+#lp .ut-sec{padding:14px 16px 18px;gap:10px;background:#fbfcfe;border-bottom:1px solid var(--p-line);}
+#lp .ut-k{font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;color:#46526d;}
+#lp .ut-pt{font-size:11px;letter-spacing:.07em;}
+#lp .ut-hint{color:var(--p-mute);font-size:11px;line-height:1.5;}
+#lp .ut-tbl th{font-size:9.5px;}
+</style>
 </body>
 </html>
